@@ -2,7 +2,7 @@ import React from 'react'
 
 import { FieldView } from '@/lib/types/Field'
 import { Button, Card, Select, Space, Switch, Table } from 'antd'
-import { analysisTypeTableProps } from '.'
+import { analysisTypeTableProps } from './constants'
 import { ColumnType } from 'antd/es/table'
 import enumToOptions from '@/lib/helpers/enumToOptions'
 import { VerticalAnalysisTypes, VertycalTotalization } from './types'

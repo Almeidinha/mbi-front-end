@@ -3,9 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import LinkPath from "../components/link_path";
 import LinkModal from "../components/link_modal";
 import Table from "../components/table";
-import useTableModel from "../hooks/table-model";
+import useTableModel, { calcTableXY } from "../hooks/table-model";
 import { defaultTo, isEmpty } from "lodash";
-import { Endpoint, Fk, Field, TableDict, LinkDictState } from "../types";
+import { Endpoint, Fk, Field, LinkDict, TableDict, LinkDictState } from "../types";
 import { isNil } from "@/lib/helpers/safe-navigation";
 import { useWizardStore } from "@/wizard/store/wizardStore";
 import { DatabaseTable } from "@/wizard/types";
@@ -28,6 +28,22 @@ type LinkStatType = {
   endX: NumbNotNull,
   endY: NumbNotNull,
 }
+
+const hasLink = (links: LinkDict[], pkTableId: StrNotNull, pkFieldId: StrNotNull, fkTableId: StrNotNull, fkFieldId: StrNotNull): boolean => {
+  const endpointsExist = (endpoints1: Set<string>, endpoints2: Set<string>) => {
+    return (
+      endpoints1.has(`${pkTableId} ${pkFieldId}`) && endpoints1.has(`${fkTableId} ${fkFieldId}`) ||
+      endpoints2.has(`${pkTableId} ${pkFieldId}`) && endpoints2.has(`${fkTableId} ${fkFieldId}`)
+    );
+  };
+
+  const existingEndpoints = new Set(links.flatMap((link) => link.endpoints.map((endpoint: Endpoint) => `${endpoint.id} ${endpoint.fieldId}`)));
+
+  return links.some((link) => {
+    const linkEndpoints = new Set(link.endpoints.map((endpoint: Endpoint) => `${endpoint.id} ${endpoint.fieldId}`));
+    return endpointsExist(existingEndpoints, linkEndpoints);
+  });
+};
 
 
 
@@ -53,7 +69,7 @@ export const ERDGraph: React.FC<ERDGraphProps> = ({ databaseTableList }) => {
 
   const { calcXY } = useTableModel();
 
-  const links = useMemo(() => Object.values(linkDict), [linkDict]);
+  const links = useMemo(() => Object.values(linkDict) as LinkDict[], [linkDict]);
   const svg = useRef<SVGSVGElement | null>(null);
 
   const [mode, setMode] = useState<"dragging" | "moving" | "linking" | "">("");
@@ -89,19 +105,7 @@ export const ERDGraph: React.FC<ERDGraphProps> = ({ databaseTableList }) => {
   };
 
   const linkExist = useCallback((pkTableId: StrNotNull, pkFieldId: StrNotNull, fkTableId: StrNotNull, fkFieldId: StrNotNull) => {
-    const endpointsExist = (endpoints1: Set<string>, endpoints2: Set<string>) => {
-      return (
-        endpoints1.has(`${pkTableId} ${pkFieldId}`) && endpoints1.has(`${fkTableId} ${fkFieldId}`) ||
-        endpoints2.has(`${pkTableId} ${pkFieldId}`) && endpoints2.has(`${fkTableId} ${fkFieldId}`)
-      );
-    };
-
-    const existingEndpoints = new Set(links.flatMap((link: any) => link.endpoints.map((endpoint: Endpoint) => `${endpoint.id} ${endpoint.fieldId}`)));
-
-    return links.some((link: any) => {
-      const linkEndpoints = new Set(link.endpoints.map((endpoint: Endpoint) => `${endpoint.id} ${endpoint.fieldId}`));
-      return endpointsExist(existingEndpoints as Set<string>, linkEndpoints as Set<string>);
-    });
+    return hasLink(links, pkTableId, pkFieldId, fkTableId, fkFieldId);
   }, [links]);
 
   const mouseDownHandler = useCallback((e: React.MouseEvent<Element, MouseEvent>) => {
@@ -221,30 +225,32 @@ export const ERDGraph: React.FC<ERDGraphProps> = ({ databaseTableList }) => {
   },[linkStat]);
   
   useEffect(() => {
-    
-    if (isNil(databaseTableList) || isEmpty(databaseTableList)) return;    
-    
+
+    if (isNil(databaseTableList) || isEmpty(databaseTableList)) return;
+
+    // Read the latest store values inside the effect so tableList/box/linkDict
+    // are not effect dependencies (including tableList would loop, since this
+    // effect writes to tableDict).
+    const { tableDict, linkDict: currentLinkDict, box } = useWizardStore.getState();
+    const tables = Object.values(tableDict) as TableDict[];
+    const currentLinks = Object.values(currentLinkDict) as LinkDict[];
     const tableDictTemp: any = {};
 
-    const tables = [...tableList];
-
     const checkForRelations = () => {
-      
-      // setLinkDict({} as LinkDictState)
 
       tables.forEach((table: TableDict) => {
           const { fks, id: tableId, fields } = table;
           defaultTo(fks, []).forEach((fk: Fk) => {
               const pkTable = tables.find((t) => t.name === fk.pkTableName);
               if (!pkTable) return;
-              
+
               const pkField = pkTable.fields.find((f: Field) => f.name === fk.pkColumnName);
               if (!pkField) return;
-              
+
               const fkField = defaultTo(fields, []).find((f: Field) => f.name === fk.fkColumnName);
               if (!fkField) return;
-              
-              if (!linkExist(pkTable.id, pkField.id, tableId, fkField.id)) {
+
+              if (!hasLink(currentLinks, pkTable.id, pkField.id, tableId, fkField.id)) {
                   setLinkDict((state: any) => {
                       const id = nanoid();
                       return {
@@ -265,8 +271,8 @@ export const ERDGraph: React.FC<ERDGraphProps> = ({ databaseTableList }) => {
     };
 
     const buildNewTable = (table: DatabaseTable): TableDict => {
-      const [x, y] = calcXY(0, tables);
-  
+      const [x, y] = calcTableXY(box, tables, 0);
+
       const fields = defaultTo(table.columns, []).map(field => ({
           id: field.uid,
           name: field.columnName,
@@ -274,7 +280,7 @@ export const ERDGraph: React.FC<ERDGraphProps> = ({ databaseTableList }) => {
           fk: !!table.foreignKeys?.find(key => key.fkColumnName === field.columnName),
           type: field.originalDataType,
       }));
-  
+
       return {
           id: table.uid,
           x,
@@ -285,20 +291,20 @@ export const ERDGraph: React.FC<ERDGraphProps> = ({ databaseTableList }) => {
           fields,
       };
     };
-    
-    databaseTableList.forEach((table: DatabaseTable) => {      
-      
+
+    databaseTableList.forEach((table: DatabaseTable) => {
+
       const oldTable = tables.find((t) => t.id === table.uid)
-      const newTable = defaultTo(oldTable, buildNewTable(table)) 
-      
+      const newTable = defaultTo(oldTable, buildNewTable(table))
+
       tableDictTemp[newTable.id] = newTable;
       if (isNil(oldTable)) {
-        tables.push(newTable);  
-      }      
+        tables.push(newTable);
+      }
     })
-  
-  
-    setTableDict((state: any) => ({ ...state, ...tableDictTemp }));    
+
+
+    setTableDict((state: any) => ({ ...state, ...tableDictTemp }));
     checkForRelations()
 
   }, [databaseTableList, theme, setTableDict, setLinkDict]);

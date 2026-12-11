@@ -8,10 +8,7 @@ import HorizontalAnalysis from './HorizontalAnalysis'
 import VerticalAnalysis from './VerticalAnalysis'
 import { convertToBIAnalysisFieldDTO } from '@/lib/helpers/converters'
 
-export const analysisTypeTableProps = {
-  size: "middle" as const,
-  pagination: false as const,
-};
+export { analysisTypeTableProps } from './constants'
 
 interface IProps {
   onFinish?: () => void

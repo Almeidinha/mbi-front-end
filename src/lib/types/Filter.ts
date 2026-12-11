@@ -1,4 +1,4 @@
-import { FieldDTO } from "./Analysis";
+import { FieldDTO } from "./Field";
 
 export enum FilterType {
   DIMENSION = "DIMENSION",

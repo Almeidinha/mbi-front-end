@@ -4,7 +4,7 @@ import { Button, Card, Select, Space, Switch } from 'antd'
 import Table, { ColumnType } from 'antd/es/table'
 import React from 'react'
 import { HorizontalAccTypes, HorizontalAnalysisTypes } from './types'
-import { analysisTypeTableProps } from '.'
+import { analysisTypeTableProps } from './constants'
 import './pages.css'
 import { is } from '@/lib/helpers/safe-navigation'
 

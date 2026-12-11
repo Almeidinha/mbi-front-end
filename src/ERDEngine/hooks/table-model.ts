@@ -19,6 +19,30 @@ type TableModel = {
   calcXY: (start: number, tables?: TableDict[]) => [number, number];
 };
 
+const calcTableXY = (box: { x: number; y: number }, tables: TableDict[], start: number): [number, number] => {
+  const index = start || Math.max(1, tables.length);
+  let x, y;
+
+  if (tables.length === 0) {
+      x = box.x + 196 + 72;
+      y = box.y + 72;
+  } else {
+      const lastTable = tables[index - 1];
+      if (index < tableRowNumbers) {
+          x = lastTable.x + tableWidth + tableMarginLeft;
+          y = lastTable.y;
+      } else {
+          const { fields } = lastTable;
+          x = lastTable.x;
+          y = lastTable.y + fields.length * fieldHeight + titleHeight + commentHeight + tableMarginTop;
+      }
+  }
+
+  return [x, y];
+};
+
+export { calcTableXY };
+
 const useTableModel: () => TableModel = () => {
   const { tableList, setTableDict, setLinkDict, box } = useWizardStore((state: any) => ({
     tableList: Object.values(state.tableDict) as TableDict[],
@@ -36,25 +60,7 @@ const useTableModel: () => TableModel = () => {
   };
 
   const calcXY = (start: number, tables = tableList): [number, number] => {
-    const index = start || Math.max(1, tables.length);
-    let x, y;
-
-    if (tables.length === 0) {
-        x = box.x + 196 + 72;
-        y = box.y + 72;
-    } else {
-        const lastTable = tables[index - 1];
-        if (index < tableRowNumbers) {
-            x = lastTable.x + tableWidth + tableMarginLeft;
-            y = lastTable.y;
-        } else {
-            const { fields } = lastTable;
-            x = lastTable.x;
-            y = lastTable.y + fields.length * fieldHeight + titleHeight + commentHeight + tableMarginTop;
-        }
-    }
-
-    return [x, y];
+    return calcTableXY(box, tables, start);
   };
 
   const removeTable = (tableId: string) => {

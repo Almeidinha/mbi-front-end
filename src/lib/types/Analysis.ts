@@ -1,4 +1,9 @@
 import { FiltersDTO, OperatorDTO } from "./Filter";
+import { FieldDTO, OrderTypes } from "./Field";
+
+// Re-export for backward compatibility (canonical definition lives in ./Field)
+export type { FieldDTO } from "./Field";
+export { OrderTypes } from "./Field";
 
 export interface IAnalysisResult {
   table: ITableResult;
@@ -105,63 +110,6 @@ export interface MetricDimensionRestrictionDTO {
   dimensionIds: number[];
 }
 
-export interface FieldDTO {
-  fieldId: number;
-  indicatorId: number;
-  name: string;
-  title: string;
-  nickname: string;
-  expression: boolean;
-  drillDownSequence: number;
-  visualizationSequence: number;
-  defaultField: string;
-  order: number;
-  delegateOrder?: number;
-  tableNickname: string;
-  orderDirection: string;
-  numDecimalPositions: number;
-  totalizingField: boolean;
-  verticalAnalysis?: boolean;
-  verticalAnalysisType: string;
-  horizontalAnalysis?: boolean;
-  horizontalAnalysisType: string;
-  aggregationType: string;
-  accumulatedParticipation?: boolean;
-  accumulatedValue?: boolean;
-  lastColorValueList?: boolean;
-  dataType: string;
-  fieldType: string;
-  displayLocation: number;
-  columnWidth: number;
-  columnAlignment: string;
-  sumLine: boolean;
-  accumulatedLine?: string;
-  dateMask?: string;
-  partialTotalization: boolean;
-  partialMedia?: boolean;
-  partialExpression?: boolean;
-  partialTotalExpression?: boolean;
-  applyTotalizationExpression?: boolean;
-  generalFilter: number;
-  requiredField?: boolean;
-  horizontalParticipation: boolean;
-  horizontalParticipationAccumulated: boolean;
-  accumulatedOrder: number;
-  accumulatedOrderDirection: string;
-  mediaLine?: boolean;
-  childField?: boolean;
-  fixedValue: boolean;
-  calculatorPerRestriction?: boolean;
-  replicateChanges?: boolean;
-  dependentCalculatedFields?: FieldDTO[];
-  navigableUpwards?: boolean;
-  drillDown: boolean;
-  drillUp?: boolean;
-  navigable?: boolean;
-  deleted?: boolean;
-  numberOfSteps?: number;
-}
-
 interface ColorsAlertDTO {
   colorAlertList: ColorAlertDTO[];
 }
@@ -204,7 +152,3 @@ interface PartialTotalizationDTO {
   sequence: number;
 }
 
-export enum OrderTypes {
-  ASC =  'ASC',
-  DESC = 'DESC'
-}
