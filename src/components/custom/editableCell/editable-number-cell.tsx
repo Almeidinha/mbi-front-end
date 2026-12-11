@@ -57,7 +57,7 @@ export const EditableNumberCell = <T,>(props: EditableNumberCellProps<T>) => {
       toggleEdit()
       handleSave({ ...record, ...values })
     } catch (errInfo) {
-      console.log('Save failed:', errInfo)
+      // Save failed - error handled by antd Form
     }
   }
 

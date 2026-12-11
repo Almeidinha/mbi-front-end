@@ -75,11 +75,14 @@ const AnalysisList = () => {
       render: (favorite: boolean, record: DataType) => <Switch 
         checked={favorite}
         loading={updatingUserIndFavorite} 
-        onChange={() => updateUserIndFavorite({
-          userId: user?.id!,
-          indicatorId: record.id,
-          onSuccess: reloadBIIndSummary
-        })} 
+        onChange={() => {
+          if (!user?.id) return;
+          updateUserIndFavorite({
+            userId: user.id,
+            indicatorId: record.id,
+            onSuccess: reloadBIIndSummary
+          })
+        }} 
       />
     },
   ]
@@ -91,7 +94,7 @@ const AnalysisList = () => {
       areaId: ind.areaId,
       name: ind.name,
       areaName: ind.areaName,
-      canEdit: is(ind?.biUserIndicators.find(u => u.userId === user?.id)?.canChange) || is(ind?.biUserGroupIndicators.find(u => u.userGroupId === user?.userGroupId)?.canEdit),
+      canEdit: is(ind?.biUserIndicators.find(u => u.userId === user?.id)?.canChange) || is(ind?.biUserGroupIndicators.find(u => u.userGroupId === user?.userGroup?.id)?.canEdit),
       favorite: is(ind?.biUserIndicators.find(u => u.userId === user?.id)?.favorite)
     }))
   }, [biIndSummary, user])

@@ -45,7 +45,6 @@ export const QueryClientWrapperProvider = ({ children }: Props) => {
         refetchOnReconnect: false,
         staleTime: 60 * 1000,
         retry: (failureCount, error) => {
-          console.log('error', error)
           if (failureCount > MAX_RETRIES) {
             return false
           }

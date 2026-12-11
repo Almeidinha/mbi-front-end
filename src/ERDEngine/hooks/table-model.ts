@@ -31,7 +31,7 @@ const tableModel: () => TableModel = () => {
     try {
 
     } catch (e) {
-      console.log(e);
+      // Error swallowed intentionally - graph update is non-critical
     }
   };
 

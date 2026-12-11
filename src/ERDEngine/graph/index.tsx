@@ -294,8 +294,7 @@ export const ERDGraph: React.FC = () => {
     setTableDict(state => ({ ...state, ...tableDictTemp }));    
     checkForRelations()
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [databaseTableList, theme, setTableDict, setLinkDict]);
 
   return (
     <div className="graph">

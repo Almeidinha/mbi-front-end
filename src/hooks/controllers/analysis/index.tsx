@@ -3,6 +3,17 @@ import { useMutation, useQuery, useQueryClient } from "react-query";
 import { addAnalysisFn, addSequenceFn, deleteAnalysisFn, getAnalysisByIdFn, getAnalysisDtoListFn, getAnalysisTableFn, getIndicatorListDescription, putAnalysisFn } from "./query";
 import { isDefined } from "@/lib/helpers/safe-navigation";
 import { AnalysisInput } from "@/wizard/types";
+import { handleErrorMessage } from "@/lib/helpers/errorhandling";
+import { notification } from "antd";
+
+const showError = (error: unknown) => {
+  const message = handleErrorMessage(error);
+  notification.error({
+    message: "API Error",
+    description: message,
+    placement: 'topRight',
+  });
+};
 
 export const useAnalysisMutation = () => {
   
@@ -17,7 +28,7 @@ export const useAnalysisMutation = () => {
         variables.onSuccess?.();        
       },
       onError: (error) => {
-        console.log('error > ', error)
+        showError(error);
       },
     }
   );
@@ -34,7 +45,7 @@ export const useAnalysisMutation = () => {
           variables.onSuccess?.(); 
         },
         onError: (error) => {
-          // handle error
+          showError(error);
         },
       }
   );
@@ -44,12 +55,10 @@ export const useAnalysisMutation = () => {
     (variables: {analysisId: number}) =>  deleteAnalysisFn(variables.analysisId),
     {
       onSuccess: () => {  
-        queryClient.invalidateQueries({
-          //queryKey: [QueryKeys.Keys.DELETE_ANALYSIS]
-        });
+        queryClient.invalidateQueries(QueryKeys.Keys.FETCH_ANALYSIS_DTO_LIST);
       },
       onError: (error) => {
-        // handle error
+        showError(error);
       },
     }
   );
@@ -64,7 +73,7 @@ export const useAnalysisMutation = () => {
         });
       },
       onError: (error) => {
-        // handle error
+        showError(error);
       },
     }
   );
@@ -91,7 +100,7 @@ export const useAnalysisMutation = () => {
 export const useAnalysisQuery = (props: {analysisId?: number}) => {
   
   const {data: analysis, isLoading: loadingAnalysis, error: errorLoading} = useQuery(
-    [QueryKeys.Keys.FETCH_ANALYSIS, props.analysisId!],
+    [QueryKeys.Keys.FETCH_ANALYSIS, props.analysisId],
     () =>  getAnalysisByIdFn(props.analysisId!),
     { enabled: isDefined(props.analysisId) }
   );

@@ -5,9 +5,18 @@ export const setLSItem = (key: string, item: string | Object) => {
   }
 };
 
+const APP_STORAGE_PREFIX = 'mbi_';
+
 export const clearStore = () => {
   if (typeof window !== 'undefined') {
-    localStorage.clear();
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(APP_STORAGE_PREFIX)) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach((key) => localStorage.removeItem(key));
   }
 };
 

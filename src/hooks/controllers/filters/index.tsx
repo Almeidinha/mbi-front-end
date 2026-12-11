@@ -35,7 +35,7 @@ export const useIndFiltersMutation = () => {
         
       },
       onError: (error) => {
-        console.log('error > ', error)
+        // Error handled by global query cache error handler
       },
     }
   );
@@ -50,7 +50,7 @@ export const useIndFiltersMutation = () => {
         queryClient.invalidateQueries({queryKey: [QueryKeys.Keys.FETCH_FILTERS, variables.indicatorId]})
       },
       onError: (error) => {
-        console.log('error > ', error)
+        // Error handled by global query cache error handler
       },
     }
   );
@@ -63,7 +63,7 @@ export const useIndFiltersMutation = () => {
         //queryClient.invalidateQueries({queryKey: [QueryKeys.Keys.FETCH_FILTERS, variables.indicatorId]})
       },
       onError: (error) => {
-        console.log('error > ', error)
+        // Error handled by global query cache error handler
       },
     }
   );
@@ -76,7 +76,7 @@ export const useIndFiltersMutation = () => {
         //queryClient.invalidateQueries({queryKey: [QueryKeys.Keys.FETCH_FILTERS, variables.indicatorId]})
       },
       onError: (error) => {
-        console.log('error > ', error)
+        // Error handled by global query cache error handler
       },
     }
   );

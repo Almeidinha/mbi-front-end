@@ -75,7 +75,6 @@ const AddEditConnection = (props: IAddEditConnection) => {
   const handleFormSubmit = () => {
     
     form.validateFields().then(fields => {
-      console.log('fields > ', fields)
       isDefined(fields.tenantId) 
       ?  editConnection({...fields, url: url, extraProperties: fields.extraProperties?.join(','), companyId: connection?.companyId})
       : addConnection({...fields, url: url, extraProperties: fields.extraProperties?.join(',')})

@@ -51,8 +51,8 @@ const Table: React.FC<TableProps> = memo((props: TableProps) => {
             tableSelectedId === table.id ? 'table-selected' : ''
         }`}
         style={{ borderColor: table.theme, width: tableWidth -12}}
-        onMouseOver={() => setTableSelectId(table.id)}
-        onMouseOut={() => setTableSelectId(null)}
+        // Use CSS :hover for selection visual instead of onMouseOver/onMouseOut state
+        // to avoid re-rendering on every mouse move over a table row.
       >
         <div
           className="table-title"

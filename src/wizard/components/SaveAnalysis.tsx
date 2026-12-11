@@ -10,6 +10,18 @@ import { AggregationType, AnalyticType, Endpoint, FieldType, LinkDict, UserDataT
 import { defaultTo, is, isDefined, isNil, debounce, isEmpty } from '@/lib/helpers/safe-navigation'
 import { FieldDTO } from '@/lib/types/Analysis'
 import { navigate } from '@/app/api/redirect'
+import { useAppSelector } from '@/app/redux/hooks'
+import { buildFromClause, buildSelectClause, buildWhereClauseWithTables } from '@/lib/helpers/sql-builder'
+
+const datatypeMap: Record<UserDataType, string> = {
+  [UserDataType.DATE]: "D",
+  [UserDataType.NUMBER]: "N",
+  [UserDataType.STRING]: "S",
+};
+
+const getDatatypeAbr =  (type: UserDataType) => {
+  return datatypeMap[type] ?? "S";
+};
 
 const SaveAnalysis = () => {
 
@@ -44,18 +56,27 @@ const SaveAnalysis = () => {
     permissions,
     tenantId,
     dbAnalysis,
-    setDdbAnalysis
+    setDbAnalysis
   } = useWizardState.useContainer();
+
+  const user = useAppSelector((state) => state.currentUser.user);
 
   const [modal, contextHolder] = Modal.useModal();
 
+  if (!tenantId) {
+    return <Card type="inner">
+      <div>No connection selected. Please select a connection first.</div>
+    </Card>;
+  }
+
   useEffect(() => {
 
-    const shouldRedirect = (code: number) => {
+    const shouldRedirect = (code: number | undefined) => {
+      if (!code) return;
       modal.confirm({
-        title: 'indicvador Criado!',
+        title: 'Indicador Criado!',
         icon: <QuestionCircleOutlined />,
-        content: 'Deseja Abrilo ou ir para a Lista?',
+        content: 'Deseja Abri-lo ou ir para a Lista?',
         footer: (_, { OkBtn, CancelBtn }) => (
           <>
             <CancelBtn />
@@ -69,44 +90,31 @@ const SaveAnalysis = () => {
     }
 
     if (is(indicatorUpdated)) {
-      setDdbAnalysis(updatedIndicator)
+      setDbAnalysis(updatedIndicator)
     }
 
     if (!is(indicatorUpdated) && is(indicatorCreated)) {
-      setDdbAnalysis(newIndicator)
+      setDbAnalysis(newIndicator)
     }
 
     if (is(indicatorUpdated) || is(indicatorCreated)) {
-      shouldRedirect(newIndicator?.code! || updatedIndicator?.code!)  
+      shouldRedirect(newIndicator?.code || updatedIndicator?.code)  
     }
     
-    
-
-  },[indicatorCreated, newIndicator, updatedIndicator, indicatorUpdated, setDdbAnalysis, modal])
+  },[indicatorCreated, newIndicator, updatedIndicator, indicatorUpdated, setDbAnalysis, modal])
 
 
- 
   const handleFormSubmit = () => {
     
     form.validateFields().then(formFields => {
 
       const fields: FieldDTO[] =  getFields([...dimensions, ...metrics])
-      const fromClause = "FROM " + tableList.map((table) => `${table.name} ${table.name}`).join(", ")
       
-      const searchClause = "SELECT " + fields.map((field) => {
-        if (field.aggregationType !== AggregationType.EMPTY) {
-          return `${field.aggregationType}(${field.tableNickname}.${field.name}) ${field.nickname}`  
-        }
-        return `${field.tableNickname}.${field.name} ${field.nickname}`
-      }).join(", ")
-
+      const fromClause = buildFromClause(tableList)
+      const searchClause = buildSelectClause([...dimensions, ...metrics])
+      
       const links = insureLinksHasNoDuplicates()
-
-      const whereClause = "WHERE " + (isEmpty(links) ? '1 = 1' : links.map((link: LinkDict) => {
-        const endPoints = link.endpoints;
-                
-        return `${getTableFieldName(endPoints[0])} = ${getTableFieldName(endPoints[1])}`
-      }).join(" AND "))
+      const whereClause = buildWhereClauseWithTables(links, tableList)
 
       const analysis: AnalysisInput = {
         code: dbAnalysis?.code,
@@ -114,9 +122,9 @@ const SaveAnalysis = () => {
           ...dbAnalysis?.biAreaByArea,
           id: formFields.areaId
         },
-        userId: 1,
+        userId: user?.id ?? 0,
         tableType: 1,
-        connectionId: tenantId!,
+        connectionId: tenantId,
         name: formFields.analysisName,
         fields: fields,
         biFromClause: {
@@ -159,24 +167,6 @@ const SaveAnalysis = () => {
           && links.findIndex((item) => item.endpoints[1].id === obj.endpoints[1].id 
           && item.endpoints[1].fieldId === obj.endpoints[1].fieldId) === index
     })
-  }
-
-  const getTableFieldName = (endPoint: Endpoint) => {
-    return `${getTableName(endPoint.id)}.${getFieldName(endPoint.id, endPoint.fieldId)}`
-  }
-
-  const getTableName = (tableId: string) => {
-    return defaultTo(tableList, []).find((table) => table.id === tableId)?.name || ""
-  }
-
-  const getFieldName = (tableId: string, fieldId: string) => {
-    const table = defaultTo(tableList, []).find((table) => table.id === tableId)
-    
-    if (isNil(table)) {
-      return ""
-    }
-
-    return table.fields.find((field) => field.id === fieldId)?.name || ""
   }
 
   const searchForFieldId = (field: FieldType) => {
@@ -228,19 +218,6 @@ const SaveAnalysis = () => {
       generalFilter: 0,
       mandatoryFilter: false,
     }))
-  }
-
-  const getDatatypeAbr =  (type: UserDataType) => {
-    switch (type) {
-      case UserDataType.DATE:
-        return "D"
-      case UserDataType.NUMBER:
-        return "N"
-      case UserDataType.STRING:
-        return "S"
-      default:
-        return "S"
-    }
   }
 
   const onInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -306,4 +283,4 @@ const SaveAnalysis = () => {
   </Card>
 }
 
-export default SaveAnalysis
+export default SaveAnalysis;

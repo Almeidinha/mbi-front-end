@@ -29,13 +29,11 @@ const ResizableTable = (props:TableProps) => {
   }
 
   const handleResize: Function = (index: number) => (_: React.SyntheticEvent<Element>, { size }: ResizeCallbackData) => {
-    console.log('size > ', size)
     const newColumns = [...columns];
     newColumns[index] = {
       ...newColumns[index],
       width: size.width,
     };
-    console.log('newColumns > ', newColumns);
     setColumns(newColumns);
   };
   

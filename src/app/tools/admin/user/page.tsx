@@ -9,10 +9,8 @@ import UserData from './[...id]/User'
 const CurrentUserPage = () => {
 
   const currentUserId = useAppSelector((state) => state.currentUser.user?.id)
-  
-  console.log('currentUserId', currentUserId)
 
-  return <UserData userId={toNumber(currentUserId)} />
+  return <UserData userId={toNumber(currentUserId ?? 0)} />
 }
 
 export default CurrentUserPage

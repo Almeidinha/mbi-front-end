@@ -48,7 +48,7 @@ interface WizardState {
   name: string;
   setName: React.Dispatch<React.SetStateAction<string>>;
   dbAnalysis: AnalysisInput | undefined;
-  setDdbAnalysis: React.Dispatch<React.SetStateAction<AnalysisInput | undefined>>;
+  setDbAnalysis: React.Dispatch<React.SetStateAction<AnalysisInput | undefined>>;
 }
 
 const useWizardState = (): WizardState => {
@@ -75,7 +75,7 @@ const useWizardState = (): WizardState => {
   const [permissions, setPermissions] = useState<Permission[]>([])
   const [areaId, setAreaId] = useState<number | undefined>(undefined)
   const [analysisName, setAnalysisName] = useState<string>("")
-  const [dbAnalysis, setDdbAnalysis] = useState<AnalysisInput | undefined>(undefined)
+  const [dbAnalysis, setDbAnalysis] = useState<AnalysisInput | undefined>(undefined)
 
   const queryClient = useQueryClient();
 
@@ -152,7 +152,7 @@ const useWizardState = (): WizardState => {
     permissions, 
     setPermissions,
     dbAnalysis,
-    setDdbAnalysis
+    setDbAnalysis
   }
 }
 

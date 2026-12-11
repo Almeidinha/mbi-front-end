@@ -10,9 +10,9 @@ interface TUser extends User {
 }
 
 export const authOptions: AuthOptions = {
-    secret: "tJ+PgnZDfZK+m2LhPrSI7eIRgaFs2x7tgqpeeaqToRo=",
+    secret: process.env.NEXTAUTH_SECRET,
     jwt: {
-      secret: process.env.NEXT_PUBLIC_JWT_SECRET,
+      secret: process.env.NEXT_AUTH_JWT_SECRET,
       maxAge: 60 * 60, // 1 hour
     },
     session: {

@@ -1,14 +1,13 @@
 "use client"
 
 import { useAnalysisMutation, useAnalysisTableQuery } from '@/hooks/controllers/analysis'
-import { defaultTo, is, isDefined } from '@/lib/helpers/safe-navigation'
+import { defaultTo, is, isDefined, sanitizeHtml } from '@/lib/helpers/safe-navigation'
 import { Card, Flex, Modal, Row, Space, Table, Tooltip, Typography } from 'antd'
 import { AddFilterIcon, AddSequenceIcon, AggregationIcon, DecimalPositionsIcon, DrillDownIcon, HorizontalAnalysisIcon, InsertColumnIcon, OrderIcon, RefreshIcon, VerticalAnalysisIcon, ViewSequenceIcon } from '@/lib/icons/customIcons'
 import { CloseCircleOutlined } from '@ant-design/icons'
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import AnalysisFilter from '../components/filters/Filter'
 import useAnalysisState from '../hooks/use-analysis-state'
-import { nanoid } from '@reduxjs/toolkit'
 import { convertToStyleTag, extractPropValue } from '@/lib/helpers/doomHelper'
 import EditFieldComponent from '../components/field/EditField'
 import DangerousElement from '@/lib/helpers/DangerousElement'
@@ -23,40 +22,10 @@ import Aggregation from '../components/aggregation/Aggregation'
 
 import "./analysisView.css"
 import DrillDownSequence from '../components/drill-down/DrillDownSequence'
+import { useModalManager } from '@/lib/hooks/use-modal-manager'
 
 interface IAnalysisView {
   indicatorId: number
-}
-
-const getHeaderTitle = (header: IHeader, clickAction: () => void) => {
-  if (isDefined(header.properties?.html)) {
-    return <Row 
-      onClick={clickAction}  
-      className='header' 
-      style={{cursor: 'pointer'}} 
-      dangerouslySetInnerHTML={{__html: header.properties.html}}
-    />
-  }
-
-  return header.title;
-}
-
-const renderCell = (cell: ITableCell) => {
-  if (!isDefined(cell)) {
-    return {
-      props: {
-        colSpan: 0,
-        rowSpan: 0
-      }
-    }
-  }
-  return {
-    children: <div className={cell?.className} dangerouslySetInnerHTML={{__html: cell?.value}}/>,
-    props: {
-      colSpan: defaultTo(cell?.colspan, 1),
-      rowSpan: defaultTo(cell?.rowspan, 1)
-    }
-  }
 }
 
 const AnalysisView = (params: IAnalysisView) => {
@@ -82,9 +51,14 @@ const AnalysisView = (params: IAnalysisView) => {
     setIndicator
   } = useAnalysisState.useContainer()
 
-  const [modalTitle, setModalTitle] = useState<ReactNode>('');
-  const [modalOpen, setModalOpen] = useState<boolean>(false);
-  const [modalContent, setModalContent] = useState<ReactNode | undefined>(undefined);
+  const {
+    modalTitle,
+    modalOpen,
+    modalContent,
+    setModalContent,
+    openModal,
+    closeModal,
+  } = useModalManager()
   
   useEffect(() => {
     if (isDefined(analysisResult?.indicator)) {
@@ -113,16 +87,16 @@ const AnalysisView = (params: IAnalysisView) => {
       const fieldId = extractPropValue(header.properties.html, 'data-code-col');
       
       if (isDefined(fieldId)) {
-        setModalTitle(<Typography.Text type='secondary'>Edit Field Properties</Typography.Text>)
-        setModalContent(<EditFieldComponent 
-          fieldId={fieldId} 
-          onFinish={() => {
-            setModalOpen(false) 
-            reloadAnalysisResult()
-          }} 
-          onCancel={() => setModalOpen(false)}/>
+        openModal(
+          <Typography.Text type='secondary'>Edit Field Properties</Typography.Text>,
+          <EditFieldComponent 
+            fieldId={fieldId} 
+            onFinish={() => {
+              closeModal() 
+              reloadAnalysisResult()
+            }} 
+            onCancel={closeModal}/>
         )
-        setModalOpen(true)
       } 
     }
 
@@ -137,45 +111,49 @@ const AnalysisView = (params: IAnalysisView) => {
         onCell: (row: ITableRow, index: number| undefined) => {
           return {
             onClick: () => {
-              console.log('row clicked: ', `index = ${index}, row = ${JSON.stringify(row)}`)
+              // Row click handler - placeholder for future row selection logic
             }
           }
         }
       }
     })
-  }, [getHeaders, indicator?.multidimensional, reloadAnalysisResult, table])
+  }, [getHeaders, indicator?.multidimensional, reloadAnalysisResult, table, openModal, closeModal])
 
   if (loadingAnalysisResult) {
     return <Card type='inner' loading={loadingAnalysisResult} />
   }
 
-  const data: ITableRow[] = rows.map((row: ITableRow) =>  {
-    return getHeaders().reduce((acc: ITableRow, header: IHeader, index: number) => ({ 
-      ...acc, 
-      [header.title]: row[index],
-      key: nanoid()
-    }), {} as ITableRow) 
-  }).filter(Boolean);
+  const data: ITableRow[] = useMemo(() => {
+    return rows.map((row: ITableRow) => {
+      return getHeaders().reduce((acc: ITableRow, header: IHeader, index: number) => ({ 
+        ...acc, 
+        [header.title]: row[index],
+      }), {} as ITableRow)
+    }).filter(Boolean);
+  }, [rows, getHeaders])
 
   const handleFilterClick = () => {
-    setModalTitle(<Typography.Text type='secondary'>Add Filter</Typography.Text>)
-    setModalContent(<AnalysisFilter indicatorId={indicatorId} onFinish={() => setModalOpen(false)} />)
-    setModalOpen(true)
+    openModal(
+      <Typography.Text type='secondary'>Add Filter</Typography.Text>,
+      <AnalysisFilter indicatorId={indicatorId} onFinish={closeModal} />
+    )
   }
 
   const handAggregationClick = () => {
-    setModalTitle(<Typography.Text type='secondary'>Add Aggregation</Typography.Text>)
-    setModalContent(<Aggregation onCancel={() => setModalOpen(false)} onFinish={() => {
-      setModalOpen(false)
-      reloadAnalysisResult()
-    }} />)
-    setModalOpen(true)
+    openModal(
+      <Typography.Text type='secondary'>Add Aggregation</Typography.Text>,
+      <Aggregation onCancel={closeModal} onFinish={() => {
+        closeModal()
+        reloadAnalysisResult()
+      }} />
+    )
   }
 
   const handleAnalysisTypeChange = () => {
-    setModalTitle(<div style={{height: '20px'}}/>)
-    setModalContent(<ManageAnalysis onFinish={() => setModalOpen(false)} />)
-    setModalOpen(true)
+    openModal(
+      <div style={{height: '20px'}}/>,
+      <ManageAnalysis onFinish={closeModal} />
+    )
   }
 
   const handleSequenceClick = () => {
@@ -186,84 +164,121 @@ const AnalysisView = (params: IAnalysisView) => {
   }
 
   const handleViewSequenceClick = () => {
-    setModalTitle(<Typography.Text type='secondary'>View Sequence</Typography.Text>)
-    setModalContent(<ViewSequence 
-      onCancel={() => setModalOpen(false)} 
-      onFinish={() => {
-        setModalOpen(false)
-        reloadAnalysisResult()
-      }}/>)
-    setModalOpen(true)
+    openModal(
+      <Typography.Text type='secondary'>View Sequence</Typography.Text>,
+      <ViewSequence 
+        onCancel={closeModal} 
+        onFinish={() => {
+          closeModal()
+          reloadAnalysisResult()
+        }}/>
+    )
   }
 
   const handleDecimalPositionsClick = () => {
     if (!hasNumericFields) {
       return
     }
-    setModalTitle(<Typography.Text type='secondary'>Decimal Positions</Typography.Text>)
-    setModalContent(<DecimalPositions 
-      onCancel={() => setModalOpen(false)} 
-      onFinish={() => {
-        setModalOpen(false)
-        reloadAnalysisResult()
-      }}/>)
-    setModalOpen(true)
+    openModal(
+      <Typography.Text type='secondary'>Decimal Positions</Typography.Text>,
+      <DecimalPositions 
+        onCancel={closeModal} 
+        onFinish={() => {
+          closeModal()
+          reloadAnalysisResult()
+        }}/>
+    )
   }
 
   const handleOrderClick = () => {
-    setModalTitle(<Typography.Text type='secondary'>Set Fields Order</Typography.Text>)
-    setModalContent(<OrderFields
-      onCancel={() => setModalOpen(false)} 
-      onFinish={() => {
-        setModalOpen(false)
-        reloadAnalysisResult()
-      }}/>)
-    setModalOpen(true)
+    openModal(
+      <Typography.Text type='secondary'>Set Fields Order</Typography.Text>,
+      <OrderFields
+        onCancel={closeModal} 
+        onFinish={() => {
+          closeModal()
+          reloadAnalysisResult()
+        }}/>
+    )
   }
 
   const handleVerticalAnalysisClick = () => {
     if (!indicator?.multidimensional) {
       return;
     }
-    setModalTitle(<Typography.Text type='secondary'>Vertical Analysis Configuration</Typography.Text>)
-    setModalContent(<AnalysisTypeConfiguration
-      analysisType={AnalysisType.VERTICAL} 
-      onCancel={() => setModalOpen(false)} 
-      onFinish={() => {
-        setModalOpen(false)
-        reloadAnalysisResult()
-      }}/>)
-    setModalOpen(true)
+    openModal(
+      <Typography.Text type='secondary'>Vertical Analysis Configuration</Typography.Text>,
+      <AnalysisTypeConfiguration
+        analysisType={AnalysisType.VERTICAL} 
+        onCancel={closeModal} 
+        onFinish={() => {
+          closeModal()
+          reloadAnalysisResult()
+        }}/>
+    )
   }
 
   const handleHorizontalAnalysisClick = () => {
     if (!indicator?.multidimensional) {
       return;
     }
-    setModalTitle(<Typography.Text type='secondary'>Horizontal Analysis Configuration</Typography.Text>)
-    setModalContent(<AnalysisTypeConfiguration
-      analysisType={AnalysisType.HORIZONTAL} 
-      onCancel={() => setModalOpen(false)} 
-      onFinish={() => {
-        setModalOpen(false)
-        reloadAnalysisResult()
-      }}/>)
-    setModalOpen(true)
+    openModal(
+      <Typography.Text type='secondary'>Horizontal Analysis Configuration</Typography.Text>,
+      <AnalysisTypeConfiguration
+        analysisType={AnalysisType.HORIZONTAL} 
+        onCancel={closeModal} 
+        onFinish={() => {
+          closeModal()
+          reloadAnalysisResult()
+        }}/>
+    )
   }
 
   const handleDrillDownSequenceClick = () => {    
-    setModalTitle(<Typography.Text type='secondary'>Drill Down Sequence</Typography.Text>)
-    setModalContent(<DrillDownSequence
-      onCancel={() => setModalOpen(false)} 
-      onFinish={() => {
-        setModalOpen(false)
-        reloadAnalysisResult()
-      }}/>)
-    setModalOpen(true)
+    openModal(
+      <Typography.Text type='secondary'>Drill Down Sequence</Typography.Text>,
+      <DrillDownSequence
+        onCancel={closeModal} 
+        onFinish={() => {
+          closeModal()
+          reloadAnalysisResult()
+        }}/>
+    )
   }
   
   const refreshAnalysis = () => {
     reloadAnalysisResult()
+  }
+
+  const getHeaderTitle = (header: IHeader, clickAction: () => void) => {
+    if (isDefined(header.properties?.html)) {
+      return <Row 
+        onClick={clickAction}  
+        className='header' 
+        style={{cursor: 'pointer'}} 
+        dangerouslySetInnerHTML={{__html: sanitizeHtml(header.properties.html)}}
+      />
+    }
+
+    return header.title;
+  }
+
+  const renderCell = (cell: ITableCell) => {
+    if (!isDefined(cell)) {
+      return {
+        props: {
+          colSpan: 0,
+          rowSpan: 0
+        }
+      }
+    }
+    return {
+      children: <div className={cell?.className}>{cell?.value}</div>,
+      props: {
+        colSpan: defaultTo(cell?.colspan, 1),
+        rowSpan: defaultTo(cell?.rowspan, 1)
+      }
+    }
   }
 
   const getTitle = () => {
@@ -311,7 +326,7 @@ const AnalysisView = (params: IAnalysisView) => {
       centered
       title={modalTitle}
       open={modalOpen}
-      onCancel={() => setModalOpen(false)}
+      onCancel={closeModal}
       destroyOnClose
       closeIcon={<CloseCircleOutlined />}
       footer={null}
@@ -324,4 +339,4 @@ const AnalysisView = (params: IAnalysisView) => {
 
 }
 
-export default AnalysisView
+export default AnalysisView;

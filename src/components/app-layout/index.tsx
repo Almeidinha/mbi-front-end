@@ -45,7 +45,7 @@ const AppLayout: React.FC<{children?: React.ReactNode}> = ({ children }) => {
       <MainLayout header={<AppHeader />} sideMenu={<AppSideMenu />}>
         {children}
       </MainLayout>        
-     <ReactQueryDevtools initialIsOpen={false} />
+     {process.env.NODE_ENV === 'development' && <ReactQueryDevtools initialIsOpen={false} />}
     </React.Fragment>
   )
 }

@@ -6,6 +6,17 @@ import { useMutation, useQuery, useQueryClient } from "react-query";
 import { addUsersFn, deleteUserFn, getAllUsersFn, getUserByIdFn, getUserByIdMail, patchUserFn, updateUserIndFavoriteFn } from "./queries";
 import * as QueryKeys from "@/lib/types/QueryKeys";
 import { Session } from "next-auth";
+import { handleErrorMessage } from "@/lib/helpers/errorhandling";
+import { notification } from "antd";
+
+const showError = (error: unknown) => {
+  const message = handleErrorMessage(error);
+  notification.error({
+    message: "API Error",
+    description: message,
+    placement: 'topRight',
+  });
+};
 
 export const useUserQuery = (props: {userId?: number}) => {
 
@@ -34,7 +45,7 @@ export const useUserMutation = () => {
         queryClient.invalidateQueries([QueryKeys.Keys.FETCH_USERS]);
       },
       onError: (error) => {
-        // handle error
+        showError(error);
       },
     }
   );
@@ -49,7 +60,7 @@ export const useUserMutation = () => {
           queryClient.invalidateQueries({queryKey: [QueryKeys.Keys.FETCH_USER]})
         },
         onError: (error) => {
-          // handle error
+          showError(error);
         },
       }
   );
@@ -64,7 +75,7 @@ export const useUserMutation = () => {
         });
       },
       onError: (error) => {
-        // handle error
+        showError(error);
       },
     }
   );
@@ -108,9 +119,10 @@ export const useUserIndQuery = () => {
     {
       onSuccess: (_, variables) => {  
         variables.onSuccess?.()
+        queryClient.invalidateQueries(QueryKeys.Keys.FETCH_ANALYSIS_DTO_LIST);
       },
       onError: (error) => {
-        // handle error
+        showError(error);
       },
     }
   );

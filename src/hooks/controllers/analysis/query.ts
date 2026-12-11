@@ -34,6 +34,9 @@ export const deleteAnalysisFn = async (analysisId: number) => {
 };
 
 export const putAnalysisFn = async (analysis: Partial<AnalysisInput>) => {
+  if (!analysis.code) {
+    throw new Error('Cannot update analysis without a code');
+  }
   const response = await AxiosClient.put<AnalysisInput>(`/analysis/${analysis.code}`, analysis)
   return response.data;
 };

@@ -8,7 +8,6 @@ import toNumber from 'lodash/toNumber.js'
 import startCase from 'lodash/startCase.js'
 import toLower from 'lodash/toLower.js'
 import unionBy from 'lodash/unionBy.js'
-import { Params } from 'next/dist/shared/lib/router/utils/route-matcher'
 
 export {
   first,
@@ -67,9 +66,12 @@ export function safeCallback <T>(f?: (e: T) => void, e?: T) {
   }
 }
 
-export function getIdFromParameters(params: Params, name: string) {
-  return isDefined(params[name]) && !isNaN(Number(params[name][0]))
-    ? Number(params[name][0]) : undefined
+export function getIdFromParameters(params: Record<string, string | string[] | undefined>, name: string) {
+  const value = params[name]
+  if (!isDefined(value)) return undefined
+  const val = Array.isArray(value) ? value[0] : value
+  const num = Number(val)
+  return !isNaN(num) ? num : undefined
 }
 
 export function chunkArray<T>(inputArray: T[], perChunk: number): T[][] {
@@ -91,3 +93,13 @@ export function* chunks<T>(arr: T[], n: number): Generator<T[], void> {
     yield arr.slice(i, i + n);
   }
 }
+
+export const sanitizeHtml = (html: string): string => {
+  // Remove script tags and contents
+  let sanitized = html.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
+  // Remove on* event attributes
+  sanitized = sanitized.replace(/\s+on\w+\s*=\s*("[^"]*"|'[^']*'|[^>\s]+)/gi, '');
+  // Remove javascript: URLs
+  sanitized = sanitized.replace(/javascript:/gi, '');
+  return sanitized;
+};
