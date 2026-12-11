@@ -1,5 +1,5 @@
 import enumToOptions from '@/lib/helpers/enumToOptions'
-import { FieldDTO } from '@/lib/types/Analysis'
+import { FieldView } from '@/lib/types/Field'
 import { Button, Card, Select, Space, Switch } from 'antd'
 import Table, { ColumnType } from 'antd/es/table'
 import React from 'react'
@@ -11,11 +11,11 @@ import { is } from '@/lib/helpers/safe-navigation'
 interface IProps {
   onFinish?: () => void
   onCancel?: () => void
-  fields: FieldDTO[]
-  setFields: React.Dispatch<React.SetStateAction<FieldDTO[]>>
+  fields: FieldView[]
+  setFields: React.Dispatch<React.SetStateAction<FieldView[]>>
 }
 
-const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>[] => {
+const getColumns = (handleSave: (field: FieldView) => void): ColumnType<FieldView>[] => {
   return [
     {
       title: 'Field',
@@ -28,7 +28,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
       dataIndex: 'sumLine', 
       align: 'center',
       width: 100,
-      render: (value: boolean, record: FieldDTO) => <Switch 
+      render: (value: boolean, record: FieldView) => <Switch 
         checked={value} 
         onChange={() => handleSave({...record, sumLine: !value})} 
         />
@@ -39,7 +39,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
       dataIndex: 'mediaLine', 
       align: 'center',
       width: 160,
-      render: (value: boolean, record: FieldDTO) => <Switch 
+      render: (value: boolean, record: FieldView) => <Switch 
       checked={value} 
       onChange={() => handleSave({...record, mediaLine: !value})} 
       />
@@ -49,7 +49,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
       key: 'horizontalParticipation',
       dataIndex: 'horizontalParticipation', 
       align: 'center',
-      render: (value: boolean, record: FieldDTO) => <Switch 
+      render: (value: boolean, record: FieldView) => <Switch 
         checked={value} 
         onChange={() => handleSave({...record, horizontalParticipation: !value})} 
         />
@@ -59,7 +59,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
       key: 'horizontalParticipationAccumulated',
       dataIndex: 'horizontalParticipationAccumulated',
       align: 'center',
-      render: (value: boolean, record: FieldDTO) => <Switch 
+      render: (value: boolean, record: FieldView) => <Switch 
         checked={value} 
         onChange={() => handleSave({...record, horizontalParticipationAccumulated: !value})} 
         />
@@ -70,7 +70,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
       dataIndex: 'accumulatedLine',
       align: 'center',
       width: 160,
-      render: (value: string, record: FieldDTO) => <Select 
+      render: (value: string, record: FieldView) => <Select 
       options={enumToOptions(HorizontalAccTypes)}
       value={value}
       style={{width: '100%'}}
@@ -82,7 +82,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
       dataIndex: 'horizontalAnalysisType',
       align: 'center',
       width: 180,
-      render: (value: string, record: FieldDTO) => <Select 
+      render: (value: string, record: FieldView) => <Select 
       options={enumToOptions(HorizontalAnalysisTypes)}
       value={value}
       style={{width: '100%'}}
@@ -93,7 +93,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
 
 const HorizontalAnalysis = (props: IProps) => {
 
-  const handleSave = (row: FieldDTO) => {
+  const handleSave = (row: FieldView) => {
     const updatedFields = props.fields.map(field => {
       if (field.fieldId === row.fieldId) {
         return { ...field, ...row };

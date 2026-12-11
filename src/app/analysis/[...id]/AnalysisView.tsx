@@ -119,10 +119,6 @@ const AnalysisView = (params: IAnalysisView) => {
     })
   }, [getHeaders, indicator?.multidimensional, reloadAnalysisResult, table, openModal, closeModal])
 
-  if (loadingAnalysisResult) {
-    return <Card type='inner' loading={loadingAnalysisResult} />
-  }
-
   const data: ITableRow[] = useMemo(() => {
     return rows.map((row: ITableRow) => {
       return getHeaders().reduce((acc: ITableRow, header: IHeader, index: number) => ({ 
@@ -131,6 +127,10 @@ const AnalysisView = (params: IAnalysisView) => {
       }), {} as ITableRow)
     }).filter(Boolean);
   }, [rows, getHeaders])
+
+  if (loadingAnalysisResult) {
+    return <Card type='inner' loading={loadingAnalysisResult} />
+  }
 
   const handleFilterClick = () => {
     openModal(

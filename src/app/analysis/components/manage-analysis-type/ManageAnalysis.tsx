@@ -4,7 +4,7 @@ import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import MultiDimensionalAnalysisTransfer from './MultiDimensionalAnalysisTransfer'
 import DefaultAnalysisTransfer from './DefaultAnalysisTransfer'
 import { is, isNil } from '@/lib/helpers/safe-navigation'
-import { FieldDTO } from '@/lib/types/Analysis'
+import { FieldView, buildFieldDTO } from '@/lib/types/Field'
 import { useAnalysisMutation } from '@/hooks/controllers/analysis'
 import { CloseCircleOutlined } from '@ant-design/icons'
 import MetricRestrictions from './MetricRestrictions'
@@ -38,16 +38,17 @@ const ManageAnalysis = (props: IProps) => {
     setMultidimensional(!multidimensional)
   }
 
-  const handleOkClick = (fields: FieldDTO[]) => {
+  const handleOkClick = (fields: FieldView[]) => {
+    const fieldDTOs = fields.map(buildFieldDTO)
     setIndicator({
       ...indicator,
       tableType: multidimensional ? 2 : 1,
-      fields
+      fields: fieldDTOs
     })
     editAnalysis({
       analysis: {
         code: indicator.code,
-        fields: fields,
+        fields: fieldDTOs,
         tableType: multidimensional ? 2 : 1,
       }
     })

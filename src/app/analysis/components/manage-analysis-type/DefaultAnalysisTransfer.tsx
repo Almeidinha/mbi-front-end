@@ -2,7 +2,7 @@ import { Button, Card, Col, Divider, Modal, Row, Space, Table, Typography } from
 import React, { useLayoutEffect, useState } from 'react'
 
 import { ExclamationCircleOutlined, MenuOutlined, StepBackwardOutlined, StepForwardOutlined } from '@ant-design/icons'
-import { FieldDTO } from '@/lib/types/Analysis';
+import { FieldView, extractFieldView } from '@/lib/types/Field';
 import { ColumnsType } from 'antd/es/table';
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { FieldTypes } from '@/lib/types/Filter';
@@ -24,11 +24,11 @@ const tableProps = {
 interface DefaultAnalysisTransferProps {
   onTypeChange?: () => void
   onMetricClick: () => void
-  onOk?: (fields: FieldDTO[]) => void
+  onOk?: (fields: FieldView[]) => void
   onCancel?: () => void
 }
 
-const sourceColumns: ColumnsType<FieldDTO> = [
+const sourceColumns: ColumnsType<FieldView> = [
   {
     title: 'Available Fields',
     key: 'name',
@@ -36,7 +36,7 @@ const sourceColumns: ColumnsType<FieldDTO> = [
   },
 ]
 
-const destineColumns: ColumnsType<FieldDTO> = [
+const destineColumns: ColumnsType<FieldView> = [
   {
     title: "Operates",
     key: "operate",
@@ -67,13 +67,13 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
   const [dimensionKeys, setDimensionKeys] = useState<number[]>([])
   const [metricKeys, setMetricKeys] = useState<number[]>([])
   const [selectedFieldKeys, setSelectedFieldKeys] = useState<number[]>([])
-  const [fields, setFields] = useState<FieldDTO[]>()
+  const [fields, setFields] = useState<FieldView[]>()
 
   const [modal, modalContext] = Modal.useModal();
 
   useLayoutEffect(() => {
     if (isDefined(indicator)) {
-      const fields = cloneDeep(indicator.fields)
+      const fields = cloneDeep(indicator.fields).map(extractFieldView)
       setFields(fields.sort((a, b) => a.visualizationSequence - b.visualizationSequence))
     }
   }, [indicator])
@@ -91,7 +91,7 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
     }
   }
 
-  const onDimensionRowClick = (data: Partial<FieldDTO>, index?: number) => {
+  const onDimensionRowClick = (data: Partial<FieldView>, index?: number) => {
     return {
       onClick:  () => {
       
@@ -105,7 +105,7 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
     }
   }
 
-  const onMetricRowClick = (data: FieldDTO, index?: number) => {
+  const onMetricRowClick = (data: FieldView, index?: number) => {
     return {
       onClick:  () => {
         const hasKey = metricKeys.includes(data.fieldId!)
@@ -118,7 +118,7 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
     }
   }
 
-  const onSelectedFieldsRowClick = (data: FieldDTO, index?: number) => {
+  const onSelectedFieldsRowClick = (data: FieldView, index?: number) => {
     return {
       onClick:  () => {
       

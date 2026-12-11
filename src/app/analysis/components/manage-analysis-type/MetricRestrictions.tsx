@@ -1,4 +1,5 @@
-import { FieldDTO, MetricDimensionRestrictionDTO } from '@/lib/types/Analysis';
+import { FieldView } from '@/lib/types/Field';
+import { MetricDimensionRestrictionDTO } from '@/lib/types/Analysis';
 import { Button, Card, Col, Row, Space, Table } from 'antd'
 import { ColumnsType } from 'antd/es/table';
 import React, { useEffect, useState } from 'react'
@@ -16,7 +17,7 @@ const tableProps = {
   pagination: false as const,
 };
 
-const columns: ColumnsType<FieldDTO> = [
+const columns: ColumnsType<FieldView> = [
   {
     title: 'Visible Dimentions',
     key: 'name',
@@ -63,7 +64,7 @@ const MetricRestrictions = (props: MetricRestrictionsProps) => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [metricKey, restrictions])
 
-  const handleVisibleDimensionChange = (selectedRowKeys: React.Key[], selectedRows: FieldDTO[]) => {
+  const handleVisibleDimensionChange = (selectedRowKeys: React.Key[], selectedRows: FieldView[]) => {
 
     const restrictedKeys = dimensions
       .filter((dim) => !selectedRowKeys.includes(Number(dim.fieldId)))

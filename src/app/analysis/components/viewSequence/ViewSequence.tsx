@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useState } from 'react'
-import { FieldDTO } from '@/lib/types/Analysis';
+import { FieldView, extractFieldView } from '@/lib/types/Field';
 import { Button, Card, Space, Table, Typography } from 'antd'
 import { ColumnsType } from 'antd/es/table';
 import ReactDragListView from 'react-drag-listview';
@@ -26,7 +26,7 @@ interface IProps {
   onCancel?: () => void
 }
 
-const sourceColumns: ColumnsType<FieldDTO> = [
+const sourceColumns: ColumnsType<FieldView> = [
   {
     key: "operate",
     width: 15,
@@ -58,11 +58,11 @@ const ViewSequence = (props: IProps) => {
     indicator,
   } = useAnalysisIndicator()
 
-  const [fields, setFields] = useState<FieldDTO[]>([])
+  const [fields, setFields] = useState<FieldView[]>([])
 
   useLayoutEffect(() => {
     if (isDefined(indicator)) {
-      const fields = cloneDeep(indicator.fields)
+      const fields = cloneDeep(indicator.fields).map(extractFieldView)
       fields.sort((a, b) => a.visualizationSequence - b.visualizationSequence)
       if (is(indicator.multidimensional)) {
         setFields([

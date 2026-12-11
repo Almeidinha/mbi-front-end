@@ -19,7 +19,7 @@ type TableModel = {
   calcXY: (start: number, tables?: TableDict[]) => [number, number];
 };
 
-const tableModel: () => TableModel = () => {
+const useTableModel: () => TableModel = () => {
   const { tableList, setTableDict, setLinkDict, box } = useWizardStore((state: any) => ({
     tableList: state.tableList,
     setTableDict: state.setTableDict,
@@ -124,4 +124,4 @@ const tableModel: () => TableModel = () => {
   };
 };
 
-export default tableModel;
+export default useTableModel;

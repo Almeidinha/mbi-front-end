@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { FieldDTO } from '@/lib/types/Analysis'
+import { FieldView } from '@/lib/types/Field'
 import { Button, Card, Select, Space, Switch, Table } from 'antd'
 import { analysisTypeTableProps } from '.'
 import { ColumnType } from 'antd/es/table'
@@ -13,11 +13,11 @@ import { is } from '@/lib/helpers/safe-navigation'
 interface IProps {
   onFinish?: () => void
   onCancel?: () => void
-  fields: FieldDTO[]
-  setFields: React.Dispatch<React.SetStateAction<FieldDTO[]>>
+  fields: FieldView[]
+  setFields: React.Dispatch<React.SetStateAction<FieldView[]>>
 }
 
-const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>[] => {
+const getColumns = (handleSave: (field: FieldView) => void): ColumnType<FieldView>[] => {
   return [
     {
       title: 'Field',
@@ -30,7 +30,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
       dataIndex: 'totalizingField', 
       align: 'center',
       width: 160,
-      render: (value: boolean, record: FieldDTO) => <Select 
+      render: (value: boolean, record: FieldView) => <Select 
         options={enumToOptions(VertycalTotalization)}
         value={record.applyTotalizationExpression ? 'E' : (value ? 'S' : 'N')}
         style={{width: '100%'}}
@@ -42,7 +42,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
       dataIndex: 'verticalAnalysisType', 
       align: 'center',
       width: 160,
-      render: (value: string, record: FieldDTO) => <Select 
+      render: (value: string, record: FieldView) => <Select 
         options={enumToOptions(VerticalAnalysisTypes)}
         value={value}
         style={{width: '100%'}}
@@ -53,7 +53,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
       key: 'accumulatedParticipation',
       dataIndex: 'accumulatedParticipation', 
       align: 'center',
-      render: (value: boolean, record: FieldDTO) => <Switch 
+      render: (value: boolean, record: FieldView) => <Switch 
         checked={value} 
         onChange={() => handleSave({...record, accumulatedParticipation: !value})} 
         />
@@ -63,7 +63,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
       key: 'accumulatedValue',
       dataIndex: 'accumulatedValue',
       align: 'center',
-      render: (value: boolean, record: FieldDTO) => <Switch 
+      render: (value: boolean, record: FieldView) => <Switch 
         checked={value} 
         onChange={() => handleSave({...record, accumulatedValue: !value})} 
         />
@@ -74,7 +74,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
 const VerticalAnalysis = (props: IProps) => {
 
 
-  const handleSave = (row: FieldDTO) => {
+  const handleSave = (row: FieldView) => {
     const updatedFields = props.fields.map(field => {
       if (field.fieldId === row.fieldId) {
         return { ...field, ...row };

@@ -1,5 +1,5 @@
 import { useFieldsMutation } from '@/hooks/controllers/fields';
-import { FieldDTO } from '@/lib/types/Analysis';
+import { FieldView, extractFieldView } from '@/lib/types/Field';
 import { Button, Card, Col, Divider, Flex, Row, Space, Typography } from 'antd';
 import Table, { ColumnsType } from 'antd/es/table';
 import React, { useState } from 'react'
@@ -26,7 +26,7 @@ interface IProps {
   onCancel?: () => void
 }
 
-const sourceColumns: ColumnsType<FieldDTO> = [
+const sourceColumns: ColumnsType<FieldView> = [
   {
     key: 'name',
     dataIndex: 'name',
@@ -34,7 +34,7 @@ const sourceColumns: ColumnsType<FieldDTO> = [
   },
 ]
 
-const destineColumns: ColumnsType<FieldDTO> = [
+const destineColumns: ColumnsType<FieldView> = [
   {
     title: <DragOutlined />,
     key: "operate",
@@ -64,12 +64,12 @@ const DrillDownSequence = (props: IProps) => {
     setDestineKeys,
     onSourceRowClick, 
     onDestineRowClick
-  } = useTableTransferRowClick<FieldDTO, 'fieldId'>({
+  } = useTableTransferRowClick<FieldView, 'fieldId'>({
     key: 'fieldId'
   })
 
-  const [fields, setFields] = useState<FieldDTO[]>(
-    cloneDeep(defaultTo(indicator?.fields, []))
+  const [fields, setFields] = useState<FieldView[]>(
+    cloneDeep(defaultTo(indicator?.fields, [])).map(extractFieldView)
       .filter((field) => field.fieldType === FieldTypes.DIMENSION)
       .sort((a, b) => a.drillDownSequence - b.drillDownSequence)
   )

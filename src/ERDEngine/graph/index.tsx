@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import LinkPath from "../components/link_path";
 import LinkModal from "../components/link_modal";
 import Table from "../components/table";
-import tableModel from "../hooks/table-model";
+import useTableModel from "../hooks/table-model";
 import { defaultTo, isEmpty } from "lodash";
 import { Endpoint, Fk, GraphDict, Field, TableDict, LinkDictState } from "../types";
 import { isNil } from "@/lib/helpers/safe-navigation";
@@ -53,7 +53,7 @@ export const ERDGraph: React.FC = () => {
     databaseTableList: state.databaseTableList,
   }));
 
-  const { calcXY } = tableModel();
+  const { calcXY } = useTableModel();
 
   const links = useMemo(() => Object.values(linkDict), [linkDict]);
   const svg = useRef<SVGSVGElement | null>(null);

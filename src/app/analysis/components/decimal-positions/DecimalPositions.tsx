@@ -1,5 +1,5 @@
 import { useFieldsMutation } from '@/hooks/controllers/fields'
-import { FieldDTO } from '@/lib/types/Analysis'
+import { FieldView, extractFieldView } from '@/lib/types/Field'
 import React, { useState } from 'react'
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { Button, Card, Space, Table } from 'antd'
@@ -31,8 +31,8 @@ const DecimalPositions = (props: IProps) => {
     indicator,
   } = useAnalysisIndicator()
 
-  const [fields, setFields] = useState<FieldDTO[]>(
-    cloneDeep(defaultTo(indicator?.fields, []))
+  const [fields, setFields] = useState<FieldView[]>(
+    cloneDeep(defaultTo(indicator?.fields, [])).map(extractFieldView)
       .filter(field => field.defaultField === 'S' && field.fieldType === FieldTypes.METRIC)
       .sort((a, b) => a.visualizationSequence - b.visualizationSequence)
   )
@@ -58,7 +58,7 @@ const DecimalPositions = (props: IProps) => {
     }
   ]
 
-  const handleSave = (row: FieldDTO) => {
+  const handleSave = (row: FieldView) => {
     const field =  fields.find(field => field.fieldId === row.fieldId);
     if (isDefined(field)) {
       field.numDecimalPositions = row.numDecimalPositions

@@ -2,7 +2,7 @@ import { useFieldsMutation } from '@/hooks/controllers/fields'
 import React, { useState } from 'react'
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { defaultTo, cloneDeep } from '@/lib/helpers/safe-navigation'
-import { FieldDTO } from '@/lib/types/Analysis'
+import { FieldView, extractFieldView } from '@/lib/types/Field'
 import { AnalysisType, FieldTypes } from '@/lib/types/Filter'
 import HorizontalAnalysis from './HorizontalAnalysis'
 import VerticalAnalysis from './VerticalAnalysis'
@@ -30,8 +30,8 @@ const AnalysisTypeConfiguration = (props: IProps) => {
     indicator,
   } = useAnalysisIndicator()
 
-  const [fields, setFields] = useState<FieldDTO[]>(
-    cloneDeep(defaultTo(indicator?.fields, []))
+  const [fields, setFields] = useState<FieldView[]>(
+    cloneDeep(defaultTo(indicator?.fields, [])).map(extractFieldView)
       .filter(field => field.defaultField === 'S' && field.fieldType === FieldTypes.METRIC)
       .sort((a, b) => a.visualizationSequence - b.visualizationSequence)
   )

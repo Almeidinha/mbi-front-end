@@ -4,7 +4,7 @@ import ActionButtons from './ActionButtons'
 import { ExclamationCircleOutlined, MenuOutlined, StepBackwardOutlined, StepForwardOutlined } from '@ant-design/icons'
 import CustomTableHeader from '@/components/custom/custom-table-header'
 import { ColumnsType } from 'antd/es/table'
-import { FieldDTO } from '@/lib/types/Analysis'
+import { FieldView, extractFieldView } from '@/lib/types/Field'
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { CubeStackIcon, SetSquareIcon } from '@/lib/icons/customIcons'
 import { FieldTypes } from '@/lib/types/Filter'
@@ -18,7 +18,7 @@ import { mapOrder } from '@/lib/helpers/arrays'
 interface MultiDimensionalAnalysisTransferProps {
   onTypeChange?: () => void
   onMetricClick: () => void
-  onOk?: (fields: FieldDTO[]) => void
+  onOk?: (fields: FieldView[]) => void
   onCancel?: () => void
 }
 
@@ -29,7 +29,7 @@ const tableProps = {
   pagination: false as const,
 };
 
-const sourceColumns: ColumnsType<FieldDTO> = [
+const sourceColumns: ColumnsType<FieldView> = [
   {
     title: 'Available Fields',
     key: 'name',
@@ -40,7 +40,7 @@ const sourceColumns: ColumnsType<FieldDTO> = [
   },
 ]
 
-const destineColumns: ColumnsType<FieldDTO> = [
+const destineColumns: ColumnsType<FieldView> = [
   {
     key: "operate",
     width: 15,
@@ -70,13 +70,13 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
   const [lineKeys, setLineKeys] = useState<number[]>([])
   const [columnsKeys, setColumnsKeys] = useState<number[]>([])
   
-  const [fields, setFields] = useState<FieldDTO[]>()
+  const [fields, setFields] = useState<FieldView[]>()
 
   const [modal, modalContext] = Modal.useModal();
 
   useLayoutEffect(() => {
     if (isDefined(indicator)) {
-      const fields = cloneDeep(indicator.fields)
+      const fields = cloneDeep(indicator.fields).map(extractFieldView)
       fields.forEach((field) => {
         if (field.defaultField === "N") {
           return
@@ -100,7 +100,7 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
     return <span>No indicator found...</span>
   }
 
-  const onSourceFieldsRowClick = (data: Partial<FieldDTO>, index?: number) => {
+  const onSourceFieldsRowClick = (data: Partial<FieldView>, index?: number) => {
     return {
       onClick:  () => {
       
@@ -114,7 +114,7 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
     }
   }
 
-  const onLineRowClick = (data: Partial<FieldDTO>, index?: number) => {
+  const onLineRowClick = (data: Partial<FieldView>, index?: number) => {
     return {
       onClick:  () => {
       
@@ -128,7 +128,7 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
     }
   }
 
-  const onColumnRowClick = (data: Partial<FieldDTO>, index?: number) => {
+  const onColumnRowClick = (data: Partial<FieldView>, index?: number) => {
     return {
       onClick:  () => {
       

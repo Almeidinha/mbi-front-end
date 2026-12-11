@@ -6,7 +6,7 @@ import TableTransfer, { TableDataType, tableColumns } from "./TableTransfer";
 
 import { useDatabaseTablesQuery } from "@/hooks/controllers/databaseInfo";
 import { TransferDirection } from "antd/es/transfer";
-import tableModel from "@/ERDEngine/hooks/table-model";
+import useTableModel from "@/ERDEngine/hooks/table-model";
 
 const SelectTables: React.FC = () => {
 
@@ -20,7 +20,7 @@ const SelectTables: React.FC = () => {
 
   const {
     removeTable
-  } = tableModel()
+  } = useTableModel()
 
   const {
     tables,

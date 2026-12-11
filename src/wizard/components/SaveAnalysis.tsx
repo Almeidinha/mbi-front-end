@@ -77,12 +77,6 @@ const SaveAnalysis = () => {
 
   const [modal, contextHolder] = Modal.useModal();
 
-  if (!tenantId) {
-    return <Card type="inner">
-      <div>No connection selected. Please select a connection first.</div>
-    </Card>;
-  }
-
   useEffect(() => {
 
     const shouldRedirect = (code: number | undefined) => {
@@ -119,7 +113,11 @@ const SaveAnalysis = () => {
 
 
   const handleFormSubmit = () => {
-    
+
+    if (!tenantId) {
+      return;
+    }
+
     form.validateFields().then(formFields => {
 
       const fields: FieldView[] =  getFields([...dimensions, ...metrics])
@@ -242,6 +240,11 @@ const SaveAnalysis = () => {
   }
 
   return <Card type="inner">
+    {!tenantId && (
+      <div style={{ marginBottom: 16 }}>
+        No connection selected. Please select a connection first.
+      </div>
+    )}
     <Row>
       <Col span={12} offset={6}>
         <Form
@@ -284,6 +287,7 @@ const SaveAnalysis = () => {
               icon={<SaveOutlined />} 
               style={{float: 'right'}}
               loading={isAddingAnalysis || isEditingAnalysis}
+              disabled={!tenantId}
             >
               Save
             </Button>
