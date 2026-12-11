@@ -8,7 +8,12 @@
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "backend:up": "cd \"${MBI_BACKEND_PATH:-../mbi}\" && docker compose up -d --build --wait",
+    "backend:down": "cd \"${MBI_BACKEND_PATH:-../mbi}\" && docker compose down",
+    "backend:logs": "cd \"${MBI_BACKEND_PATH:-../mbi}\" && docker compose logs -f back-end",
+    "stack:up": "cd \"${MBI_BACKEND_PATH:-../mbi}\" && docker compose -f docker-compose.yml -f docker-compose.frontend.yml up -d --build",
+    "stack:down": "cd \"${MBI_BACKEND_PATH:-../mbi}\" && docker compose -f docker-compose.yml -f docker-compose.frontend.yml down"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",

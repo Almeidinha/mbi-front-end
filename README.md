@@ -41,18 +41,19 @@ Open http://localhost:3000.
 There are two ways to run the stack locally. Compose files live in the backend
 (`mbi`) repository; this repo only owns its own `Dockerfile`.
 
+The `backend:*` / `stack:*` npm scripts below drive that Compose stack for you
+(they `cd` into the backend checkout, `../mbi` by default — override with
+`MBI_BACKEND_PATH`), so you don't have to switch directories.
+
 ### 1. Frontend on host, backend in Docker (recommended for frontend dev)
 
 Best for day-to-day work: the frontend gets hot reload, the backend/database run
 in containers.
 
 ```bash
-# from the mbi (backend) checkout - starts MySQL + backend on localhost:5000
-docker compose up -d --build --wait
-
-# from this checkout
+npm run backend:up   # starts MySQL + backend on localhost:5000 (in ../mbi)
 npm install
-npm run dev
+npm run dev          # frontend with hot reload
 ```
 
 Point `.env` at the Docker backend:
@@ -66,16 +67,29 @@ BACKEND_URL=http://localhost:5000/api/v1
 > default - use `http://localhost:8081/api/v1` here. The URL must match wherever
 > the backend is actually running.
 
+Useful companions: `npm run backend:logs` (tail backend logs), `npm run backend:down`.
+
 ### 2. Full stack in Docker (integration testing)
 
 Builds and runs backend + database + frontend together:
 
 ```bash
-# from the mbi (backend) checkout
-docker compose -f docker-compose.yml -f docker-compose.frontend.yml up -d --build
+npm run stack:up     # docker compose -f docker-compose.yml -f docker-compose.frontend.yml up -d --build
 ```
 
-Open http://localhost:3000. See the Docker section below for build-arg details.
+Open http://localhost:3000. Stop with `npm run stack:down`. See the Docker
+section below for build-arg details.
+
+### Where Docker lives (recommended layout)
+
+- **Backend repo (`mbi`)** owns orchestration: `docker-compose.yml` (MySQL + backend)
+  and `docker-compose.frontend.yml` (adds the frontend). Both dev scenarios map to
+  commands here.
+- **Frontend repo (this one)** owns only its own image: `Dockerfile`, `.dockerignore`,
+  and `.env.docker` (runtime env template the Compose file reads).
+- "Backend only" still runs the backend — it just runs in Docker while the frontend
+  runs on the host for hot reload. If the backend runs from your IDE instead, you
+  can skip Docker entirely and just `npm run dev`.
 
 
 ## Environment variables
@@ -101,6 +115,11 @@ Open http://localhost:3000. See the Docker section below for build-arg details.
 | `npm run lint` | Run ESLint (flat config) |
 | `npm test` | Run unit tests (Vitest) once |
 | `npm run test:watch` | Run tests in watch mode |
+| `npm run backend:up` | Start backend + MySQL in Docker (from `../mbi`) |
+| `npm run backend:down` | Stop the backend Docker stack |
+| `npm run backend:logs` | Tail backend container logs |
+| `npm run stack:up` | Build/run full stack (backend + frontend) in Docker |
+| `npm run stack:down` | Stop the full Docker stack |
 
 ## Project structure
 
