@@ -3,7 +3,7 @@ import React, { useEffect } from 'react'
 import { ConnectorType, EditingFilter, FilterType, OperatorTypeValues } from './types'
 import enumToOptions from '@/lib/helpers/enumToOptions'
 import { useForm } from 'antd/es/form/Form'
-import useAnalysisState from '../../hooks/use-analysis-state'
+import { useAnalysisFilters, useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { FilterAction } from '@/lib/types/Filter'
 import { SaveOutlined } from '@ant-design/icons'
 import { useIndFiltersMutation } from '@/hooks/controllers/filters'
@@ -26,12 +26,15 @@ const AddFilterModal = (props: IFilterModal) => {
   const {
     indicator,
     filters: stateFilters,
-    setFilters, 
+    setFilters,
     setSynchronized,
     updateMetricFilter,
     updateDimensionFilter,
     editingFilter
-  } = useAnalysisState.useContainer()
+  } = {
+    ...useAnalysisIndicator(),
+    ...useAnalysisFilters()
+  }
 
   const {
     buildFilterMutation,

@@ -1,4 +1,4 @@
-import useWizardState from "../hooks/use-wizard-state"
+import { useWizardStore } from "@/wizard/store/wizardStore";
 import { Card } from "antd";
 import { defaultTo, isEmpty } from "lodash";
 import { useState } from "react";
@@ -10,13 +10,13 @@ import tableModel from "@/ERDEngine/hooks/table-model";
 
 const SelectTables: React.FC = () => {
 
-  const {
-    tenantId,
-    databaseTableList,
-    setDatabaseTableList,
-    setMetrics,
-    setDimensions,
-  } = useWizardState.useContainer()
+  const { tenantId, databaseTableList, setDatabaseTableList, setMetrics, setDimensions } = useWizardStore((state: any) => ({
+    tenantId: state.tenantId,
+    databaseTableList: state.databaseTableList,
+    setDatabaseTableList: state.setDatabaseTableList,
+    setMetrics: state.setMetrics,
+    setDimensions: state.setDimensions,
+  }));
 
   const {
     removeTable
@@ -27,23 +27,23 @@ const SelectTables: React.FC = () => {
     loadingTables,
   } = useDatabaseTablesQuery({tenantId: tenantId!})
 
-  const [targetKeys, setTargetKeys] = useState<string[]>(defaultTo(databaseTableList, []).map(table => table.tableName));
+  const [targetKeys, setTargetKeys] = useState<string[]>(defaultTo(databaseTableList, []).map((table: any) => table.tableName));
 
   const onChange = (nextTargetKeys: string[], direction: TransferDirection, moveKeys: string[]) => {
 
     if (direction === 'left' ) {
 
-      const removedTables = databaseTableList.filter(c => moveKeys.includes(c.tableName))
-      removedTables.forEach((removedTable) => {
+      const removedTables = databaseTableList.filter((c: any) => moveKeys.includes(c.tableName))
+      removedTables.forEach((removedTable: any) => {
         removeTable(removedTable.uid)
       })
-      setMetrics((data) => data.filter((metric) => !moveKeys.includes(metric.tableName)))
-      setDimensions((data) => data.filter((dimension) => !moveKeys.includes(dimension.tableName)))
+      setMetrics((data: any) => data.filter((metric: any) => !moveKeys.includes(metric.tableName)))
+      setDimensions((data: any) => data.filter((dimension: any) => !moveKeys.includes(dimension.tableName)))
 
     }
 
     setTargetKeys(nextTargetKeys);
-    setDatabaseTableList(defaultTo(tables, []).filter((table) => nextTargetKeys.includes(table.tableName)));
+    setDatabaseTableList(defaultTo(tables, []).filter((table: any) => nextTargetKeys.includes(table.tableName)));
 
   };
   

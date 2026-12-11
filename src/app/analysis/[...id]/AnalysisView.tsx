@@ -7,7 +7,7 @@ import { AddFilterIcon, AddSequenceIcon, AggregationIcon, DecimalPositionsIcon, 
 import { CloseCircleOutlined } from '@ant-design/icons'
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import AnalysisFilter from '../components/filters/Filter'
-import useAnalysisState from '../hooks/use-analysis-state'
+import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { convertToStyleTag, extractPropValue } from '@/lib/helpers/doomHelper'
 import EditFieldComponent from '../components/field/EditField'
 import DangerousElement from '@/lib/helpers/DangerousElement'
@@ -49,7 +49,7 @@ const AnalysisView = (params: IAnalysisView) => {
   const {
     indicator,
     setIndicator
-  } = useAnalysisState.useContainer()
+  } = useAnalysisIndicator()
 
   const {
     modalTitle,

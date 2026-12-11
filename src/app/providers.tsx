@@ -1,13 +1,11 @@
 "use client";
 
-import { store } from "@/app/redux/store";
 import { MessageType, getMessageIcon } from "@/lib/helpers/alerts";
 import { handleErrorMessage } from "@/lib/helpers/errorhandling";
 import { ConfigProvider, Modal, notification } from "antd";
 import theme from "@/lib/themeConfig";
 import { SessionProvider, signOut } from "next-auth/react";
 import { QueryClientProvider, MutationCache, QueryCache, QueryClient } from "react-query";
-import { Provider } from "react-redux";
 import { isDefined } from "@/lib/helpers/safe-navigation";
 import { ExclamationCircleOutlined } from "@ant-design/icons";
 import { clearStore } from "@/lib/helpers/localStorageUtils";
@@ -22,10 +20,6 @@ const HTTP_STATUS_TO_NOT_RETRY = [400, 401, 403, 404];
 
 export const NextAuthProvider = ({ children }: Props) => {
   return <SessionProvider>{children}</SessionProvider>;
-};
-
-export const ReduxProvider = ({ children }: Props) => {
-  return <Provider store={store}>{children}</Provider>
 };
 
 export const AntdConfigProvider = ({ children }: Props) => {

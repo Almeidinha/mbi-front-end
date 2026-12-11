@@ -6,7 +6,7 @@ import { Button, Card, Select, Space } from 'antd';
 import { AggregationType } from '@/ERDEngine/types';
 import enumToOptions from '@/lib/helpers/enumToOptions';
 import { useFieldsMutation } from '@/hooks/controllers/fields';
-import useAnalysisState from '../../hooks/use-analysis-state';
+import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { cloneDeep, defaultTo } from '@/lib/helpers/safe-navigation';
 import { convertToBIAnalysisFieldDTO } from '@/lib/helpers/converters';
 import './aggregation.css'
@@ -50,7 +50,7 @@ const Aggregation = (props: IProps) => {
 
   const {
     indicator,
-  } = useAnalysisState.useContainer()
+  } = useAnalysisIndicator()
 
   const [fields, setFields] = useState<FieldDTO[]>(
     cloneDeep(defaultTo(indicator?.fields, [])).filter((field) => field.dataType === 'N')

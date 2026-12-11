@@ -4,7 +4,7 @@ import React, { useLayoutEffect, useState } from 'react'
 import { ExclamationCircleOutlined, MenuOutlined, StepBackwardOutlined, StepForwardOutlined } from '@ant-design/icons'
 import { FieldDTO } from '@/lib/types/Analysis';
 import { ColumnsType } from 'antd/es/table';
-import useAnalysisState from '../../hooks/use-analysis-state';
+import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { FieldTypes } from '@/lib/types/Filter';
 import CustomTableHeader from '@/components/custom/custom-table-header';
 import ReactDragListView from 'react-drag-listview';
@@ -62,7 +62,7 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
 
   const {
     indicator
-  } = useAnalysisState.useContainer()
+  } = useAnalysisIndicator()
 
   const [dimensionKeys, setDimensionKeys] = useState<number[]>([])
   const [metricKeys, setMetricKeys] = useState<number[]>([])

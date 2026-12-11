@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
 import { Spin } from 'antd';
-import useWizardState from '../hooks/use-wizard-state'
+import { useWizardStore } from '../store/wizardStore'
 import { isDefined, isEmpty, isNil } from '@/lib/helpers/safe-navigation'
 import { useDatabaseTablesFullInfoQuery } from '@/hooks/controllers/databaseInfo';
 import { ERDGraph } from '@/ERDEngine/graph';
@@ -10,14 +10,17 @@ const Relations: React.FC = () => {
   const {
     tenantId,
     databaseTableList,
-  } = useWizardState.useContainer()
+  } = useWizardStore((state: any) => ({
+    tenantId: state.tenantId,
+    databaseTableList: state.databaseTableList,
+  }))
 
   const {
     tables,
     loadingTables,
     refetchTables,
     isRefetching,
-  } = useDatabaseTablesFullInfoQuery({tenantId: tenantId!, tableNames: databaseTableList.map(table => table.tableName)})
+  } = useDatabaseTablesFullInfoQuery({tenantId: tenantId!, tableNames: databaseTableList.map((table: any) => table.tableName)})
 
   const [isReady, setIsReady] = React.useState(false)
   
@@ -27,14 +30,14 @@ const Relations: React.FC = () => {
       return
     }
     
-    const tableNames = tables.map(table => table.tableName)
-    if (databaseTableList.some((databaseTable) => !tableNames.includes(databaseTable.tableName))) {
+    const tableNames = tables.map((table: any) => table.tableName)
+    if (databaseTableList.some((databaseTable: any) => !tableNames.includes(databaseTable.tableName))) {
       refetchTables()
       return;
     }
 
-    databaseTableList.forEach(table => {
-      const t = tables.find((t) => t.tableName === table.tableName)
+    databaseTableList.forEach((table: any) => {
+      const t = tables.find((t: any) => t.tableName === table.tableName)
       if (isDefined(t)) {
         table.columns = t.columns
         table.primaryKeys = t.primaryKeys

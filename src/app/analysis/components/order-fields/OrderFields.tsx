@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 
 import { useFieldsMutation } from '@/hooks/controllers/fields';
 import ReactDragListView from 'react-drag-listview';
-import useAnalysisState from '../../hooks/use-analysis-state';
+import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { FieldDTO, OrderTypes } from '@/lib/types/Analysis';
 import { cloneDeep, defaultTo, unionBy } from '@/lib/helpers/safe-navigation';
 import { convertToBIAnalysisFieldDTO } from '@/lib/helpers/converters';
@@ -74,7 +74,7 @@ const OrderFields = (props: IProps) => {
 
   const {
     indicator,
-  } = useAnalysisState.useContainer()
+  } = useAnalysisIndicator()
 
   const { 
     sourceKeys,

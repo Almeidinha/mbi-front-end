@@ -1,7 +1,7 @@
 import { useFieldsMutation } from '@/hooks/controllers/fields'
 import { FieldDTO } from '@/lib/types/Analysis'
 import React, { useState } from 'react'
-import useAnalysisState from '../../hooks/use-analysis-state'
+import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { Button, Card, Space, Table } from 'antd'
 import { cloneDeep, defaultTo, isDefined } from '@/lib/helpers/safe-navigation'
 import { convertToBIAnalysisFieldDTO } from '@/lib/helpers/converters'
@@ -29,7 +29,7 @@ const DecimalPositions = (props: IProps) => {
 
   const {
     indicator,
-  } = useAnalysisState.useContainer()
+  } = useAnalysisIndicator()
 
   const [fields, setFields] = useState<FieldDTO[]>(
     cloneDeep(defaultTo(indicator?.fields, []))

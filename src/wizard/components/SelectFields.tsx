@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import useWizardState from '../hooks/use-wizard-state'
+import { useWizardStore } from '../store/wizardStore'
 import { Button, Card, Col, Divider, Flex, Row, Space, Table, Tooltip, Typography, notification } from 'antd'
 import { ColumnsType } from 'antd/es/table'
 import { DeleteRowOutlined, FastBackwardOutlined, FastForwardOutlined, MenuOutlined, MinusOutlined, StepBackwardOutlined, StepForwardOutlined, TableOutlined } from '@ant-design/icons'
@@ -75,7 +75,13 @@ const SelectFields: React.FC = () => {
     setMetrics, 
     dimensions, 
     setDimensions
-  } = useWizardState.useContainer()
+  } = useWizardStore((state: any) => ({
+    tableList: state.tableList,
+    metrics: state.metrics,
+    setMetrics: state.setMetrics,
+    dimensions: state.dimensions,
+    setDimensions: state.setDimensions,
+  }))
 
   const [sourceKeys, setSourceKeys] = useState<string[]>([])
   const [dimensionKeys, setDimensionKeys] = useState<string[]>([])
@@ -122,17 +128,17 @@ const SelectFields: React.FC = () => {
       }
     }
     
-    if (dimensions.some((d) => d.key === selectedRow.key)) {
+    if (dimensions.some((d: any) => d.key === selectedRow.key)) {
       showMessage('No can do!', 'Campo ja foi adicionado como dimensão', MessageType.ALERT)
       return;
     }
   
-    if (metrics.some((m) => m.key === selectedRow.key)) {
+    if (metrics.some((m: any) => m.key === selectedRow.key)) {
       showMessage('No can do!', 'Campo ja foi adicionado as Métricas', MessageType.ALERT)
       return;
     }
     
-    setItem((item) => [...item, {
+    setItem((item: any) => [...item, {
       key: selectedRow.key,
       name: selectedRow.name,
       type: selectedRow.type,
@@ -151,17 +157,16 @@ const SelectFields: React.FC = () => {
     setItemKeys: React.Dispatch<React.SetStateAction<string[]>>) => {
     
       setItem(() => [])
-      setItemKeys(() => [])
-  }
+      setItemKeys(() => [])}
 
   const removeFromDimension = () => {
-    setDimensions((data) => data.filter(d => !dimensionKeys.includes(d.key)))
-    setDimensionKeys((data) => data.filter(key => !dimensionKeys.includes(key)))
+    setDimensions((data: any) => data.filter((d: any) => !dimensionKeys.includes(d.key)))
+    setDimensionKeys((data: any) => data.filter((key: any) => !dimensionKeys.includes(key)))
   }
 
   const removeFromMetrics = () => {
-    setMetrics((data) => data.filter(d => !metricsKeys.includes(d.key)))
-    setMetricsKeys((data) => data.filter(key => !metricsKeys.includes(key)))
+    setMetrics((data: any) => data.filter((d: any) => !metricsKeys.includes(d.key)))
+    setMetricsKeys((data: any) => data.filter((key: any) => !metricsKeys.includes(key)))
   }
 
   const onSourceRowClick = (data: DataType, index?: number) => {
@@ -206,12 +211,12 @@ const SelectFields: React.FC = () => {
     }
   }
 
-  const data: DataType[] = tableList.map((table) => ({
+  const data: DataType[] = tableList.map((table: any) => ({
     key: table.id,
     type: 'table',
     name: table.name,
     tableName: table.name,
-    children: table.fields.map((field) => ({
+    children: table.fields.map((field: any) => ({
       type: 'field',
       key: field.id,
       name: field.name,
@@ -225,7 +230,7 @@ const SelectFields: React.FC = () => {
         const data = [...dimensions];
         const item = data.splice(fromIndex, 1)[0];
         data.splice(toIndex, 0, item);
-        setDimensions(data);
+        setDimensions(data as any);
     },
     handleSelector: "svg",
   };
@@ -235,7 +240,7 @@ const SelectFields: React.FC = () => {
         const data = [...metrics];
         const item = data.splice(fromIndex, 1)[0];
         data.splice(toIndex, 0, item);
-        setMetrics(data);
+        setMetrics(data as any);
     },
     handleSelector: "svg",
   };

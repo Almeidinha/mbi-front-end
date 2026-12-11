@@ -5,22 +5,17 @@ import AppHeader from "./app-header";
 import { AppSideMenu } from "./app-side-menu";
 import { MainLayout } from "./main-layout";
 import { ReactQueryDevtools } from 'react-query/devtools'
-import { withProviders } from "@/lib/with-provider";
 import { 
   AntdConfigProvider, 
   NextAuthProvider, 
-  QueryClientWrapperProvider, 
-  ReduxProvider 
+  QueryClientWrapperProvider 
 } from "@/app/providers";
-import { useAppDispatch } from "@/app/redux/hooks";
-import { setUser } from "@/app/redux/features/user/user-slice";
 import { useSession } from "next-auth/react";
 import { useUserSessionQuery } from "@/hooks/controllers/user";
 import { isDefined } from "@/lib/helpers/safe-navigation";
 
 const AppLayout: React.FC<{children?: React.ReactNode}> = ({ children }) => {
 
-  const dispatch = useAppDispatch()
   const { data: session } = useSession();
 
   const {
@@ -33,12 +28,13 @@ const AppLayout: React.FC<{children?: React.ReactNode}> = ({ children }) => {
       reloadUsers().then((result) => {
         
         if (isDefined(result?.data)) {
-          dispatch(setUser(result.data))
+          // User data is now managed via next-auth session and React Query
+          // Redux store has been removed
         }
       })
     }
     
-  }, [dispatch, reloadUsers, session?.user.email])
+  }, [reloadUsers, session?.user.email])
 
   return (
     <React.Fragment>
@@ -50,8 +46,14 @@ const AppLayout: React.FC<{children?: React.ReactNode}> = ({ children }) => {
   )
 }
 
-export default withProviders(
-  NextAuthProvider, 
-  ReduxProvider, 
-  QueryClientWrapperProvider, 
-  AntdConfigProvider) (AppLayout)
+export default function AppLayoutWithProviders(props: {children?: React.ReactNode}) {
+  return (
+    <NextAuthProvider>
+      <QueryClientWrapperProvider>
+        <AntdConfigProvider>
+          <AppLayout {...props} />
+        </AntdConfigProvider>
+      </QueryClientWrapperProvider>
+    </NextAuthProvider>
+  );
+}

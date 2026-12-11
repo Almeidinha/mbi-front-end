@@ -5,7 +5,6 @@ import AnalysisView from './AnalysisView'
 import { useParams } from 'next/navigation'
 import { getIdFromParameters, toNumber } from '@/lib/helpers/safe-navigation'
 import { Card } from 'antd'
-import AnalysisContainer from '../hooks/use-analysis-state'
 
 const AnalysisPage = () => {
   
@@ -13,10 +12,8 @@ const AnalysisPage = () => {
   const indicatorId = getIdFromParameters(params, 'id')
   
   return <Card title="Analysis View">
-    <AnalysisContainer.Provider>
-      <AnalysisView indicatorId={toNumber(indicatorId)}/>
-    </AnalysisContainer.Provider>
+    <AnalysisView indicatorId={toNumber(indicatorId)!}/>
   </Card>
 }
 
-export default AnalysisPage
+export default AnalysisPage;

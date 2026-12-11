@@ -1,6 +1,6 @@
 import { Card, Modal, Typography } from 'antd'
 import React, { useState } from 'react'
-import useAnalysisState from '../../hooks/use-analysis-state'
+import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import MultiDimensionalAnalysisTransfer from './MultiDimensionalAnalysisTransfer'
 import DefaultAnalysisTransfer from './DefaultAnalysisTransfer'
 import { is, isNil } from '@/lib/helpers/safe-navigation'
@@ -18,7 +18,7 @@ const ManageAnalysis = (props: IProps) => {
   const {
     indicator, 
     setIndicator
-  } = useAnalysisState.useContainer()
+  } = useAnalysisIndicator()
 
   const {
     editAnalysis,

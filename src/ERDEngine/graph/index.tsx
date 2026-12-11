@@ -7,10 +7,10 @@ import tableModel from "../hooks/table-model";
 import { defaultTo, isEmpty } from "lodash";
 import { Endpoint, Fk, GraphDict, Field, TableDict, LinkDictState } from "../types";
 import { isNil } from "@/lib/helpers/safe-navigation";
-import useWizardState from "@/wizard/hooks/use-wizard-state";
+import { useWizardStore } from "@/wizard/store/wizardStore";
 import { DatabaseTable } from "@/wizard/types";
 import '../erdeengine.css'
-import { nanoid } from "@reduxjs/toolkit";
+import { nanoid } from "nanoid";
 
 export type ERDGraphProps = {
   graph: GraphDict
@@ -42,7 +42,16 @@ export const ERDGraph: React.FC = () => {
     setBox,
     theme,
     databaseTableList
-  } = useWizardState.useContainer();
+  } = useWizardStore((state: any) => ({
+    tableList: state.tableList,
+    setTableDict: state.setTableDict,
+    linkDict: state.linkDict,
+    setLinkDict: state.setLinkDict,
+    box: state.box,
+    setBox: state.setBox,
+    theme: state.theme,
+    databaseTableList: state.databaseTableList,
+  }));
 
   const { calcXY } = tableModel();
 
@@ -89,9 +98,9 @@ export const ERDGraph: React.FC = () => {
       );
     };
 
-    const existingEndpoints = new Set(links.flatMap(link => link.endpoints.map((endpoint: Endpoint) => `${endpoint.id} ${endpoint.fieldId}`)));
+    const existingEndpoints = new Set(links.flatMap((link: any) => link.endpoints.map((endpoint: Endpoint) => `${endpoint.id} ${endpoint.fieldId}`)));
 
-    return links.some(link => {
+    return links.some((link: any) => {
       const linkEndpoints = new Set(link.endpoints.map((endpoint: Endpoint) => `${endpoint.id} ${endpoint.fieldId}`));
       return endpointsExist(existingEndpoints as Set<string>, linkEndpoints as Set<string>);
     });
@@ -133,7 +142,7 @@ export const ERDGraph: React.FC = () => {
             const endField = row.getAttribute("data-fieldid") || undefined;
 
             if (linkStat.startField !== endField && !linkExist(linkStat.startTableId, linkStat.startField, endTableId, endField)) {
-                setLinkDict((state) => {
+                setLinkDict((state: any) => {
                     const id = nanoid();
                     return {
                         ...state,
@@ -167,7 +176,7 @@ export const ERDGraph: React.FC = () => {
   const mouseMoveHandler = useCallback((e: React.MouseEvent<Element, MouseEvent>) => {
     if (!mode) return;
     if (mode === "dragging") {
-      setBox((state) => ({
+      setBox((state: any) => ({
         ...state,
         x: offset.x - (e.clientX * state.w) / window.innerWidth,
         y: offset.y - (e.clientY * state.h) / window.innerHeight,
@@ -177,7 +186,7 @@ export const ERDGraph: React.FC = () => {
     if (mode === "moving") {
       const { x: cursorX, y: cursorY } = getSVGCursor(e);
 
-      setTableDict((state) => ({
+      setTableDict((state: any) => ({
         ...state,
         [movingTable!.id]: {
           ...state[movingTable!.id],
@@ -238,7 +247,7 @@ export const ERDGraph: React.FC = () => {
               if (!fkField) return;
               
               if (!linkExist(pkTable.id, pkField.id, tableId, fkField.id)) {
-                  setLinkDict((state) => {
+                  setLinkDict((state: any) => {
                       const id = nanoid();
                       return {
                           ...state,
@@ -291,7 +300,7 @@ export const ERDGraph: React.FC = () => {
     })
   
   
-    setTableDict(state => ({ ...state, ...tableDictTemp }));    
+    setTableDict((state: any) => ({ ...state, ...tableDictTemp }));    
     checkForRelations()
 
   }, [databaseTableList, theme, setTableDict, setLinkDict]);
@@ -306,7 +315,7 @@ export const ERDGraph: React.FC = () => {
         onMouseMove={mouseMoveHandler}
         ref={svg}
       >
-        {tableList.map((table) => <Table
+        {tableList.map((table: any) => <Table
             key={table.id}
             table={table}
             onTableMouseDown={tableMouseDownHandler}
@@ -315,7 +324,7 @@ export const ERDGraph: React.FC = () => {
             setTableSelectId={setTableSelectId}
           />
         )}
-        {links.map((link) => <LinkPath
+        {links.map((link: any) => <LinkPath
             link={link}
             key={`${link.id}`}
             setEditingLink={setEditingLink}

@@ -3,14 +3,14 @@ import { useAreaListQuery } from '@/hooks/controllers/area'
 import { Button, Card, Col, Form, Input, Modal, Row, Select } from 'antd'
 import { useForm } from 'antd/es/form/Form'
 import React, { useEffect } from 'react'
-import useWizardState from '../hooks/use-wizard-state'
+import { useWizardStore } from '../store/wizardStore'
 import { QuestionCircleOutlined, SaveOutlined } from '@ant-design/icons'
 import { AnalysisInput } from '../types'
 import { AggregationType, AnalyticType, Endpoint, FieldType, LinkDict, UserDataType } from '@/ERDEngine/types'
 import { defaultTo, is, isDefined, isNil, debounce, isEmpty } from '@/lib/helpers/safe-navigation'
 import { FieldDTO } from '@/lib/types/Analysis'
 import { navigate } from '@/app/api/redirect'
-import { useAppSelector } from '@/app/redux/hooks'
+import { useSession } from "next-auth/react";
 import { buildFromClause, buildSelectClause, buildWhereClauseWithTables } from '@/lib/helpers/sql-builder'
 
 const datatypeMap: Record<UserDataType, string> = {
@@ -57,9 +57,23 @@ const SaveAnalysis = () => {
     tenantId,
     dbAnalysis,
     setDbAnalysis
-  } = useWizardState.useContainer();
+  } = useWizardStore((state: any) => ({
+    areaId: state.areaId,
+    setAreaId: state.setAreaId,
+    analysisName: state.analysisName,
+    setAnalysisName: state.setAnalysisName,
+    dimensions: state.dimensions,
+    metrics: state.metrics,
+    tableList: state.tableList,
+    linkDict: state.linkDict,
+    permissions: state.permissions,
+    tenantId: state.tenantId,
+    dbAnalysis: state.dbAnalysis,
+    setDbAnalysis: state.setDbAnalysis,
+  }));
 
-  const user = useAppSelector((state) => state.currentUser.user);
+  const { data: session } = useSession();
+  const user = session?.user as any;
 
   const [modal, contextHolder] = Modal.useModal();
 
@@ -160,11 +174,11 @@ const SaveAnalysis = () => {
   }
 
   const insureLinksHasNoDuplicates = () => {
-    const links = Object.values(linkDict);
-    return links.filter((obj, index) => {
-      return links.findIndex((item) => item.endpoints[0].id === obj.endpoints[0].id 
+    const links = Object.values(linkDict) as any[];
+    return links.filter((obj: any, index: number) => {
+      return links.findIndex((item: any) => item.endpoints[0].id === obj.endpoints[0].id 
           && item.endpoints[0].fieldId === obj.endpoints[0].fieldId) === index
-          && links.findIndex((item) => item.endpoints[1].id === obj.endpoints[1].id 
+          && links.findIndex((item: any) => item.endpoints[1].id === obj.endpoints[1].id 
           && item.endpoints[1].fieldId === obj.endpoints[1].fieldId) === index
     })
   }
@@ -174,7 +188,7 @@ const SaveAnalysis = () => {
       return 0
     }
     const fieldId = defaultTo(dbAnalysis.fields, [])
-    .find((analysisField) => analysisField.tableNickname === field.tableName 
+    .find((analysisField: any) => analysisField.tableNickname === field.tableName 
       &&  analysisField.name === field.nickname)?.fieldId
     return defaultTo(fieldId, 0)
   }

@@ -4,8 +4,6 @@ import { signOut, useSession } from "next-auth/react";
 import { HomeOutlined, LogoutOutlined } from '@ant-design/icons';
 import { clearStore } from "@/lib/helpers/localStorageUtils";
 import { useRouter } from "next-nprogress-bar";
-import { withProvider } from "@/lib/with-provider";
-import { NextAuthProvider } from "@/app/providers";
 import ImageWithFallback from "@/components/custom/ImageWithFallback";
 import { defaultTo } from "lodash";
 
@@ -51,4 +49,4 @@ const AppHeader: React.FC = () => {
   );
 };
 
-export default withProvider(NextAuthProvider) (AppHeader)
+export default AppHeader;

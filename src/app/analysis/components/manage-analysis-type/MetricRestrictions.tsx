@@ -2,7 +2,7 @@ import { FieldDTO, MetricDimensionRestrictionDTO } from '@/lib/types/Analysis';
 import { Button, Card, Col, Row, Space, Table } from 'antd'
 import { ColumnsType } from 'antd/es/table';
 import React, { useEffect, useState } from 'react'
-import useAnalysisState from '../../hooks/use-analysis-state';
+import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { defaultTo } from '@/lib/helpers/safe-navigation';
 import { useMetricRestrictionsActionsMutation } from '@/hooks/controllers/metricRestrictions';
 import { FieldTypes } from '@/lib/types/Filter';
@@ -33,7 +33,7 @@ const MetricRestrictions = (props: MetricRestrictionsProps) => {
 
   const {
     indicator,
-  } = useAnalysisState.useContainer()
+  } = useAnalysisIndicator()
 
   const {
     saveRestrictions,

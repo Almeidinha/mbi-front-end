@@ -7,7 +7,7 @@ import { TabletFilled, DatabaseFilled, SnippetsFilled } from '@ant-design/icons'
 import { SelectConnection } from "./components/SelectConnection";
 import SelectTables from "./components/SelectTables";
 import SelectFields from "./components/SelectFields";
-import useWizardState from "./hooks/use-wizard-state";
+import { useWizardUI, useWizardTables, useWizardConnection } from "./store/wizardStore";
 import { isNil } from "lodash";
 import { isEmpty } from "@/lib/helpers/safe-navigation";
 import Relations from "./components/Relations";
@@ -24,17 +24,9 @@ type StepType = {
 
 export const Wizard: React.FC = () => {
 
-  const {
-    currentStep,
-    setCurrentStep,
-    connection,
-    tableList,
-    setBox,
-    metrics,
-    dimensions,
-    permissions,
-    databaseTableList
-  } = useWizardState.useContainer()
+  const { currentStep, setCurrentStep, metrics, dimensions, permissions, setBox } = useWizardUI();
+  const { tableList, databaseTableList } = useWizardTables();
+  const { connection } = useWizardConnection();
 
 
   useEffect(() => {

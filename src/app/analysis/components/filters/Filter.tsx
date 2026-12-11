@@ -7,7 +7,7 @@ import { useIndFiltersQuery, useIndFiltersMutation } from '@/hooks/controllers/f
 import { DimensionFilterDTO, FilterAction, FilterBuilderInput, FiltersDTO, MetricFiltersDTO, MetricSqlFiltersDTO } from '@/lib/types/Filter';
 import { isDefined, isEmpty, isNil, safeArray, startCase, toLower, validStrValue } from '@/lib/helpers/safe-navigation';
 import { FilterType } from './types';
-import useAnalysisState from '../../hooks/use-analysis-state';
+import { useAnalysisFilters, useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import AddFilterModal from './AddFilterModal';
 import { findMetricFilter } from './helper';
 
@@ -148,10 +148,13 @@ const AnalysisFilter = (props: {indicatorId: number, onFinish?: () => void}) => 
 
   const {
     indicator,
+  } = useAnalysisIndicator()
+
+  const {
     filters: stateFilters,
     setFilters,
     updateEditingFilter
-  } = useAnalysisState.useContainer()
+  } = useAnalysisFilters()
 
   const {
     indFilters,

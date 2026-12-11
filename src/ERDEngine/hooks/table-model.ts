@@ -8,7 +8,7 @@ import {
   commentHeight,
 } from "../config/settings";
 
-import useWizardState from "@/wizard/hooks/use-wizard-state";
+import { useWizardStore } from "@/wizard/store/wizardStore";
 import { TableDict } from "../types";
 
 type TableModel = {
@@ -20,12 +20,12 @@ type TableModel = {
 };
 
 const tableModel: () => TableModel = () => {
-  const {
-    tableList,
-    setTableDict,
-    setLinkDict,
-    box,
-  } = useWizardState.useContainer();
+  const { tableList, setTableDict, setLinkDict, box } = useWizardStore((state: any) => ({
+    tableList: state.tableList,
+    setTableDict: state.setTableDict,
+    setLinkDict: state.setLinkDict,
+    box: state.box,
+  }));
 
   const updateGraph = async () => {
     try {
@@ -58,13 +58,13 @@ const tableModel: () => TableModel = () => {
   };
 
   const removeTable = (tableId: string) => {
-    setTableDict(state => {
+    setTableDict((state: any) => {
         const newState = { ...state };
         delete newState[tableId];
         return newState;
     });
 
-    setLinkDict(state => {
+    setLinkDict((state: any) => {
         const newState = { ...state };
         Object.keys(newState).forEach(key => {
             if (newState[key].endpoints.find((endpoint: { id: string; }) => endpoint.id === tableId)) {
@@ -82,12 +82,12 @@ const tableModel: () => TableModel = () => {
         ...table
       },
     }
-    setTableDict(state => ({ ...state, ...newTable }));
+    setTableDict((state: any) => ({ ...state, ...newTable }));
   };
 
   const updateTable = (table: TableDict) => {
     if (table) {
-      setTableDict((state) => {
+      setTableDict((state: any) => {
         return {
           ...state,
           [table.id]: {
@@ -97,7 +97,7 @@ const tableModel: () => TableModel = () => {
         };
       });
     }
-    setLinkDict((state) => {
+    setLinkDict((state: any) => {
       const newState = { ...state };
       Object.keys(newState).forEach((key) => {
         if (

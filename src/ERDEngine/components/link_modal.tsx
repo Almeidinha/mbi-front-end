@@ -1,4 +1,4 @@
-import useWizardState from "@/wizard/hooks/use-wizard-state";
+import { useWizardStore } from "@/wizard/store/wizardStore";
 import { Endpoint } from "../types";
 import { Button, Modal, Popconfirm, Space } from "antd";
 
@@ -9,7 +9,7 @@ interface LinkModalProps {
 
 const LinkModal: React.FC<LinkModalProps> = (props) => {
   
-  const { setLinkDict } = useWizardState.useContainer();
+  const { setLinkDict } = useWizardStore((state: any) => ({ setLinkDict: state.setLinkDict }));
 
   const { editingLink, setEditingLink } = props;
 
@@ -17,7 +17,7 @@ const LinkModal: React.FC<LinkModalProps> = (props) => {
     if (!editingLink) return;
 
     const { id, fieldId } = editingLink;
-    setLinkDict((state) => {
+    setLinkDict((state: any) => {
       return {
         ...state,
         [id]: {
@@ -47,7 +47,7 @@ const LinkModal: React.FC<LinkModalProps> = (props) => {
     if (!editingLink) return;
 
     const { id } = editingLink;
-    setLinkDict((state) => {
+    setLinkDict((state: any) => {
       const newState = { ...state };
       delete newState[id];
       return newState;

@@ -3,7 +3,7 @@ import { FieldDTO } from '@/lib/types/Analysis';
 import { Button, Card, Space, Table, Typography } from 'antd'
 import { ColumnsType } from 'antd/es/table';
 import ReactDragListView from 'react-drag-listview';
-import useAnalysisState from '../../hooks/use-analysis-state';
+import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import CustomTableHeader from '@/components/custom/custom-table-header';
 import { CubeStackIcon, SetSquareIcon } from '@/lib/icons/customIcons';
 import { FieldTypes } from '@/lib/types/Filter';
@@ -56,7 +56,7 @@ const ViewSequence = (props: IProps) => {
 
   const {
     indicator,
-  } = useAnalysisState.useContainer()
+  } = useAnalysisIndicator()
 
   const [fields, setFields] = useState<FieldDTO[]>([])
 

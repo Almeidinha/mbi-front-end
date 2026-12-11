@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import useWizardState from '../hooks/use-wizard-state'
+import { useWizardStore } from '../store/wizardStore'
 import { Card, Col, Form, Input, Row, Select, Space, Switch, Table, Typography } from 'antd'
 import { ColumnsType } from 'antd/es/table'
 import { AggregationType, AnalyticType, FieldType, UserDataType } from '@/ERDEngine/types'
@@ -34,7 +34,12 @@ const FieldsConfiguration: React.FC = () => {
     dimensions,
     setMetrics,
     setDimensions
-  } = useWizardState.useContainer()
+  } = useWizardStore((state: any) => ({
+    metrics: state.metrics,
+    dimensions: state.dimensions,
+    setMetrics: state.setMetrics,
+    setDimensions: state.setDimensions,
+  }))
   
    
   const [selectedKeys, setSelectedKeys] = useState<string[]>([])
@@ -47,7 +52,7 @@ const FieldsConfiguration: React.FC = () => {
 
    useEffect(() => {
 
-    setDimensions((previous) => previous.map((data, index) => ({
+    setDimensions((previous: any) => previous.map((data: any, index: number) => ({
         ...data,
         title: data.title || data.name,
         nickname: data.nickname || data.name,
@@ -58,7 +63,7 @@ const FieldsConfiguration: React.FC = () => {
       })
     ))
 
-    setMetrics((previous) => previous.map((data, index) => ({
+    setMetrics((previous: any) => previous.map((data: any, index: number) => ({
         ...data,
         title: data.title || data.name,
         tableName: data.tableName,
@@ -86,14 +91,14 @@ const FieldsConfiguration: React.FC = () => {
     }
 
     if (selectedField?.analyticType === AnalyticType.METRIC) {
-      setMetrics((data) => data.map((d) => d.key === selectedField?.key ? {...d, [fieldName]: value} : d))      
+      setMetrics((data: any) => data.map((d: any) => d.key === selectedField?.key ? {...d, [fieldName]: value} : d))      
     } 
 
     if (selectedField?.analyticType === AnalyticType.DIMENSION) {
-      setDimensions((data) => data.map((d) => d.key === selectedField?.key ? {...d, [fieldName]: value} : d))            
+      setDimensions((data: any) => data.map((d: any) => d.key === selectedField?.key ? {...d, [fieldName]: value} : d))            
     } 
 
-    setSelectedField((d) => d ? {...d, [fieldName]: value} : undefined)
+    setSelectedField((d: any) => d ? {...d, [fieldName]: value} : undefined)
   
   }
 

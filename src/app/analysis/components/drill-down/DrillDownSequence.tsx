@@ -4,7 +4,7 @@ import { Button, Card, Col, Divider, Flex, Row, Space, Typography } from 'antd';
 import Table, { ColumnsType } from 'antd/es/table';
 import React, { useState } from 'react'
 import ReactDragListView from 'react-drag-listview';
-import useAnalysisState from '../../hooks/use-analysis-state';
+import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { cloneDeep, defaultTo } from '@/lib/helpers/safe-navigation';
 import { FieldTypes } from '@/lib/types/Filter';
 import { convertToBIAnalysisFieldDTO } from '@/lib/helpers/converters';
@@ -55,7 +55,7 @@ const DrillDownSequence = (props: IProps) => {
 
   const {
     indicator,
-  } = useAnalysisState.useContainer()
+  } = useAnalysisIndicator()
 
   const { 
     sourceKeys,

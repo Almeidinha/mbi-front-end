@@ -4,7 +4,7 @@ import { defaultTo, isEmpty, isNil } from '@/lib/helpers/safe-navigation'
 import { FastBackwardOutlined, FastForwardOutlined, StepBackwardOutlined, StepForwardOutlined } from '@ant-design/icons'
 import { Button, Card, Col, Divider, Row, Space, Table } from 'antd'
 import { ColumnsType } from 'antd/es/table'
-import useWizardState from '../hooks/use-wizard-state'
+import { useWizardStore } from '../store/wizardStore'
 import { PermissionLevel, PermissionType } from '../types'
 import { useState } from 'react'
 import CustomTableHeader from '@/components/custom/custom-table-header'
@@ -49,7 +49,10 @@ const SelectPermissions = () => {
   const {
     permissions,
     setPermissions
-  } = useWizardState.useContainer()
+  } = useWizardStore((state: any) => ({
+    permissions: state.permissions,
+    setPermissions: state.setPermissions,
+  }))
 
   const [readKeys, setReadKeys] = useState<string[]>([])
   const [writeKeys, setWriteKeys] = useState<string[]>([])
@@ -93,21 +96,21 @@ const SelectPermissions = () => {
 
   const removeAllPermissions = (type: PermissionLevel) => {
     if (type === PermissionLevel.READ) {
-      setPermissions(permissions.filter(permission => permission.level !== PermissionLevel.READ))
+      setPermissions((permissions: any) => permissions.filter((permission: any) => permission.level !== PermissionLevel.READ))
     }
     if (type === PermissionLevel.WRITE) {
-      setPermissions(permissions.filter(permission => permission.level !== PermissionLevel.WRITE))
+      setPermissions((permissions: any) => permissions.filter((permission: any) => permission.level !== PermissionLevel.WRITE))
     }
   }
 
   const addPermissions = (level: PermissionLevel) => {
     
     if (isNil(selectedSourceRow) || permissions
-      .some((permission) => permission.id === Number(selectedSourceRow.id) && permission.type === selectedSourceRow.type)) {
+      .some((permission: any) => permission.id === Number(selectedSourceRow.id) && permission.type === selectedSourceRow.type)) {
       return
     }
 
-    setPermissions((prev) => [...prev, { 
+    setPermissions((prev: any) => [...prev, { 
       id: Number(selectedSourceRow.id),
       name: selectedSourceRow.name,
       type: selectedSourceRow.type!,
@@ -121,7 +124,7 @@ const SelectPermissions = () => {
 
     const removingPermission = type === PermissionLevel.READ ? readKeys[0] : writeKeys[0]
 
-    setPermissions((prev) => prev.filter(permission => permission.id !== Number(removingPermission)))
+    setPermissions((prev: any) => prev.filter((permission: any) => permission.id !== Number(removingPermission)))
 
     if (type === PermissionLevel.READ) {
       setReadKeys([])
@@ -205,7 +208,7 @@ const SelectPermissions = () => {
                 {...tableProps}
                 rootClassName='selected-permissions-table'
                 columns={columns}
-                dataSource={permissions.filter(permission => permission.level === PermissionLevel.READ).map(permission => ({
+                dataSource={permissions.filter((permission: any) => permission.level === PermissionLevel.READ).map((permission: any) => ({
                   key: `${permission.type}-${permission.id}`,
                   name: `${permission.name} (${permission.type})`,
                   id: permission.id.toString(),
@@ -223,7 +226,7 @@ const SelectPermissions = () => {
                 {...tableProps}
                 rootClassName='selected-permissions-table'
                 columns={columns}
-                dataSource={permissions.filter(permission => permission.level === PermissionLevel.WRITE).map(permission => ({
+                dataSource={permissions.filter((permission: any) => permission.level === PermissionLevel.WRITE).map((permission: any) => ({
                   key: `${permission.type}-${permission.id}`,
                   name: `${permission.name} (${permission.type})`,
                   id: permission.id.toString(),

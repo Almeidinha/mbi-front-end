@@ -1,4 +1,4 @@
-import useWizardState from "@/wizard/hooks/use-wizard-state";
+import { useWizardStore } from "@/wizard/store/wizardStore";
 import {
   commentHeight,
   fieldHeight,
@@ -22,7 +22,7 @@ interface IProps {
 const LinkPath: React.FC<IProps> = memo((props) => {
 
   const { link, setEditingLink } = props;
-  const { tableDict } = useWizardState.useContainer();
+  const { tableDict } = useWizardStore((state: any) => ({ tableDict: state.tableDict }));
 
   const handlerContextMenu = useCallback((e: React.MouseEvent) => {
     e.preventDefault();

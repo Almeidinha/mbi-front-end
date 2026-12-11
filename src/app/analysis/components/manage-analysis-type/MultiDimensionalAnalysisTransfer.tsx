@@ -5,7 +5,7 @@ import { ExclamationCircleOutlined, MenuOutlined, StepBackwardOutlined, StepForw
 import CustomTableHeader from '@/components/custom/custom-table-header'
 import { ColumnsType } from 'antd/es/table'
 import { FieldDTO } from '@/lib/types/Analysis'
-import useAnalysisState from '../../hooks/use-analysis-state'
+import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { CubeStackIcon, SetSquareIcon } from '@/lib/icons/customIcons'
 import { FieldTypes } from '@/lib/types/Filter'
 import ReactDragListView from 'react-drag-listview';
@@ -64,7 +64,7 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
 
   const {
     indicator,
-  } = useAnalysisState.useContainer()
+  } = useAnalysisIndicator()
 
   const [sourceFieldKeys, setSourceFieldKeys] = useState<number[]>([])  
   const [lineKeys, setLineKeys] = useState<number[]>([])

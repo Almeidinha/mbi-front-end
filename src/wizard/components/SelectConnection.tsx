@@ -1,6 +1,6 @@
 import { Card, Form, Modal, Select, Space } from "antd"
 import { ExclamationCircleOutlined } from '@ant-design/icons';
-import useWizardState from "../hooks/use-wizard-state";
+import { useWizardStore } from "../store/wizardStore";
 import { isDefined } from "@/lib/helpers/safe-navigation";
 import { useConnectionsQuery } from "@/hooks/controllers/connections";
 import { defaultTo } from "lodash";
@@ -11,7 +11,10 @@ export const SelectConnection: React.FC = () => {
   const {
     connection,
     setConnection,
-  } = useWizardState.useContainer()
+  } = useWizardStore((state: any) => ({
+    connection: state.connection,
+    setConnection: state.setConnection,
+  }))
 
   const {
     connections,

@@ -3,7 +3,7 @@ import { FieldColumnAlignment, FieldDataTypes, FieldDefaultValues, FieldTypes } 
 import { Button, Card, Form, Input, InputNumber, Select, Space, Typography } from 'antd'
 import { useForm } from 'antd/es/form/Form'
 import React from 'react'
-import useAnalysisState from '../../hooks/use-analysis-state'
+import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { FieldDTO } from '@/lib/types/Analysis'
 import { is, isNil } from '@/lib/helpers/safe-navigation'
 import { SaveOutlined } from '@ant-design/icons'
@@ -24,7 +24,7 @@ const EditFieldComponent = (props: IProps) => {
 
   const {
     indicator,
-  } = useAnalysisState.useContainer()
+  } = useAnalysisIndicator()
 
   const {
     editField,
