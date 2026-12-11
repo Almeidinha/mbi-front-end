@@ -1,4 +1,4 @@
-import React, { ReactElement, useEffect, useRef, useLayoutEffect } from "react";
+import React, { ReactElement, useLayoutEffect, useMemo, useRef } from "react";
 
 
 interface DangerousElementProps {
@@ -17,25 +17,21 @@ const sanitizeMarkup = (markup: string): string => {
 
 const DangerousElement: React.FC<DangerousElementProps> = ({ markup }): ReactElement => {
   const elRef = useRef<HTMLDivElement>(null);
-  const sanitizedRef = useRef(sanitizeMarkup(markup));
-
-  useEffect(() => {
-    sanitizedRef.current = sanitizeMarkup(markup);
-  }, [markup]);
+  const sanitized = useMemo(() => sanitizeMarkup(markup), [markup]);
 
   useLayoutEffect(() => {
-    if (elRef.current) {
-      const range = document.createRange();
-      range.selectNode(elRef.current);
-      const documentFragment = range.createContextualFragment(sanitizedRef.current);
-      elRef.current.innerHTML = '';
-      elRef.current.append(documentFragment);
-    }
-  }, [sanitizedRef.current]);
+    const el = elRef.current;
+    if (!el) return;
+    const range = document.createRange();
+    range.selectNode(el);
+    const documentFragment = range.createContextualFragment(sanitized);
+    el.innerHTML = '';
+    el.append(documentFragment);
+  }, [sanitized]);
 
   return <div 
     ref={elRef} 
-    dangerouslySetInnerHTML={{ __html: sanitizedRef.current }}
+    dangerouslySetInnerHTML={{ __html: sanitized }}
   />;
 };
 

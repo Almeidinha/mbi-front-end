@@ -21,7 +21,7 @@ const ResizableTable = (props:TableProps) => {
         width: column.width,
         onResize: handleResize(index) as React.ReactEventHandler<any>,
       }),
-    }))
+    })) as TableColumnsType<DataType>
   )
 
   if (!isDefined(columns)){
@@ -39,7 +39,7 @@ const ResizableTable = (props:TableProps) => {
   
   return <Table
     {...props}
-    columns={columns}
+    columns={columns as TableProps['columns']}
     components={{
       header: {
         cell: ResizableTitle,

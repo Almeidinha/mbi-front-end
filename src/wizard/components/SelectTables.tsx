@@ -29,21 +29,24 @@ const SelectTables: React.FC = () => {
 
   const [targetKeys, setTargetKeys] = useState<string[]>(defaultTo(databaseTableList, []).map((table: any) => table.tableName));
 
-  const onChange = (nextTargetKeys: string[], direction: TransferDirection, moveKeys: string[]) => {
+  const onChange = (nextTargetKeys: React.Key[], direction: TransferDirection, moveKeys: React.Key[]) => {
+
+    const nextKeys = nextTargetKeys.map(String);
+    const movedKeys = moveKeys.map(String);
 
     if (direction === 'left' ) {
 
-      const removedTables = databaseTableList.filter((c: any) => moveKeys.includes(c.tableName))
+      const removedTables = databaseTableList.filter((c: any) => movedKeys.includes(c.tableName))
       removedTables.forEach((removedTable: any) => {
         removeTable(removedTable.uid)
       })
-      setMetrics((data: any) => data.filter((metric: any) => !moveKeys.includes(metric.tableName)))
-      setDimensions((data: any) => data.filter((dimension: any) => !moveKeys.includes(dimension.tableName)))
+      setMetrics((data: any) => data.filter((metric: any) => !movedKeys.includes(metric.tableName)))
+      setDimensions((data: any) => data.filter((dimension: any) => !movedKeys.includes(dimension.tableName)))
 
     }
 
-    setTargetKeys(nextTargetKeys);
-    setDatabaseTableList(defaultTo(tables, []).filter((table: any) => nextTargetKeys.includes(table.tableName)));
+    setTargetKeys(nextKeys);
+    setDatabaseTableList(defaultTo(tables, []).filter((table: any) => nextKeys.includes(table.tableName)));
 
   };
   
