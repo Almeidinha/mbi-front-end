@@ -327,7 +327,7 @@ const AnalysisView = (params: IAnalysisView) => {
       title={modalTitle}
       open={modalOpen}
       onCancel={closeModal}
-      destroyOnClose
+      destroyOnHidden
       closeIcon={<CloseCircleOutlined />}
       footer={null}
       style={{minWidth: '600px'}}

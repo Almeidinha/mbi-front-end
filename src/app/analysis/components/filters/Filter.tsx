@@ -232,7 +232,7 @@ const AnalysisFilter = (props: {indicatorId: number, onFinish?: () => void}) => 
   return <Space direction='vertical' style={{width: '100%'}}>
     <Card loading={loadingIndFilters}
       className='filter-card'
-      bodyStyle={{borderTopRightRadius: '8px', borderTopLeftRadius: '8px'}}
+      styles={{ body: { borderTopRightRadius: '8px', borderTopLeftRadius: '8px' } }}
     >    
       <Tree
         className='filter-tree'
@@ -255,7 +255,7 @@ const AnalysisFilter = (props: {indicatorId: number, onFinish?: () => void}) => 
     <AddFilterModal
       title={startCase(toLower(modalState.title))}
       open={modalState.open}      
-      destroyOnClose={true}
+      destroyOnHidden={true}
       onFinish={() => setModalState((prev) => ({...prev, open: false}))}
       onCancel={() => setModalState((prev) => ({...prev, open: false}))}
       closeIcon={<CloseCircleOutlined />}

@@ -182,7 +182,7 @@ const Connections = () => {
       onCancel={() => setConnectionModalOpen(false)}
       footer={null}
       okText="Save"
-      destroyOnClose
+      destroyOnHidden
       closeIcon={<CloseCircleOutlined />}
     >
       <AddEditConnection  connection={selectedConnection} onFinish={() => setConnectionModalOpen(false)}/>

@@ -78,7 +78,7 @@ const ManageAnalysis = (props: IProps) => {
       title={<Typography.Text type='secondary'>Manage Metrics Visualization</Typography.Text>}
       open={modalOpen}
       onCancel={() => setModalOpen(false)}
-      destroyOnClose
+      destroyOnHidden
       closeIcon={<CloseCircleOutlined />}
       footer={null}
       style={{minWidth: '600px'}}

@@ -87,7 +87,7 @@ const UserData = (props: IProps) => {
       onCancel={() => setUserModalOpen(false)}
       footer={null}
       okText="Save"
-      destroyOnClose
+      destroyOnHidden
       closeIcon={<CloseCircleOutlined />}
     >
       <AddEditUser user={user} onFinish={() => {

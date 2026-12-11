@@ -62,7 +62,7 @@ const LinkModal: React.FC<LinkModalProps> = (props) => {
       onCancel={() => setEditingLink(null)}
       footer={null}
       centered={true}
-      destroyOnClose={true}
+      destroyOnHidden={true}
     >
       <Space
         style={{

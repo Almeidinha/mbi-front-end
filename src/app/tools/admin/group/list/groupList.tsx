@@ -143,7 +143,7 @@ const UserGroupList = () => {
       onCancel={() => setGroupModalOpen(false)}
       footer={null}
       okText="Save"
-      destroyOnClose
+      destroyOnHidden
       closeIcon={<CloseCircleOutlined />}
     >
       <AddEditGroup group={selectedGroup} onFinish={() => setGroupModalOpen(false)}/>

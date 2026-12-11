@@ -161,7 +161,7 @@ const UserList = () => {
       onCancel={() => setUserModalOpen(false)}
       footer={null}
       okText="Save"
-      destroyOnClose
+      destroyOnHidden
       closeIcon={<CloseCircleOutlined />}
     >
       <AddEditUser user={selectedUser} onFinish={() => setUserModalOpen(false)}/>
