@@ -86,13 +86,32 @@ src/
 
 The image uses Next.js `standalone` output and runs as a non-root user.
 
+### With the backend Compose stack (recommended)
+
+The backend repo drives the frontend through `docker-compose.frontend.yml`
+(service `front-end`), reading this repo's `.env.docker` as **runtime** env:
+
+```bash
+# from the mbi (backend) checkout
+docker compose -f docker-compose.yml -f docker-compose.frontend.yml up -d --build
+```
+
+The frontend is served at http://localhost:3000 (`FRONTEND_LOCAL_PORT` overrides it).
+
+> `NEXT_PUBLIC_BACKEND_URL` is inlined into the client bundle at **build** time.
+> Because `env_file` only supplies runtime vars, it is passed as a build arg by
+> the Compose file (default `http://127.0.0.1:5000/api/v1`). Everything else
+> (`NEXTAUTH_SECRET`, `NEXT_AUTH_JWT_SECRET`, `BACKEND_URL`, `NEXTAUTH_URL`) is
+> supplied at runtime and never baked into the image.
+
+### Standalone
+
 ```bash
 # NEXT_PUBLIC_* must be provided at build time
 docker build \
   --build-arg NEXT_PUBLIC_BACKEND_URL=http://localhost:5000/api/v1 \
   -t mbi-frontend .
 
-# Secrets/URLs are provided at runtime (never baked into the image)
 docker run -p 3000:3000 \
   -e NEXTAUTH_SECRET=... \
   -e NEXT_AUTH_JWT_SECRET=... \
