@@ -1,54 +1,102 @@
-import { FieldDTO } from "../types/Analysis";
+import { FieldDTO, FieldView, buildFieldDTO, extractFieldView } from "../types/Field";
 import { BIAnalysisFieldDTO } from "../types/Filter";
 import { is } from "./safe-navigation";
 
-export const convertToBIAnalysisFieldDTO = (field: FieldDTO): BIAnalysisFieldDTO => {
+export const convertToBIAnalysisFieldDTO = (field: FieldView | FieldDTO): BIAnalysisFieldDTO => {
+  const f = extractFieldView(field as FieldDTO);
   return {
-    ...field,
     id: {
-      fieldId: field.fieldId!,
-      indicatorId: field.indicatorId!
+      fieldId: f.fieldId,
+      indicatorId: f.indicatorId,
     },
-    filterSequence: field.drillDownSequence,
-    direction: field.orderDirection,
-    fieldOrder: field.order,
-    lineFieldTotalization: field.sumLine,
-    usesMediaLine: field.mediaLine,
-    accumulatedLineField: field.accumulatedLine,
-    vertical: field.verticalAnalysisType,
-    horizontal: field.horizontalAnalysisType,
-    fieldTotalization: field.applyTotalizationExpression ? 'E' : (field.totalizingField ? 'S' : 'N'),
-    columnAlignmentPosition: field.columnAlignment,
-    decimalPositions: field.numDecimalPositions,
-    dependentCalculatedFields: field.dependentCalculatedFields ?
-        field.dependentCalculatedFields.map(convertToBIAnalysisFieldDTO) :
+    name: f.name,
+    title: f.title,
+    nickname: f.nickname,
+    expression: f.expression,
+    filterSequence: f.drillDownSequence,
+    visualizationSequence: f.visualizationSequence,
+    defaultField: f.defaultField,
+    fieldOrder: f.order,
+    delegateOrder: f.delegateOrder,
+    tableNickname: f.tableNickname,
+    direction: f.orderDirection ?? 'ASC',
+    decimalPositions: f.numDecimalPositions,
+    fieldTotalization: f.applyTotalizationExpression ? 'E' : (f.totalizingField ? 'S' : 'N'),
+    vertical: f.verticalAnalysisType ?? '',
+    horizontal: f.horizontalAnalysisType ?? '',
+    aggregationType: f.aggregationType,
+    accumulatedParticipation: f.accumulatedParticipation ?? false,
+    accumulatedValue: f.accumulatedValue ?? false,
+    lastColorValueList: f.lastColorValueList ?? false,
+    dataType: f.dataType,
+    fieldType: f.fieldType,
+    displayLocation: f.displayLocation ?? 0,
+    columnWidth: f.columnWidth,
+    columnAlignmentPosition: f.columnAlignment,
+    lineFieldTotalization: f.sumLine,
+    accumulatedLineField: f.accumulatedLine ?? '',
+    dateMask: f.dateMask ?? '',
+    partialTotalization: f.partialTotalization ?? false,
+    partialMedia: f.partialMedia ?? false,
+    partialExpression: f.partialExpression ?? false,
+    partialTotalExpression: f.partialTotalExpression ?? false,
+    applyTotalizationExpression: f.applyTotalizationExpression ?? false,
+    generalFilter: f.generalFilter ?? 0,
+    requiredField: f.requiredField ?? false,
+    horizontalParticipation: f.horizontalParticipation ?? false,
+    horizontalParticipationAccumulated: f.horizontalParticipationAccumulated ?? false,
+    accumulatedOrder: f.accumulatedOrder ?? 0,
+    accumulatedOrderDirection: f.accumulatedOrderDirection ?? 'ASC',
+    usesMediaLine: f.mediaLine ?? false,
+    childField: f.childField ?? false,
+    fixedValue: f.fixedValue ?? false,
+    calculatorPerRestriction: f.calculatorPerRestriction ?? false,
+    originalFieldCode: undefined,
+    replicateChanges: f.replicateChanges ?? false,
+    dependentCalculatedFields: f.dependentCalculatedFields ?
+        f.dependentCalculatedFields.map(convertToBIAnalysisFieldDTO) :
         undefined,
-    isNavigableUpwards: field.navigableUpwards
+    isNavigableUpwards: f.navigableUpwards ?? false,
+    drillDown: f.drillDown,
+    drillUp: f.drillUp,
+    navigable: f.navigable,
+    deleted: false,
   }
 }
 
 export const convertToFieldDTO = (field: BIAnalysisFieldDTO): FieldDTO => {
   return {
-      ...field,
-      drillDownSequence: field.filterSequence,
       fieldId: field.id.fieldId,
       indicatorId: field.id.indicatorId,
-      order: field.fieldOrder,
-      orderDirection: field.direction,
-      mediaLine: field.usesMediaLine,
-      accumulatedLine: field.accumulatedLineField,
-      verticalAnalysisType: field.vertical,
-      horizontalAnalysisType: field.horizontal,
+      name: field.name,
+      title: field.title,
+      nickname: field.nickname,
+      expression: field.expression ?? false,
+      drillDownSequence: field.filterSequence ?? 0,
+      visualizationSequence: field.visualizationSequence ?? 0,
+      defaultField: field.defaultField ?? 'N',
+      order: field.fieldOrder ?? 0,
+      orderDirection: field.direction ?? 'ASC',
+      tableNickname: field.tableNickname ?? '',
+      dataType: field.dataType ?? '',
+      fieldType: field.fieldType ?? '',
+      numDecimalPositions: field.decimalPositions ?? 0,
+      columnAlignment: field.columnAlignmentPosition ?? '',
+      sumLine: is(field.lineFieldTotalization),
+      accumulatedLine: field.accumulatedLineField ?? undefined,
+      verticalAnalysisType: field.vertical ?? '',
+      horizontalAnalysisType: field.horizontal ?? '',
       totalizingField: field.fieldTotalization !== 'N',
       applyTotalizationExpression: field.fieldTotalization === 'E',
-      columnAlignment: field.columnAlignmentPosition ?? "",
+      mediaLine: field.usesMediaLine ?? false,
+      displayLocation: field.displayLocation ?? 0,
       dependentCalculatedFields: field.dependentCalculatedFields ?
         field.dependentCalculatedFields.map(convertToFieldDTO) : undefined,
       navigableUpwards: is(field.isNavigableUpwards),
-      numDecimalPositions: field.decimalPositions ?? 0,
-      displayLocation: field.displayLocation ?? 0,
-      sumLine: is(field.lineFieldTotalization),
-      partialTotalization: field.partialTotalization ?? false,
-      horizontalParticipationAccumulated: is(field.horizontalParticipationAccumulated)
-  }
+      drillDown: field.drillDown ?? false,
+      aggregationType: field.aggregationType ?? 'EMPTY',
+      columnWidth: field.columnWidth ?? 100,
+      horizontalParticipationAccumulated: is(field.horizontalParticipationAccumulated),
+      horizontalParticipation: field.horizontalParticipation ?? false,
+  } as FieldDTO;
 }

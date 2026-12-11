@@ -8,7 +8,7 @@ import { QuestionCircleOutlined, SaveOutlined } from '@ant-design/icons'
 import { AnalysisInput } from '../types'
 import { AggregationType, AnalyticType, Endpoint, FieldType, LinkDict, UserDataType } from '@/ERDEngine/types'
 import { defaultTo, is, isDefined, isNil, debounce, isEmpty } from '@/lib/helpers/safe-navigation'
-import { FieldDTO } from '@/lib/types/Analysis'
+import { FieldView, buildFieldDTO } from '@/lib/types/Field'
 import { navigate } from '@/app/api/redirect'
 import { useSession } from "next-auth/react";
 import { buildFromClause, buildSelectClause, buildWhereClauseWithTables } from '@/lib/helpers/sql-builder'
@@ -122,7 +122,7 @@ const SaveAnalysis = () => {
     
     form.validateFields().then(formFields => {
 
-      const fields: FieldDTO[] =  getFields([...dimensions, ...metrics])
+      const fields: FieldView[] =  getFields([...dimensions, ...metrics])
       
       const fromClause = buildFromClause(tableList)
       const searchClause = buildSelectClause([...dimensions, ...metrics])
@@ -140,7 +140,7 @@ const SaveAnalysis = () => {
         tableType: 1,
         connectionId: tenantId,
         name: formFields.analysisName,
-        fields: fields,
+        fields: fields.map(f => buildFieldDTO(f)),
         biFromClause: {
           ...dbAnalysis?.biFromClause,
           sqlText: fromClause
@@ -193,7 +193,7 @@ const SaveAnalysis = () => {
     return defaultTo(fieldId, 0)
   }
 
-  const getFields = (rawFields: FieldType[]): FieldDTO[] => {
+  const getFields = (rawFields: FieldType[]): FieldView[] => {
     return rawFields.map((field) => ({
       fieldId: searchForFieldId(field),
       indicatorId: defaultTo(dbAnalysis?.code, 0),
@@ -227,10 +227,8 @@ const SaveAnalysis = () => {
       accumulatedOrderDirection: 'ASC',
       mediaLine: false,
       fixedValue: false,
-      originalAnalysisField: 0,
       drillDown: field.analyticType === AnalyticType.DIMENSION,
       generalFilter: 0,
-      mandatoryFilter: false,
     }))
   }
 

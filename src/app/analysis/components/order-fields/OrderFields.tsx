@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import { useFieldsMutation } from '@/hooks/controllers/fields';
 import ReactDragListView from 'react-drag-listview';
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
-import { FieldDTO, OrderTypes } from '@/lib/types/Analysis';
+import { FieldView, extractFieldView, OrderTypes } from '@/lib/types/Field';
 import { cloneDeep, defaultTo, unionBy } from '@/lib/helpers/safe-navigation';
 import { convertToBIAnalysisFieldDTO } from '@/lib/helpers/converters';
 import { Button, Card, Col, Divider, Flex, Row, Select, Space, Table } from 'antd';
@@ -26,7 +26,7 @@ interface IProps {
   onCancel?: () => void
 }
 
-const sourceColumns: ColumnsType<FieldDTO> = [
+const sourceColumns: ColumnsType<FieldView> = [
   {
     title: 'Available Fields',
     key: 'name',
@@ -35,7 +35,7 @@ const sourceColumns: ColumnsType<FieldDTO> = [
   },
 ]
 
-const getDestineColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>[] => {
+const getDestineColumns = (handleSave: (field: FieldView) => void): ColumnType<FieldView>[] => {
   return [
     {
       title: <DragOutlined />,
@@ -55,7 +55,7 @@ const getDestineColumns = (handleSave: (field: FieldDTO) => void): ColumnType<Fi
       key: 'orderDirection',
       dataIndex: 'orderDirection',
       width: 200,
-      render: (value: string, record: FieldDTO) => <Select 
+      render: (value: string, record: FieldView) => <Select 
       options={enumToOptions(OrderTypes)}
       value={value}
       style={{width: '100%'}}
@@ -83,15 +83,15 @@ const OrderFields = (props: IProps) => {
     setDestineKeys,
     onSourceRowClick, 
     onDestineRowClick
-  } = useTableTransferRowClick<FieldDTO, 'fieldId'>({
+  } = useTableTransferRowClick<FieldView, 'fieldId'>({
     key: 'fieldId'
   })
 
-  const [fields, setFields] = useState<FieldDTO[]>(
-    cloneDeep(defaultTo(indicator?.fields, [])).sort((a, b) => a.visualizationSequence - b.visualizationSequence)
+  const [fields, setFields] = useState<FieldView[]>(
+    cloneDeep(defaultTo(indicator?.fields, [])).map(extractFieldView).sort((a, b) => a.visualizationSequence - b.visualizationSequence)
   )
-  const [selectedFields, setSelectedFields] = useState<FieldDTO[]>(
-    cloneDeep(defaultTo(indicator?.fields, [])).filter((field) => field.order !== 0)
+  const [selectedFields, setSelectedFields] = useState<FieldView[]>(
+    cloneDeep(defaultTo(indicator?.fields, [])).map(extractFieldView).filter((field) => field.order !== 0)
       .sort((a, b) => a.visualizationSequence - b.visualizationSequence)
   )
 
@@ -112,7 +112,7 @@ const OrderFields = (props: IProps) => {
     setDestineKeys([])
   }
 
-  const handleSave = (row: FieldDTO) => {
+  const handleSave = (row: FieldView) => {
     const updatedFields = selectedFields.map(field => {
       if (field.fieldId === row.fieldId) {
         return { ...field, ...row };
