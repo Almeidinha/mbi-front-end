@@ -1,7 +1,8 @@
 "use client"
 
-import { useUserGroupMutation, useUserGroupListQuery } from "@/hooks/controllers/group"
-import { UserGroup } from "@/lib/types/Group"
+import { useUserGroupMutation } from "@/hooks/controllers/group"
+import { useGroupPageQuery } from "@/hooks/controllers/catalog"
+import { UserGroup, RoleCode } from "@/lib/types/Group"
 import { CloseCircleOutlined, ExclamationCircleOutlined } from "@ant-design/icons"
 import { Button, Card, Modal, Space } from "antd"
 import Table, { ColumnsType } from "antd/es/table"
@@ -16,11 +17,15 @@ type DataType = UserGroup & {
   
 const UserGroupList = () => {
 
+  const [pagination, setPagination] = useState({ current: 1, pageSize: 10 })
+
   const {
-    userGroups,
+    data: groupPage,
     isError,
-    loadingUserGroups
-  } = useUserGroupListQuery()
+    isLoading: loadingUserGroups
+  } = useGroupPageQuery(pagination.current - 1, pagination.pageSize)
+
+  const userGroups = defaultTo(groupPage?.content, [])
   
   const {
     deleteUserGroup,
@@ -80,11 +85,11 @@ const UserGroupList = () => {
 
   const data: DataType[] = useMemo(() => {
     return defaultTo(userGroups, []).map((group, index) => ({
-      key: String(index),
+      key: String(group.id ?? index),
       id: group.id,
       name: group.name,
       description: group.description,
-      roleCode: group.roleCode
+      roleCode: group.roleCode as RoleCode
     }))
   }, [userGroups])
 
@@ -132,7 +137,13 @@ const UserGroupList = () => {
         columns={columns}
         dataSource={data}
         loading={loadingUserGroups}
-        pagination={false}
+        pagination={{
+          current: pagination.current,
+          pageSize: pagination.pageSize,
+          total: groupPage?.totalElements ?? 0,
+          showSizeChanger: true,
+          onChange: (current, pageSize) => setPagination({ current, pageSize }),
+        }}
         size="middle"
         bordered
       />

@@ -1,6 +1,7 @@
 "use client"
 
-import { useUserMutation, useUserListQuery } from "@/hooks/controllers/user"
+import { useUserMutation } from "@/hooks/controllers/user"
+import { useUserPageQuery } from "@/hooks/controllers/catalog"
 import { User } from "@/lib/types/User"
 import { Button, Card, Modal, Space } from "antd"
 import Table, { ColumnsType } from "antd/es/table"
@@ -17,11 +18,15 @@ type DataType = User & {
 
 const UserList = () => {
 
+  const [pagination, setPagination] = useState({ current: 1, pageSize: 10 })
+
   const {
-    users,
+    data: userPage,
     isError,
-    loadingUsers
-  } = useUserListQuery()
+    isLoading: loadingUsers
+  } = useUserPageQuery(pagination.current - 1, pagination.pageSize)
+
+  const users = defaultTo(userPage?.content, [])
   
   const {
     deleteUser,
@@ -116,12 +121,12 @@ const UserList = () => {
 
   const data: DataType[] = useMemo(() => {
     return defaultTo(users, []).map((user, index) => ({
-      key: String(index),
+      key: String(user.id ?? index),
       id: user.id,
       firstName: user.firstName,
       lastName: user.lastName,
       email: user.email,
-      userGroup: user.userGroup
+      userGroup: user.userGroup as any
     }))
   }, [users])
 
@@ -150,7 +155,13 @@ const UserList = () => {
         columns={columns}
         dataSource={data}
         loading={loadingUsers}
-        pagination={false}
+        pagination={{
+          current: pagination.current,
+          pageSize: pagination.pageSize,
+          total: userPage?.totalElements ?? 0,
+          showSizeChanger: true,
+          onChange: (current, pageSize) => setPagination({ current, pageSize }),
+        }}
         size="middle"
         bordered
       />

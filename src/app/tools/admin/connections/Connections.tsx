@@ -1,6 +1,7 @@
 "use client"
 
-import { useConnectionMutation, useConnectionsQuery } from "@/hooks/controllers/connections"
+import { useConnectionMutation } from "@/hooks/controllers/connections"
+import { useConnectionPageQuery } from "@/hooks/controllers/catalog"
 import { Connection, DatabaseTypes } from "@/lib/types/Connection"
 import { Button, Card, Modal, Space, Table } from "antd"
 import { ColumnsType } from "antd/es/table"
@@ -15,13 +16,17 @@ type DataType = Connection & {
 }
 
 const Connections = () => {
-  
+
+  const [pagination, setPagination] = useState({ current: 1, pageSize: 10 })
+
   const {
-    connections,
+    data: connectionPage,
     isError,
-    loadingConnections,
-    fetchingConnections
-  } = useConnectionsQuery()
+    isLoading: loadingConnections,
+    isFetching: fetchingConnections
+  } = useConnectionPageQuery(pagination.current - 1, pagination.pageSize)
+
+  const connections = defaultTo(connectionPage?.content, [])
 
   const {
     deleteConnection,
@@ -127,7 +132,7 @@ const Connections = () => {
 
   const data: DataType[] = useMemo(() => {
     return defaultTo(connections, []).map((connection, index) => ({
-      key: String(index),
+      key: String(connection.tenantId ?? index),
       tenantId: connection.tenantId,
       connectionName: connection.connectionName,
       username: connection.username,
@@ -172,6 +177,13 @@ const Connections = () => {
         columns={columns}
         dataSource={data}
         loading={loadingConnections || fetchingConnections}
+        pagination={{
+          current: pagination.current,
+          pageSize: pagination.pageSize,
+          total: connectionPage?.totalElements ?? 0,
+          showSizeChanger: true,
+          onChange: (current, pageSize) => setPagination({ current, pageSize }),
+        }}
         size="middle"
         bordered
       />
