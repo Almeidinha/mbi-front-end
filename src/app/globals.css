@@ -1,6 +1,9 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Tailwind v4: import theme + utilities only (preflight intentionally
+   omitted to match the previous corePlugins.preflight = false setup;
+   antd provides the base reset). JS config loaded via @config. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@config "../../tailwind.config.ts";
 
 body {
   margin: 0;
