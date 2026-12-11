@@ -1,4 +1,5 @@
 import { BIAnalysisFieldDTO } from "@/lib/types/Filter";
+import { FieldListDTO } from "@/lib/types/Field";
 import  AxiosClient  from "@/services/axios";
 
 export const putFieldFn = async (field: Partial<BIAnalysisFieldDTO>) => {
@@ -13,5 +14,11 @@ export const putFieldsFn = async (fields: Partial<BIAnalysisFieldDTO>[]) => {
 
 export const getFieldByIdFn = async (indicatorId: number, fieldId: number) => {
   const response = await AxiosClient.get<BIAnalysisFieldDTO>(`/field/${indicatorId}/${fieldId}`)
+  return response.data;
+};
+
+// Compact list view (9 properties) for list endpoints.
+export const getFieldListFn = async (indicatorId: number) => {
+  const response = await AxiosClient.get<FieldListDTO[]>(`/field/list/${indicatorId}`)
   return response.data;
 };

@@ -1,7 +1,8 @@
 import * as QueryKeys from "@/lib/types/QueryKeys";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getFieldByIdFn, putFieldFn, putFieldsFn } from "./query";
+import { getFieldByIdFn, getFieldListFn, putFieldFn, putFieldsFn } from "./query";
 import { BIAnalysisFieldDTO } from "@/lib/types/Filter";
+import { isDefined } from "@/lib/helpers/safe-navigation";
 
 export const useFieldsQuery = (props: {indicatorId: number, fieldId: number}) => {
 
@@ -13,6 +14,22 @@ export const useFieldsQuery = (props: {indicatorId: number, fieldId: number}) =>
   return {
     field,
     loadingField,
+  }
+}
+
+// Compact field list for an indicator (list endpoint, 9 properties per field).
+export const useFieldListQuery = (indicatorId?: number) => {
+
+  const { data: fields, isLoading: loadingFields, isError } = useQuery({
+    queryKey: [QueryKeys.Keys.FETCH_FIELD_LIST, indicatorId],
+    queryFn: () => getFieldListFn(indicatorId!),
+    enabled: isDefined(indicatorId),
+  });
+
+  return {
+    fields,
+    loadingFields,
+    isError,
   }
 }
 

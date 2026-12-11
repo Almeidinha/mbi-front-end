@@ -82,6 +82,20 @@ export interface FieldRelationships {
   dependentCalculatedFields?: FieldDTO[];
 }
 
+// Compact field view returned by list endpoints (GET /field/list/{indicatorId}).
+// Mirrors the backend FieldListDTO (9 properties) to avoid over-fetching.
+export interface FieldListDTO {
+  fieldId: number;
+  indicatorId: number;
+  name: string;
+  title: string;
+  fieldType: string;
+  dataType: string;
+  visualizationSequence: number;
+  defaultField: string;
+  aggregationType: string;
+}
+
 // Composite type for convenience — components can use this or pick individual interfaces
 export interface FieldView extends FieldCore, FieldDisplay, FieldAggregation, FieldTypeConfig, FieldAnalysis, FieldRelationships {}
 
