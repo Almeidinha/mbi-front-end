@@ -1,0 +1,22 @@
+# dependencies
+node_modules
+
+# build output
+.next
+out
+build
+
+# env / secrets (never bake into the image)
+.env
+.env.local
+.env.*.local
+.env.docker
+
+# misc
+.git
+.github
+.vscode
+coverage
+*.log
+.DS_Store
+README.md
