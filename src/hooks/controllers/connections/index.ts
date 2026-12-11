@@ -1,6 +1,6 @@
 import * as QueryKeys from "@/lib/types/QueryKeys";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { addConnectionFn, deleteConnectionFn, getAllConnectionsFn, getConnectionByIdFn, patchConnectionFn, putConnectionFn } from "./queries";
+import { addConnectionFn, deleteConnectionFn, getAllConnectionsFn, getConnectionByIdFn, getConnectionOptionsFn, patchConnectionFn, putConnectionFn } from "./queries";
 import { isDefined } from "@/lib/helpers/safe-navigation";
 import { Connection } from "@/lib/types/Connection";
 
@@ -36,8 +36,24 @@ export const useConnectionsQuery = () => {
   }
 }
 
-export const useConnectionMutation = () => {
+// Compact connection options for pickers/dropdowns (GET /connection/options).
+export const useConnectionOptionsQuery = () => {
 
+  const { isLoading: loadingConnectionOptions, isError, data: connectionOptions, refetch: reloadConnectionOptions } = useQuery({
+    queryKey: [QueryKeys.Keys.FETCH_CONNECTION_OPTIONS],
+    queryFn: () => getConnectionOptionsFn(),
+    enabled: true
+  });
+
+  return {
+    connectionOptions,
+    reloadConnectionOptions,
+    loadingConnectionOptions,
+    isError
+  }
+}
+
+export const useConnectionMutation = () => {
   const queryClient = useQueryClient();
 
   const { mutate: addConnection, isPending: isAddingConnection, isError: errorOnAdding, error: errorAdding } = useMutation({

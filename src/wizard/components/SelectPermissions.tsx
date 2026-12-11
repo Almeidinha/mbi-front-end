@@ -1,5 +1,5 @@
 import { useUserGroupListQuery } from '@/hooks/controllers/group'
-import { useUserListQuery } from '@/hooks/controllers/user'
+import { useUserListCompactQuery } from '@/hooks/controllers/user'
 import { defaultTo, isEmpty, isNil } from '@/lib/helpers/safe-navigation'
 import { FastBackwardOutlined, FastForwardOutlined, StepBackwardOutlined, StepForwardOutlined } from '@ant-design/icons'
 import { Button, Card, Col, Divider, Row, Space, Table } from 'antd'
@@ -39,7 +39,7 @@ const SelectPermissions = () => {
   const {
     users,
     loadingUsers
-  } = useUserListQuery()
+  } = useUserListCompactQuery()
 
   const {
     userGroups,

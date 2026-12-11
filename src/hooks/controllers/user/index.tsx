@@ -3,7 +3,7 @@
 import { isDefined } from "@/lib/helpers/safe-navigation";
 import { User } from "@/lib/types/User";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { addUsersFn, deleteUserFn, getAllUsersFn, getUserByIdFn, getUserByIdMail, patchUserFn, updateUserIndFavoriteFn } from "./queries";
+import { addUsersFn, deleteUserFn, getAllUsersFn, getUserByIdFn, getUserByIdMail, getUserListFn, patchUserFn, updateUserIndFavoriteFn } from "./queries";
 import * as QueryKeys from "@/lib/types/QueryKeys";
 import { Session } from "next-auth";
 import { handleErrorMessage } from "@/lib/helpers/errorhandling";
@@ -100,8 +100,25 @@ export const useUserListQuery = () => {
   }
 }
 
-export const useUserIndQuery = () => {
+// Compact, paginated user list for pickers (GET /user/list).
+export const useUserListCompactQuery = (page = 0, size = 100) => {
 
+  const { isLoading: loadingUsers, isError, data: pageResult, refetch: reloadUsers } = useQuery({
+    queryKey: [QueryKeys.Keys.FETCH_USER_LIST, page, size],
+    queryFn: () => getUserListFn(page, size),
+    enabled: true
+  });
+
+  return {
+    users: pageResult?.content ?? [],
+    totalElements: pageResult?.totalElements ?? 0,
+    reloadUsers,
+    loadingUsers,
+    isError
+  }
+}
+
+export const useUserIndQuery = () => {
   const queryClient = useQueryClient();
 
   const { mutate: updateUserIndFavorite, isPending: updatingUserIndFavorite } = useMutation({

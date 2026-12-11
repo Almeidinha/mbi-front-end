@@ -1,8 +1,17 @@
-import { BIUserDTO, User } from "@/lib/types/User";
+import { BIUserDTO, User, UserListDTO } from "@/lib/types/User";
+import { PageResult } from "@/lib/types/PageResult";
 import AxiosClient from "@/services/axios";
 
+// /user/all now returns PageResult<BIUserDTO>. Unwrap content and request a
+// large page so existing consumers that expect an array keep working.
 export const getAllUsersFn = async () => {
-  const response = await AxiosClient.get<User[]>('/user/all');
+  const response = await AxiosClient.get<PageResult<BIUserDTO>>('/user/all', { params: { size: 1000 } })
+  return response.data.content as unknown as User[];
+};
+
+// Compact, paginated user list for pickers (GET /user/list).
+export const getUserListFn = async (page = 0, size = 100) => {
+  const response = await AxiosClient.get<PageResult<UserListDTO>>('/user/list', { params: { page, size } })
   return response.data;
 };
 

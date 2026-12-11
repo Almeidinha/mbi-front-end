@@ -44,3 +44,12 @@ export enum JdbcUrl {
   DB2 = 'jdbc:db2://',
   OPENEDGE = 'jdbc:datadirect:openedge://',
 }
+
+/** Compact connection view for pickers/dropdowns (GET /connection/options). */
+export interface ConnectionListDTO {
+  id: string; // UUID, equals the connection tenantId
+  connectionName: string;
+  databaseType: DatabaseTypes;
+  host?: string;
+  port?: number;
+}

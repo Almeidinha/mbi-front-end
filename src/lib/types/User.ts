@@ -38,11 +38,22 @@ export interface BIUserGroupDTO {
   biUserGroupInterfaceDTOS: BIUserGroupInterfaceDTO[] 
 }
 
-export type BIUserIndDTO = {
-  userId: number,
+export type BIUserIndDTO = {  userId: number,
   indicatorId: number,
   canChange: boolean,
   favorite: boolean,
+}
+
+/** Compact user view for list endpoints / pickers (GET /user/list). */
+export interface UserListDTO {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  isActive: boolean;
+  userGroupId: number;
+  userGroupName: string;
+  isAdmin: boolean;
 }
 
 export type BIUserGroupIndDTO = {

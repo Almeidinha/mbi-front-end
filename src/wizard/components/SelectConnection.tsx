@@ -2,9 +2,10 @@ import { Card, Form, Modal, Select, Space } from "antd"
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { useWizardStore } from "../store/wizardStore";
 import { isDefined } from "@/lib/helpers/safe-navigation";
-import { useConnectionsQuery } from "@/hooks/controllers/connections";
+import { useConnectionOptionsQuery } from "@/hooks/controllers/connections";
 import { defaultTo } from "lodash";
 import { selectFilterOption, selectFilterSort } from "@/lib/helpers/select";
+import { Connection } from "@/lib/types/Connection";
 
 export const SelectConnection: React.FC = () => {
 
@@ -17,16 +18,23 @@ export const SelectConnection: React.FC = () => {
   }))
 
   const {
-    connections,
-    loadingConnections
-  } = useConnectionsQuery()
+    connectionOptions,
+    loadingConnectionOptions
+  } = useConnectionOptionsQuery()
 
   const [modal, contextHolder] = Modal.useModal();
 
-  const conns = (connections ?? []).map((conn) => ({
+  const conns = defaultTo(connectionOptions, []).map((conn) => ({
     label: conn.connectionName,
-    value: conn.tenantId
+    value: conn.id
   }))
+
+  // The wizard only needs the connection's tenantId (== options id); build a
+  // minimal Connection from the compact option instead of the full DTO.
+  const toConnection = (id: string): Connection | undefined => {
+    const option = connectionOptions?.find((conn) => conn.id === id)
+    return option ? ({ tenantId: option.id, connectionName: option.connectionName } as Connection) : undefined
+  }
 
   const handleConnectionChange = (value: string) => {
     if (isDefined(connection)) {
@@ -34,10 +42,10 @@ export const SelectConnection: React.FC = () => {
         title: 'Change connection?',
         icon: <ExclamationCircleOutlined />,
         content: 'The connection is changing, all wizard data will be reset',
-        onOk: () => setConnection(connections?.find((conn) => conn.tenantId === value))
+        onOk: () => setConnection(toConnection(value))
       });
     } else {
-      setConnection(connections?.find((conn) => conn.tenantId === value))
+      setConnection(toConnection(value))
     }
   }
 
@@ -52,7 +60,7 @@ export const SelectConnection: React.FC = () => {
           value={connection?.tenantId}
           onChange={handleConnectionChange}
           style={{ width: 200 }}
-          loading={loadingConnections}
+          loading={loadingConnectionOptions}
           filterOption={selectFilterOption}
           filterSort={selectFilterSort}
         />
