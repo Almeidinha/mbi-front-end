@@ -25,7 +25,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
       dataIndex: 'name',
     },
     {
-      title: 'Totalizar',
+      title: 'Totalize',
       key: 'totalizingField',
       dataIndex: 'totalizingField', 
       align: 'center',
@@ -37,7 +37,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
         onChange={(value) => handleSave({...record, applyTotalizationExpression: value === 'E', totalizingField: value !== 'N'})}/>
     },
     {
-      title: 'Analise vertical',
+      title: 'Vertical Analysis',
       key: 'verticalAnalysisType',
       dataIndex: 'verticalAnalysisType', 
       align: 'center',
@@ -96,7 +96,7 @@ const VerticalAnalysis = (props: IProps) => {
     </Card>
     <Space style={{width: '100%', flexDirection: 'row-reverse'}}>              
       <Button onClick={props.onFinish} type='primary'>ok</Button>
-      <Button type='default' onClick={props.onCancel}>Cancelar</Button>
+      <Button type='default' onClick={props.onCancel}>Cancel</Button>
     </Space>
   </Space>
 }

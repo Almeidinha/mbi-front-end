@@ -119,7 +119,7 @@ const MetricRestrictions = (props: MetricRestrictionsProps) => {
       <Col span={24}>
         <Row>
           <Col span={11}>
-            <CustomTableHeader title='Métrics'>
+            <CustomTableHeader title='Metrics'>
               <Table
                 {...tableProps}
                 style={{width: '100%', overflow: 'auto'}}
@@ -154,7 +154,7 @@ const MetricRestrictions = (props: MetricRestrictionsProps) => {
     </Card>
     <Space style={{width: '100%', flexDirection: 'row-reverse'}}>
       <Button onClick={handleRestrictionsChange} type='primary' loading={savingRestrictions || removingAllRestriction}>ok</Button>
-      <Button type='default' onClick={props.onCancel}>Cancelar</Button>      
+      <Button type='default' onClick={props.onCancel}>Cancel</Button>      
     </Space>
   </Space>
 }

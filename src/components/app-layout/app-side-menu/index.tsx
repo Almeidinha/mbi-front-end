@@ -22,46 +22,46 @@ const getItem = (label: React.ReactNode, key: React.Key, icon?: React.ReactNode,
 
 const menuItems: MenuItem[] = [
   getItem("Home", "/", <HomeOutlined style={{fontSize: '24px'}} />),
-  getItem("Análises", "/analysis", <FolderOpenOutlined style={{fontSize: '24px'}} />, [
-    getItem("Todas", "/analysis/list"),
-    getItem("Adicionar", "/analysis/add")
+  getItem("Analyses", "/analysis", <FolderOpenOutlined style={{fontSize: '24px'}} />, [
+    getItem("All", "/analysis/list"),
+    getItem("Add", "/analysis/add")
   ]),
   getItem("Dashboard", "/dashboard", <DashboardOutlined style={{fontSize: '24px'}} />, [
-    getItem("Todos", "/dashboard/list"),
-    getItem("Novo", "/dashboard/new")
+    getItem("All", "/dashboard/list"),
+    getItem("New", "/dashboard/new")
   ]),
-  /*getItem("Agendamentos", "/schedules", <MailOutlined style={{fontSize: '24px'}} />, [
+  /*getItem("Schedules", "/schedules", <MailOutlined style={{fontSize: '24px'}} />, [
     getItem("Analysis", "/schedules/analysis"),
   ]),*/
   /*getItem("Slide Show", "/slideShow", <FundProjectionScreenOutlined style={{fontSize: '24px'}} />, [
-    getItem("Todos", "/slideShow/list"),
-    getItem("Novo", "/slideShow/add")
+    getItem("All", "/slideShow/list"),
+    getItem("New", "/slideShow/add")
   ]),*/
-  getItem("Ferramentas", "/tools", <SettingOutlined style={{fontSize: '24px'}} />, [
+  getItem("Tools", "/tools", <SettingOutlined style={{fontSize: '24px'}} />, [
     getItem("Admin", "/tools/admin", null, [
-      getItem("Informações do usuário", "/tools/admin/user"),
-      getItem("Usuarios", "/tools/admin/user/list"),
-      getItem("Grupos", "/tools/admin/group/list"),
-      getItem("Conexões", "/tools/admin/connections"),
-      //getItem("Geração de Calendário", "/tools/admin/calendar"),
-      getItem("Permissões de Acesso", "/tools/admin/permissions"),
-      //getItem("Parâmetros", "/tools/admin/parameters"),
-      //getItem("Servidor de Email", "/tools/admin/mail"),
+      getItem("User Information", "/tools/admin/user"),
+      getItem("Users", "/tools/admin/user/list"),
+      getItem("Groups", "/tools/admin/group/list"),
+      getItem("Connections", "/tools/admin/connections"),
+      //getItem("Calendar Generation", "/tools/admin/calendar"),
+      getItem("Access Permissions", "/tools/admin/permissions"),
+      //getItem("Parameters", "/tools/admin/parameters"),
+      //getItem("Email Server", "/tools/admin/mail"),
     ]),
-    getItem("Analises", "/tools/analysis", null, [
-      //getItem("Anexos", "/tools/analysis/attachments"),
-      getItem("Área", "/tools/analysis/area"),
-      //getItem("Campos", "/tools/analysis/fields"),
-      //getItem("Comentários", "/tools/analysis/comments"),
-      getItem("Manutenção", "/tools/analysis/maintenance"),
-      getItem("Permissões", "/tools/analysis/permissions")
+    getItem("Analysis", "/tools/analysis", null, [
+      //getItem("Attachments", "/tools/analysis/attachments"),
+      getItem("Area", "/tools/analysis/area"),
+      //getItem("Fields", "/tools/analysis/fields"),
+      //getItem("Comments", "/tools/analysis/comments"),
+      getItem("Maintenance", "/tools/analysis/maintenance"),
+      getItem("Permissions", "/tools/analysis/permissions")
     ]),
     /*getItem("Dashboard", "/tools/dashboard", null, [
-      getItem("Manutenção", "/tools/dashboard/maintenance"),
-      getItem("Permissões", "/tools/dashboard/permissions"),
+      getItem("Maintenance", "/tools/dashboard/maintenance"),
+      getItem("Permissions", "/tools/dashboard/permissions"),
     ]),
     getItem("Slide Show", "/tools/slideShow", null, [
-      getItem("Manutenção", "/tools/slideShow/maintenance"),
+      getItem("Maintenance", "/tools/slideShow/maintenance"),
     ]),*/ 
   ],),
   getItem("Test Page", "/testPage", <BugOutlined style={{fontSize: '24px'}} />),

@@ -55,7 +55,7 @@ const Connections = () => {
       dataIndex: 'dateFormat'
     },
     {
-      title: 'Separador Decimal',
+      title: 'Decimal Separator',
       key: 'decimalSeparator',
       dataIndex: 'decimalSeparator'
     },

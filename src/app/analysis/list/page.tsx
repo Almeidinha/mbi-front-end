@@ -7,7 +7,7 @@ import { Card } from 'antd'
 
 const page = () => {
   
-  return <Card title="Análises">
+  return <Card title="Analyses">
     <AnalysisList/>
   </Card>
     

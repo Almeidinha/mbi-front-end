@@ -233,7 +233,7 @@ const FieldsConfiguration: React.FC = () => {
             <Switch/>
           </Form.Item>
           <Form.Item
-            label="Análise Vertical?"
+            label="Vertical Analysis?"
             name="vertical"
             labelAlign="left"
             hidden={selectedField?.analyticType === AnalyticType.DIMENSION || isNil(selectedField)}

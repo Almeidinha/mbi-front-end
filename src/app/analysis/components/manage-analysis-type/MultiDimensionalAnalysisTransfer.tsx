@@ -153,7 +153,7 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
       modal.warning({
         title: "Not allowed!",
         icon: <ExclamationCircleOutlined />,
-        content: "Métricas não podem estar nas Linhas!"
+        content: "Metrics cannot be in Lines!"
       })
     }
 
@@ -227,7 +227,7 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
       <Col span={24}>
         <Row>
           <Col span={11}>
-            <CustomTableHeader title='Campos Disponíveis'>
+            <CustomTableHeader title='Available Fields'>
                 <Table
                   {...tableProps}
                   rootClassName='available-fields-table'
@@ -255,7 +255,7 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
             </Space>
           </Col>
           <Col span={11}>
-            <CustomTableHeader title='Linhas'>
+            <CustomTableHeader title='Lines'>
               <ReactDragListView {...lineDragProps}>
                 <Table
                   {...tableProps}
@@ -272,7 +272,7 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
                 />
               </ReactDragListView>
             </CustomTableHeader>            
-            <CustomTableHeader title='Colunas'>
+            <CustomTableHeader title='Columns'>
               <ReactDragListView {...columnDragProps}>
                 <Table
                   {...tableProps}

@@ -60,15 +60,15 @@ const AnalysisList = () => {
       dataIndex: 'areaName'
     },
     {
-      title: 'Pode Editar',
+      title: 'Can Edit',
       key: 'canEdit',
       dataIndex: 'canEdit',
       width: 100, 
       align: 'center',
-      render: (canEdit: boolean) => <Tag color={canEdit ? "success" : "error"}>{canEdit ? "Sim" : "Não"}</Tag>
+      render: (canEdit: boolean) => <Tag color={canEdit ? "success" : "error"}>{canEdit ? "Yes" : "No"}</Tag>
     },
     {
-      title: 'Favorita',
+      title: 'Favorite',
       key: 'favorite',
       dataIndex: 'favorite',
       width: 100,
@@ -104,9 +104,9 @@ const AnalysisList = () => {
   const handleOpenAnalysis = () => {
     if (isEmpty(selectedKey)) { 
       api.info({
-        message: 'Nenhuma Analise selecionada',
+        message: 'No Analysis selected',
         icon: getMessageIcon(MessageType.INFO),
-        description: "Selecione uma análise para abrir.",
+        description: "Select an analysis to open.",
         placement: 'topRight',
         role : 'alert'
       });

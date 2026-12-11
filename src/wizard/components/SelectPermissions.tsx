@@ -61,7 +61,7 @@ const SelectPermissions = () => {
   const data: DataType[] = [
     {
       key: 'user',
-      name: 'Usuarios',
+      name: 'Users',
       id: 'user',
       children: defaultTo(users, []).map(user => ({ 
         key: `user-${String(user.id)}`, 
@@ -72,7 +72,7 @@ const SelectPermissions = () => {
     },
     {
       key: 'group',
-      name: 'Grupos de Usuários',
+      name: 'User Groups',
       id: 'group',
       children: defaultTo(userGroups, []).map(group => ({ 
         key: `group-${String(group.id)}`, 
@@ -168,7 +168,7 @@ const SelectPermissions = () => {
     <Col span={24}>
       <Row>
         <Col span={10}>
-          <CustomTableHeader title='Usuarios Disponíveis'>
+          <CustomTableHeader title='Users Available'>
             <Table  
               {...tableProps}
               rootClassName='select-permissions-source-table'
@@ -203,7 +203,7 @@ const SelectPermissions = () => {
 
         <Col span={10} style={{padding: '0 48px'}}>
         <Space split={<Divider type="horizontal" />} direction='vertical'style={{width: '100%', justifyContent: 'center'}}>
-            <CustomTableHeader title='Permissão de Leitura'>
+            <CustomTableHeader title='Read Permission'>
               <Table 
                 {...tableProps}
                 rootClassName='selected-permissions-table'
@@ -221,7 +221,7 @@ const SelectPermissions = () => {
                 }}
               />  
             </CustomTableHeader>
-            <CustomTableHeader title='Permissão de Escrita'>
+            <CustomTableHeader title='Write Permission'>
               <Table
                 {...tableProps}
                 rootClassName='selected-permissions-table'

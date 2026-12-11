@@ -120,17 +120,17 @@ const treeData = (filters: FiltersDTO | undefined, filterAction: Function): Tree
   }
   
   return [{
-      title: getMainNodeTitle("Dimensões", '1', FilterType.DIMENSION, filterAction),
+      title: getMainNodeTitle("Dimensions", '1', FilterType.DIMENSION, filterAction),
       key: "dimension-1",
       children: buildDimensionTree(filters.dimensionFilter, '1', filterAction)
     },
     {
-      title: getMainNodeTitle("Métricas", '2', FilterType.METRIC, filterAction),
+      title: getMainNodeTitle("Metrics", '2', FilterType.METRIC, filterAction),
       key: "metric-2",
       children: buildMetricTree(filters.metricFilters, '2', filterAction)
     },
     {
-      title: getMainNodeTitle("Métricas SQL", '4', FilterType.METRIC_SQL, filterAction),
+      title: getMainNodeTitle("Metrics SQL", '4', FilterType.METRIC_SQL, filterAction),
       key: "metric-sql-4",
       children: buildMetricSqlTree(filters.metricSqlFilter, '4', filterAction)
     },

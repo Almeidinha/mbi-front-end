@@ -187,7 +187,7 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
       <Col span={24}>
         <Row>
           <Col span={11}>
-            <CustomTableHeader title='Dimensões'>
+            <CustomTableHeader title='Dimensions'>
               <Table
                 {...tableProps}
                 style={{width: '100%', overflow: 'auto'}}
@@ -202,7 +202,7 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
                 }}
               />
             </CustomTableHeader>
-            <CustomTableHeader title='Métricas'>
+            <CustomTableHeader title='Metrics'>
               <Table
                 {...tableProps}
                 style={{width: '100%', overflow: 'auto'}}
@@ -225,7 +225,7 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
             </Space>
           </Col>
           <Col span={11}>
-            <CustomTableHeader title='Campos Selecionados'>
+            <CustomTableHeader title='Selected Fields'>
               <ReactDragListView {...dragProps}>
                 <Table
                   {...tableProps}

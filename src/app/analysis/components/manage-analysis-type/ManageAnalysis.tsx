@@ -60,7 +60,7 @@ const ManageAnalysis = (props: IProps) => {
 
   return <React.Fragment>
     <Card 
-      title={`Análise ${title}`} 
+      title={`Analysis ${title}`} 
       style={{ width: '750px' }}
       loading={isEditingAnalysis}
       >

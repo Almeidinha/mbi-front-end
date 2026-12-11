@@ -123,18 +123,18 @@ const SelectFields: React.FC = () => {
 
     if (type === ColumnType.METRIC) {
       if ((!/^(.*INT.*|DEC.*|NUM.*|ID.*|REAL|DOUBLE|FLOAT|.*MONEY)$/.test(defaultTo(selectedRow.fieldType, '').toUpperCase()))){
-        showMessage('No can do!', 'Campo não é uma métrica válida.', MessageType.ALERT)
+        showMessage('No can do!', 'Field is not a valid metric.', MessageType.ALERT)
         return;
       }
     }
     
     if (dimensions.some((d: any) => d.key === selectedRow.key)) {
-      showMessage('No can do!', 'Campo ja foi adicionado como dimensão', MessageType.ALERT)
+      showMessage('No can do!', 'Field already added as Dimension', MessageType.ALERT)
       return;
     }
   
     if (metrics.some((m: any) => m.key === selectedRow.key)) {
-      showMessage('No can do!', 'Campo ja foi adicionado as Métricas', MessageType.ALERT)
+      showMessage('No can do!', 'Field already added as Metric', MessageType.ALERT)
       return;
     }
     
@@ -289,7 +289,7 @@ const SelectFields: React.FC = () => {
           
           <Col span={10}>
             <Space split={<Divider type="horizontal" />} direction='vertical'style={{width: '100%', justifyContent: 'center'}}>
-              <CustomTableHeader title='Dimensões'>
+              <CustomTableHeader title='Dimensions'>
                 <ReactDragListView {...dimDragProps}>
                   <Table
                     {...tableProps}
@@ -304,7 +304,7 @@ const SelectFields: React.FC = () => {
                   />
                 </ReactDragListView>
               </CustomTableHeader>
-              <CustomTableHeader title='Métricas'>
+              <CustomTableHeader title='Metrics'>
                 <ReactDragListView {...metDragProps}>
                   <Table
                     {...tableProps}

@@ -87,7 +87,7 @@ const Aggregation = (props: IProps) => {
     </Card>
     <Space style={{width: '100%', flexDirection: 'row-reverse'}}>              
       <Button onClick={handleOk} type='primary' loading={isEditingFields}>ok</Button>
-      <Button type='default' onClick={props.onCancel}>Cancelar</Button>
+      <Button type='default' onClick={props.onCancel}>Cancel</Button>
     </Space>
   </Space>
 }

@@ -47,43 +47,43 @@ export const Wizard: React.FC = () => {
 
   const steps: StepType[] = [
     {
-      title: "Conexão",
+      title: "Connection",
       content: <SelectConnection/>,
       disabled: false,
       icon: <DatabaseFilled />
     },
     {
-      title: "Tabelas",
+      title: "Tables",
       content: <SelectTables/>,
       disabled: isNil(connection),
       icon: <TabletFilled />
     },
     {
-      title: "Relações",
+      title: "Relations",
       content: <Relations/>,
       disabled: isEmpty(databaseTableList),
       icon: <SnippetsFilled />
     },
     {
-      title: "Campos",
+      title: "Fields",
       content: <SelectFields/>,
       disabled: (currentStep < 2) || isEmpty(tableList),
       icon: <SnippetsFilled />
     },
     {
-      title: "Configurações",
+      title: "Settings",
       content: <FieldsConfiguration/>,
       disabled: (currentStep < 3) || (isEmpty(dimensions) || isEmpty(tableList)),
       icon: <SnippetsFilled />
     },
     {
-      title: "Permissões",
+      title: "Permissions",
       content: <SelectPermissions/>,
       disabled: (currentStep < 4) || isEmpty(tableList),
       icon: <SnippetsFilled />
     },
     {
-      title: "Finalizar",
+      title: "Finish",
       content: <SaveAnalysis/>,
       disabled: isEmpty(permissions),
       icon: <SnippetsFilled />

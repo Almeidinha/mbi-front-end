@@ -110,7 +110,7 @@ const DrillDownSequence = (props: IProps) => {
           <Col span={10}>
             <Table
               {...tableProps}
-              title={() => <Typography.Text type='secondary' strong>Campos disponíveis</Typography.Text>}
+              title={() => <Typography.Text type='secondary' strong>Available Fields</Typography.Text>}
               style={{width: '100%', overflow: 'auto'}}
               rootClassName='drill-down-source-table'
               onRow={onSourceRowClick}
@@ -134,7 +134,7 @@ const DrillDownSequence = (props: IProps) => {
             <ReactDragListView {...getDragProps({fields, dataIndex: 'fieldId', setter: setFields})}>
               <Table
                 {...tableProps}
-                title={() => <Typography.Text type='secondary' strong>Campos Selecionados</Typography.Text>}
+                title={() => <Typography.Text type='secondary' strong>Selected Fields</Typography.Text>}
                 style={{width: '100%', overflow: 'auto'}}
                 rootClassName='drill-down-destine-table'
                 onRow={onDestineRowClick}
@@ -154,7 +154,7 @@ const DrillDownSequence = (props: IProps) => {
     </Card>
     <Space style={{width: '100%', flexDirection: 'row-reverse'}}>              
       <Button onClick={handleOk} type='primary' loading={isEditingFields}>ok</Button>
-      <Button type='default' onClick={props.onCancel}>Cancelar</Button>
+      <Button type='default' onClick={props.onCancel}>Cancel</Button>
     </Space>
   </Space>
 }

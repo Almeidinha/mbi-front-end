@@ -88,9 +88,9 @@ const SaveAnalysis = () => {
     const shouldRedirect = (code: number | undefined) => {
       if (!code) return;
       modal.confirm({
-        title: 'Indicador Criado!',
+        title: 'Indicator Created!',
         icon: <QuestionCircleOutlined />,
-        content: 'Deseja Abri-lo ou ir para a Lista?',
+        content: 'Do you want to open it or go to the List?',
         footer: (_, { OkBtn, CancelBtn }) => (
           <>
             <CancelBtn />
@@ -98,7 +98,7 @@ const SaveAnalysis = () => {
             <OkBtn/>
           </>
         ),
-        okText: 'Abrir',
+        okText: 'Open',
         onOk: () => navigate(`analysis/${code}`),
       });
     }

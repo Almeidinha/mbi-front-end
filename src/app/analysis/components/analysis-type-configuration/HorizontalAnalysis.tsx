@@ -23,7 +23,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
       dataIndex: 'name',
     },
     {
-      title: 'Totalizar',
+      title: 'Totalize',
       key: 'sumLine',
       dataIndex: 'sumLine', 
       align: 'center',
@@ -34,7 +34,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
         />
     },
     {
-      title: 'Media',
+      title: 'Average',
       key: 'mediaLine',
       dataIndex: 'mediaLine', 
       align: 'center',
@@ -45,7 +45,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
       />
     },
     {
-      title: 'Participacao',
+      title: 'Participation',
       key: 'horizontalParticipation',
       dataIndex: 'horizontalParticipation', 
       align: 'center',
@@ -55,7 +55,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
         />
     },
     {
-      title: 'Participacao Acumulada',
+      title: 'Accumulated Participation',
       key: 'horizontalParticipationAccumulated',
       dataIndex: 'horizontalParticipationAccumulated',
       align: 'center',
@@ -65,7 +65,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
         />
     },
     {
-      title: 'Acumulado',
+      title: 'Accumulated',
       key: 'accumulatedLine',
       dataIndex: 'accumulatedLine',
       align: 'center',
@@ -77,7 +77,7 @@ const getColumns = (handleSave: (field: FieldDTO) => void): ColumnType<FieldDTO>
       onChange={(value) => handleSave({...record, accumulatedLine: value})}/>
     },
     {
-      title: 'Analise Horizontal',
+      title: 'Horizontal Analysis',
       key: 'horizontalAnalysisType',
       dataIndex: 'horizontalAnalysisType',
       align: 'center',
@@ -115,7 +115,7 @@ const HorizontalAnalysis = (props: IProps) => {
     </Card>
     <Space style={{width: '100%', flexDirection: 'row-reverse'}}>              
       <Button onClick={props.onFinish} type='primary'>ok</Button>
-      <Button type='default' onClick={props.onCancel}>Cancelar</Button>
+      <Button type='default' onClick={props.onCancel}>Cancel</Button>
     </Space>
   </Space>
 }

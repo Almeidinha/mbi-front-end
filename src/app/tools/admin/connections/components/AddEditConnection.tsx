@@ -259,7 +259,7 @@ const AddEditConnection = (props: IAddEditConnection) => {
       <Input placeholder="Input the host server" />
     </Form.Item>
     <Form.Item
-      label="Separador Decimal"
+      label="Decimal Separator"
       name="decimalSeparator"
       labelAlign="left"
       rules={[{ required: true, message: 'Please input connection decimal separator!' }]}
