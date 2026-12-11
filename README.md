@@ -29,17 +29,54 @@ This app talks to the MBI backend (the `mbi` Spring Boot project).
 ## Getting started
 
 ```bash
-# 1. install dependencies
 npm install
-
-# 2. create your local env file and fill in the values
-cp .env.sample .env
-
-# 3. run the dev server
+cp .env.sample .env   # then adjust the values
 npm run dev
 ```
 
 Open http://localhost:3000.
+
+## Development environments
+
+There are two ways to run the stack locally. Compose files live in the backend
+(`mbi`) repository; this repo only owns its own `Dockerfile`.
+
+### 1. Frontend on host, backend in Docker (recommended for frontend dev)
+
+Best for day-to-day work: the frontend gets hot reload, the backend/database run
+in containers.
+
+```bash
+# from the mbi (backend) checkout - starts MySQL + backend on localhost:5000
+docker compose up -d --build --wait
+
+# from this checkout
+npm install
+npm run dev
+```
+
+Point `.env` at the Docker backend:
+
+```dotenv
+NEXT_PUBLIC_BACKEND_URL=http://localhost:5000/api/v1
+BACKEND_URL=http://localhost:5000/api/v1
+```
+
+> If you run the backend from your IDE instead, it listens on **8081** by
+> default - use `http://localhost:8081/api/v1` here. The URL must match wherever
+> the backend is actually running.
+
+### 2. Full stack in Docker (integration testing)
+
+Builds and runs backend + database + frontend together:
+
+```bash
+# from the mbi (backend) checkout
+docker compose -f docker-compose.yml -f docker-compose.frontend.yml up -d --build
+```
+
+Open http://localhost:3000. See the Docker section below for build-arg details.
+
 
 ## Environment variables
 
