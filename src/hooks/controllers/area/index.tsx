@@ -1,16 +1,16 @@
 import * as QueryKeys from "@/lib/types/QueryKeys";
-import { useMutation, useQuery, useQueryClient } from "react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addAreaFn, deleteAreaFn, getAllAreasFn, getAreaByIdFn, putAreaFn } from "./query";
 import { isDefined } from "@/lib/helpers/safe-navigation";
 import { BIArea } from "@/lib/types/Area";
 
 export const useAreaListQuery = () => {
 
-  const { isLoading: loadingAreas, isError, data: areas, refetch: reloadAreas } = useQuery(
-    QueryKeys.Keys.FETCH_AREA_LIST,
-    () => getAllAreasFn(),
-    { enabled: true }
-  );
+  const { isLoading: loadingAreas, isError, data: areas, refetch: reloadAreas } = useQuery({
+    queryKey: [QueryKeys.Keys.FETCH_AREA_LIST],
+    queryFn: () => getAllAreasFn(),
+    enabled: true
+  });
 
   return {
     areas,
@@ -22,11 +22,11 @@ export const useAreaListQuery = () => {
 
 export const useAreaQuery = (props: {areaId?: number}) => {
 
-  const {data: biArea, isLoading: loadingArea} = useQuery(
-    [QueryKeys.Keys.FETCH_AREA, props.areaId!],
-    () =>  getAreaByIdFn(props.areaId!),
-    { enabled: isDefined(props.areaId) }
-  );
+  const {data: biArea, isLoading: loadingArea} = useQuery({
+    queryKey: [QueryKeys.Keys.FETCH_AREA, props.areaId!],
+    queryFn: () => getAreaByIdFn(props.areaId!),
+    enabled: isDefined(props.areaId)
+  });
 
   return {
     biArea,
@@ -35,49 +35,41 @@ export const useAreaQuery = (props: {areaId?: number}) => {
 }
 
 export const useAreaMutation = () => {
-  
+
   const queryClient = useQueryClient();
-  
-  const { mutate: addArea, isLoading: isAddingArea } =  useMutation(
-    QueryKeys.Keys.ADD_AREA,
-    (biArea: BIArea) => addAreaFn(biArea),
-    {
-      onSuccess: () => {  
-        queryClient.invalidateQueries([QueryKeys.Keys.ADD_AREA]);
-      },
-      onError: (error) => {
-        // handle error
-      },
-    }
-  );
 
-  const { mutate: editArea, isLoading: isEditingArea } = useMutation(
-    QueryKeys.Keys.PUT_AREA,
-    (area: BIArea) =>  putAreaFn(area),
-      {
-        onSuccess: () => {
-          queryClient.invalidateQueries({queryKey: QueryKeys.Keys.FETCH_AREA_LIST})
-        },
-        onError: (error) => {
-          // handle error
-        },
-      }
-  );
+  const { mutate: addArea, isPending: isAddingArea } = useMutation({
+    mutationKey: [QueryKeys.Keys.ADD_AREA],
+    mutationFn: (biArea: BIArea) => addAreaFn(biArea),
+    onSuccess: () => {
+      queryClient.invalidateQueries([QueryKeys.Keys.ADD_AREA] as any);
+    },
+    onError: (error) => {
+      // handle error
+    },
+  });
 
-  const { mutate: deleteArea, isLoading: isDeletingArea } = useMutation(
-    QueryKeys.Keys.DELETE_AREA,
-    (variables: {areaId: number}) =>  deleteAreaFn(variables.areaId),
-    {
-      onSuccess: () => {  
-        queryClient.invalidateQueries({
-          queryKey: [QueryKeys.Keys.DELETE_AREA]
-        });
-      },
-      onError: (error) => {
-        // handle error
-      },
-    }
-  );
+  const { mutate: editArea, isPending: isEditingArea } = useMutation({
+    mutationKey: [QueryKeys.Keys.PUT_AREA],
+    mutationFn: (area: BIArea) => putAreaFn(area),
+    onSuccess: () => {
+      queryClient.invalidateQueries([QueryKeys.Keys.FETCH_AREA_LIST] as any);
+    },
+    onError: (error) => {
+      // handle error
+    },
+  });
+
+  const { mutate: deleteArea, isPending: isDeletingArea } = useMutation({
+    mutationKey: [QueryKeys.Keys.DELETE_AREA],
+    mutationFn: (variables: {areaId: number}) => deleteAreaFn(variables.areaId),
+    onSuccess: () => {
+      queryClient.invalidateQueries([QueryKeys.Keys.DELETE_AREA] as any);
+    },
+    onError: (error) => {
+      // handle error
+    },
+  });
 
   return {
     editArea,

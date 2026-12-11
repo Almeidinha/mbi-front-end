@@ -4,7 +4,7 @@ import React, { useEffect } from "react";
 import AppHeader from "./app-header";
 import { AppSideMenu } from "./app-side-menu";
 import { MainLayout } from "./main-layout";
-import { ReactQueryDevtools } from 'react-query/devtools'
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { 
   AntdConfigProvider, 
   NextAuthProvider, 

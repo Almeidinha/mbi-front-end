@@ -1,7 +1,6 @@
 import { isDefined } from "@/lib/helpers/safe-navigation";
 import  AxiosClient  from "@/services/axios";
-import { useQuery } from "react-query";
-
+import { useQuery } from "@tanstack/react-query";
 
 
 export const getTestFn = async (id: string) => {
@@ -11,11 +10,11 @@ export const getTestFn = async (id: string) => {
 
 export const useTestDataQuery = (props: {id?: string}) => {
 
-  const { isLoading: loadingTestData, isError, data: testData, refetch: reloadTestData } = useQuery(
-    "TESTE_QUERY",
-    () => getTestFn(props.id!),
-    { enabled: false }
-  );
+  const { isLoading: loadingTestData, isError, data: testData, refetch: reloadTestData } = useQuery({
+    queryKey: ["TESTE_QUERY"],
+    queryFn: () => getTestFn(props.id!),
+    enabled: false
+  });
 
   return {
     testData,
@@ -23,5 +22,5 @@ export const useTestDataQuery = (props: {id?: string}) => {
     loadingTestData,
     isError
   }
-  
+
 }

@@ -3,7 +3,7 @@ import {
   QueryKey,
   useQuery,
   UseQueryResult,
-} from "react-query";
+} from '@tanstack/react-query';
 
 type FetchCallback = (value: SetStateAction<boolean>) => void;
 export default function useLazyQuery<
@@ -17,15 +17,16 @@ export default function useLazyQuery<
   options: any = {}
 ): readonly [FetchCallback, UseQueryResult<unknown, unknown>] {
   const [enabled, setEnabled] = useState(false);
-  const query: UseQueryResult<TData, TError> = useQuery<TData, TError>(
-    key,
-    fn,
-    { ...options, enabled }
-  );
+  const query: UseQueryResult<TData, TError> = useQuery<TData, TError>({
+    queryKey: key,
+    queryFn: fn,
+    ...options,
+    enabled
+  } as any) as UseQueryResult<TData, TError>;
 
   return [
     useCallback<FetchCallback>(() => setEnabled(true), []),
     query,
-    
+
   ] as const;
 }

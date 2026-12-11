@@ -7,12 +7,12 @@ import {
   QueryKey,
   UseQueryResult,
   UseMutationResult,
-} from 'react-query';
+} from '@tanstack/react-query';
 
 type QueryFunction<TData, TKey extends any[]> = (...args: TKey) => Promise<TData>;
 
 export function useRequestProcessor() {
-  
+
   const queryClient = useQueryClient();
 
   function useClientQuery <TData, TKey extends QueryKey>(
@@ -35,7 +35,7 @@ export function useRequestProcessor() {
     return useMutation<TData, any, TKey, [TKey]>({
       mutationKey: [key],
       mutationFn: mutationFunction as (...args: [TKey]) => Promise<TData>,
-      onSettled: () => queryClient.invalidateQueries(key),
+      onSettled: () => queryClient.invalidateQueries(key as any),
       ...options,
     });
   }

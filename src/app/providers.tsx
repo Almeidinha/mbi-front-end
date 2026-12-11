@@ -5,7 +5,7 @@ import { handleErrorMessage } from "@/lib/helpers/errorhandling";
 import { ConfigProvider, Modal, notification } from "antd";
 import theme from "@/lib/themeConfig";
 import { SessionProvider, signOut } from "next-auth/react";
-import { QueryClientProvider, MutationCache, QueryCache, QueryClient } from "react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { isDefined } from "@/lib/helpers/safe-navigation";
 import { ExclamationCircleOutlined } from "@ant-design/icons";
 import { clearStore } from "@/lib/helpers/localStorageUtils";
@@ -49,65 +49,19 @@ export const QueryClientWrapperProvider = ({ children }: Props) => {
             }
           }
           return true;
-        }
-        
+        },
       },
-    },
-    queryCache: new QueryCache({
-      onError: (error, query) => {
-        
-        const errorMessage = handleErrorMessage(error);
-
-        if (isDefined(errorMessage)) {
-
-
-          if (errorMessage.includes('JWT expired')) {
-            modal.warning({
-              title: "Session Expired",
-              icon: <ExclamationCircleOutlined />,
-              content: "Your session has expired. Please sign in again.",
-              onOk: () => {
-                clearStore()
-                signOut()
-              }
-            })
-          } else {
-            api.info({
-              message: "Error",
-              icon: getMessageIcon(MessageType.ERROR),
-              description: errorMessage,
-              placement: 'topRight',
-              role : 'alert'
-            });
-          }
-        }
-        
-      },
-    }),
-    mutationCache: new MutationCache({
-      onError: (error, _variables, _context, mutation) => {
-      
-        const errorMessage = handleErrorMessage(error);
-  
-        if (isDefined(errorMessage)) {
+      mutations: {
+        onSuccess: () => {
           api.info({
-            message: "Error",
-            icon: getMessageIcon(MessageType.ERROR),
-            description: errorMessage,
+            message: "Success",
+            icon: getMessageIcon(MessageType.SUCCESS),
             placement: 'topRight',
-            role : 'alert'
+            role: 'alert'
           });
         }
       },
-      onSuccess: () => {
-        api.info({
-          message: "Success",
-          icon: getMessageIcon(MessageType.SUCCESS),
-          placement: 'topRight',
-          role : 'alert'
-        });
-      }
-    }),
+    },
   });
 
   return <QueryClientProvider client={queryClientConfig}>

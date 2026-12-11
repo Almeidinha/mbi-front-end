@@ -2,7 +2,7 @@
 
 import { isDefined } from "@/lib/helpers/safe-navigation";
 import { User } from "@/lib/types/User";
-import { useMutation, useQuery, useQueryClient } from "react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addUsersFn, deleteUserFn, getAllUsersFn, getUserByIdFn, getUserByIdMail, patchUserFn, updateUserIndFavoriteFn } from "./queries";
 import * as QueryKeys from "@/lib/types/QueryKeys";
 import { Session } from "next-auth";
@@ -20,11 +20,11 @@ const showError = (error: unknown) => {
 
 export const useUserQuery = (props: {userId?: number}) => {
 
-  const {data: user, isLoading: loadingUser, refetch: refetchUser} = useQuery(
-    [QueryKeys.Keys.FETCH_USER],
-    () =>  getUserByIdFn(props.userId!),
-    { enabled: isDefined(props.userId) }
-  );
+  const {data: user, isLoading: loadingUser, refetch: refetchUser} = useQuery({
+    queryKey: [QueryKeys.Keys.FETCH_USER],
+    queryFn: () => getUserByIdFn(props.userId!),
+    enabled: isDefined(props.userId)
+  });
 
   return {
     user,
@@ -36,52 +36,44 @@ export const useUserQuery = (props: {userId?: number}) => {
 export const useUserMutation = () => {
 
   const queryClient = useQueryClient();
-    
-  const { mutate: addUser, isLoading: isAddingUser } =  useMutation(
-    QueryKeys.Keys.ADD_USER,
-    (user: User) => addUsersFn(user),
-    {
-      onSuccess: () => {  
-        queryClient.invalidateQueries([QueryKeys.Keys.FETCH_USERS]);
-      },
-      onError: (error) => {
-        showError(error);
-      },
-    }
-  );
 
+  const { mutate: addUser, isPending: isAddingUser } = useMutation({
+    mutationKey: [QueryKeys.Keys.ADD_USER],
+    mutationFn: (user: User) => addUsersFn(user),
+    onSuccess: () => {
+      queryClient.invalidateQueries([QueryKeys.Keys.FETCH_USERS] as any);
+    },
+    onError: (error) => {
+      showError(error);
+    },
+  });
 
-  const { mutate: editUser, isLoading: isEditingUser } = useMutation(
-    QueryKeys.Keys.PATCH_USER,
-    (user: User) =>  patchUserFn(user),
-      {
-        onSuccess: () => {
-          queryClient.invalidateQueries({queryKey: [QueryKeys.Keys.FETCH_USERS]}),
-          queryClient.invalidateQueries({queryKey: [QueryKeys.Keys.FETCH_USER]})
-        },
-        onError: (error) => {
-          showError(error);
-        },
-      }
-  );
+  const { mutate: editUser, isPending: isEditingUser } = useMutation({
+    mutationKey: [QueryKeys.Keys.PATCH_USER],
+    mutationFn: (user: User) => patchUserFn(user),
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: [QueryKeys.Keys.FETCH_USERS]} as any);
+      queryClient.invalidateQueries({queryKey: [QueryKeys.Keys.FETCH_USER]} as any);
+    },
+    onError: (error) => {
+      showError(error);
+    },
+  });
 
-  const { mutate: deleteUser, isLoading: isDeletingUser } = useMutation(
-    QueryKeys.Keys.DELETE_USER,
-    (variables: {userId: number}) =>  deleteUserFn(variables.userId),
-    {
-      onSuccess: () => {  
-        queryClient.invalidateQueries({
-          queryKey: [QueryKeys.Keys.FETCH_USERS]
-        });
-      },
-      onError: (error) => {
-        showError(error);
-      },
-    }
-  );
+  const { mutate: deleteUser, isPending: isDeletingUser } = useMutation({
+    mutationKey: [QueryKeys.Keys.DELETE_USER],
+    mutationFn: (variables: {userId: number}) => deleteUserFn(variables.userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [QueryKeys.Keys.FETCH_USERS]
+      } as any);
+    },
+    onError: (error) => {
+      showError(error);
+    },
+  });
 
   return {
-    
     isAddingUser,
     isEditingUser,
     addUser,
@@ -94,11 +86,11 @@ export const useUserMutation = () => {
 
 export const useUserListQuery = () => {
 
-  const { isLoading: loadingUsers, isError, data: users, refetch: reloadUsers } = useQuery(
-    QueryKeys.Keys.FETCH_USERS,
-    () => getAllUsersFn(),
-    { enabled: true }
-  );
+  const { isLoading: loadingUsers, isError, data: users, refetch: reloadUsers } = useQuery({
+    queryKey: [QueryKeys.Keys.FETCH_USERS],
+    queryFn: () => getAllUsersFn(),
+    enabled: true
+  });
 
   return {
     users,
@@ -108,39 +100,36 @@ export const useUserListQuery = () => {
   }
 }
 
-
 export const useUserIndQuery = () => {
 
   const queryClient = useQueryClient();
 
-  const { mutate: updateUserIndFavorite, isLoading: updatingUserIndFavorite } = useMutation(
-    QueryKeys.Keys.UPDATE_USER_IND_FAVORITE,
-    (variables: {userId: number, indicatorId: number, onSuccess?: () => void}) =>  updateUserIndFavoriteFn(variables.userId, variables.indicatorId),
-    {
-      onSuccess: (_, variables) => {  
-        variables.onSuccess?.()
-        queryClient.invalidateQueries(QueryKeys.Keys.FETCH_ANALYSIS_DTO_LIST);
-      },
-      onError: (error) => {
-        showError(error);
-      },
-    }
-  );
+  const { mutate: updateUserIndFavorite, isPending: updatingUserIndFavorite } = useMutation({
+    mutationKey: [QueryKeys.Keys.UPDATE_USER_IND_FAVORITE],
+    mutationFn: (variables: {userId: number, indicatorId: number, onSuccess?: () => void}) => updateUserIndFavoriteFn(variables.userId, variables.indicatorId),
+    onSuccess: (_, variables) => {
+      variables.onSuccess?.()
+      queryClient.invalidateQueries([QueryKeys.Keys.FETCH_ANALYSIS_DTO_LIST] as any);
+    },
+    onError: (error) => {
+      showError(error);
+    },
+  });
 
   return {
     updateUserIndFavorite,
     updatingUserIndFavorite
   }
-  
+
 }
 
 export const useUserSessionQuery = (email?: string) => {
 
-  const { isLoading: loadingUser, isError, data: user, refetch: reloadUsers } = useQuery(
-    QueryKeys.Keys.FETCH_SESSION_USER,
-    () => getUserByIdMail(email!),
-    { enabled: false}
-  );
+  const { isLoading: loadingUser, isError, data: user, refetch: reloadUsers } = useQuery({
+    queryKey: [QueryKeys.Keys.FETCH_SESSION_USER],
+    queryFn: () => getUserByIdMail(email!),
+    enabled: false
+  });
 
   return {
     user,
