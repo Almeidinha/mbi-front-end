@@ -21,9 +21,9 @@ export const useConnectionQuery = (props: {connectionId?: string}) => {
 
 export const useConnectionsQuery = () => {
 
-  const { isLoading: loadingConnections, isError, data: connections, refetch: reloadConnections, isFetching: fetchingConnections} = useQuery({
+  const { isLoading: loadingConnections, isError, data: connections, refetch: reloadConnections, isFetching: fetchingConnections} = useQuery<Connection[]>({
     queryKey: [QueryKeys.Keys.FETCH_CONNECTIONS],
-    queryFn: getAllConnectionsFn, // test
+    queryFn: () => getAllConnectionsFn(),
     enabled: true
   });
 

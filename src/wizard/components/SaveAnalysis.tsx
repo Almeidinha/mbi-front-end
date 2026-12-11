@@ -6,7 +6,7 @@ import React, { useEffect } from 'react'
 import { useWizardStore } from '../store/wizardStore'
 import { QuestionCircleOutlined, SaveOutlined } from '@ant-design/icons'
 import { AnalysisInput } from '../types'
-import { AggregationType, AnalyticType, Endpoint, FieldType, LinkDict, UserDataType } from '@/ERDEngine/types'
+import { AggregationType, AnalyticType, Endpoint, FieldType, LinkDict, TableDict, UserDataType } from '@/ERDEngine/types'
 import { defaultTo, is, isDefined, isNil, debounce, isEmpty } from '@/lib/helpers/safe-navigation'
 import { FieldView, buildFieldDTO } from '@/lib/types/Field'
 import { navigate } from '@/app/api/redirect'
@@ -64,10 +64,10 @@ const SaveAnalysis = () => {
     setAnalysisName: state.setAnalysisName,
     dimensions: state.dimensions,
     metrics: state.metrics,
-    tableList: state.tableList,
+    tableList: Object.values(state.tableDict) as TableDict[],
     linkDict: state.linkDict,
     permissions: state.permissions,
-    tenantId: state.tenantId,
+    tenantId: state.connection?.tenantId,
     dbAnalysis: state.dbAnalysis,
     setDbAnalysis: state.setDbAnalysis,
   }));

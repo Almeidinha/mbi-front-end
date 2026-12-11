@@ -2,7 +2,6 @@
 
 import { Connection } from "@/lib/types/Connection";
 import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
 import { AnalysisInput, DatabaseColumn, DatabaseTable, Permission } from "../types";
 import { FieldType, LinkDictState, TableDictState } from "@/ERDEngine/types";
 
@@ -20,9 +19,6 @@ interface WizardState {
   connection: Connection | undefined;
   setConnection: (connection: Connection | undefined) => void;
 
-  // Derived: tenantId from connection
-  tenantId: string | undefined;
-
   // Tables
   databaseTableList: DatabaseTable[];
   setDatabaseTableList: (databaseTableList: DatabaseTable[]) => void;
@@ -34,9 +30,6 @@ interface WizardState {
   setTableDict: (tableDict: TableDictState) => void;
   linkDict: LinkDictState;
   setLinkDict: (linkDict: LinkDictState) => void;
-
-  // Derived: tableList from tableDict
-  tableList: import("@/ERDEngine/types").TableDict[];
 
   // Analysis fields
   metrics: FieldType[];
@@ -68,7 +61,7 @@ interface WizardState {
   resetGraph: () => void;
 }
 
-export const useWizardStore = create<WizardState>((set, get) => ({
+export const useWizardStore = create<WizardState>((set) => ({
   // Connection
   connection: undefined,
   setConnection: (connection) => set({ connection }),
@@ -111,15 +104,6 @@ export const useWizardStore = create<WizardState>((set, get) => ({
   dbAnalysis: undefined,
   setDbAnalysis: (dbAnalysis) => set({ dbAnalysis }),
 
-  // Derived
-  get tenantId() {
-    return get().connection?.tenantId;
-  },
-
-  get tableList() {
-    return Object.values(get().tableDict);
-  },
-
   // Lifecycle
   resetGraph: () =>
     set({
@@ -140,7 +124,7 @@ export const useWizardTables = () =>
   useWizardStore((state) => ({
     databaseTableList: state.databaseTableList,
     setDatabaseTableList: state.setDatabaseTableList,
-    tableList: state.tableList,
+    tableList: Object.values(state.tableDict) as import("@/ERDEngine/types").TableDict[],
     tableDict: state.tableDict,
     setTableDict: state.setTableDict,
     linkDict: state.linkDict,
@@ -178,4 +162,4 @@ export const useWizardUI = () =>
     permissions: state.permissions,
   }));
 
-export const useWizardTenantId = () => useWizardStore((state) => state.tenantId);
+export const useWizardTenantId = () => useWizardStore((state) => state.connection?.tenantId);

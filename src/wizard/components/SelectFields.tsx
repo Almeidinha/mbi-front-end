@@ -3,7 +3,7 @@ import { useWizardStore } from '../store/wizardStore'
 import { Button, Card, Col, Divider, Flex, Row, Space, Table, Tooltip, Typography, notification } from 'antd'
 import { ColumnsType } from 'antd/es/table'
 import { DeleteRowOutlined, FastBackwardOutlined, FastForwardOutlined, MenuOutlined, MinusOutlined, StepBackwardOutlined, StepForwardOutlined, TableOutlined } from '@ant-design/icons'
-import { AnalyticType, FieldType, UserDataType } from '@/ERDEngine/types'
+import { AnalyticType, FieldType, TableDict, UserDataType } from '@/ERDEngine/types'
 import { MessageType, getMessageIcon } from '@/lib/helpers/alerts'
 import ReactDragListView from 'react-drag-listview';
 import CustomTableHeader from '@/components/custom/custom-table-header'
@@ -76,7 +76,7 @@ const SelectFields: React.FC = () => {
     dimensions, 
     setDimensions
   } = useWizardStore((state: any) => ({
-    tableList: state.tableList,
+    tableList: Object.values(state.tableDict) as TableDict[],
     metrics: state.metrics,
     setMetrics: state.setMetrics,
     dimensions: state.dimensions,

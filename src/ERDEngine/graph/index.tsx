@@ -43,7 +43,7 @@ export const ERDGraph: React.FC = () => {
     theme,
     databaseTableList
   } = useWizardStore((state: any) => ({
-    tableList: state.tableList,
+    tableList: Object.values(state.tableDict) as TableDict[],
     setTableDict: state.setTableDict,
     linkDict: state.linkDict,
     setLinkDict: state.setLinkDict,

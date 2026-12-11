@@ -23,7 +23,7 @@ export const SelectConnection: React.FC = () => {
 
   const [modal, contextHolder] = Modal.useModal();
 
-  const conns = defaultTo(connections, []).map((conn) => ({
+  const conns = (connections ?? []).map((conn) => ({
     label: conn.connectionName,
     value: conn.tenantId
   }))

@@ -21,7 +21,7 @@ type TableModel = {
 
 const useTableModel: () => TableModel = () => {
   const { tableList, setTableDict, setLinkDict, box } = useWizardStore((state: any) => ({
-    tableList: state.tableList,
+    tableList: Object.values(state.tableDict) as TableDict[],
     setTableDict: state.setTableDict,
     setLinkDict: state.setLinkDict,
     box: state.box,

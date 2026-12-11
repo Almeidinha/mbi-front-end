@@ -11,7 +11,7 @@ import useTableModel from "@/ERDEngine/hooks/table-model";
 const SelectTables: React.FC = () => {
 
   const { tenantId, databaseTableList, setDatabaseTableList, setMetrics, setDimensions } = useWizardStore((state: any) => ({
-    tenantId: state.tenantId,
+    tenantId: state.connection?.tenantId,
     databaseTableList: state.databaseTableList,
     setDatabaseTableList: state.setDatabaseTableList,
     setMetrics: state.setMetrics,

@@ -11,7 +11,7 @@ const Relations: React.FC = () => {
     tenantId,
     databaseTableList,
   } = useWizardStore((state: any) => ({
-    tenantId: state.tenantId,
+    tenantId: state.connection?.tenantId,
     databaseTableList: state.databaseTableList,
   }))
 
