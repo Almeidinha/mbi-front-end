@@ -1,5 +1,5 @@
 import { Button, Card, Col, Divider, Modal, Row, Space, Table, Typography } from 'antd'
-import React, { useLayoutEffect, useState } from 'react'
+import React, { useState } from 'react'
 
 import { ExclamationCircleOutlined, MenuOutlined, StepBackwardOutlined, StepForwardOutlined } from '@ant-design/icons'
 import { FieldView, extractFieldView } from '@/lib/types/Field';
@@ -71,12 +71,16 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
 
   const [modal, modalContext] = Modal.useModal();
 
-  useLayoutEffect(() => {
+  // Adjust state during render when the indicator changes (React-sanctioned
+  // alternative to setState-in-effect). https://react.dev/learn/you-might-not-need-an-effect
+  const [syncedIndicator, setSyncedIndicator] = useState(indicator)
+  if (indicator !== syncedIndicator) {
+    setSyncedIndicator(indicator)
     if (isDefined(indicator)) {
-      const fields = cloneDeep(indicator.fields).map(extractFieldView)
-      setFields(fields.sort((a, b) => a.visualizationSequence - b.visualizationSequence))
+      const next = cloneDeep(indicator.fields).map(extractFieldView)
+      setFields(next.sort((a, b) => a.visualizationSequence - b.visualizationSequence))
     }
-  }, [indicator])
+  }
 
   if (isNil(fields)) {
     return <span>No indicator found...</span>

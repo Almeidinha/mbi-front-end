@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { FieldView, extractFieldView } from '@/lib/types/Field';
 import { Button, Card, Space, Table, Typography } from 'antd'
 import { ColumnsType } from 'antd/es/table';
@@ -60,20 +60,22 @@ const ViewSequence = (props: IProps) => {
 
   const [fields, setFields] = useState<FieldView[]>([])
 
-  useLayoutEffect(() => {
+  const [syncedIndicator, setSyncedIndicator] = useState(indicator)
+  if (indicator !== syncedIndicator) {
+    setSyncedIndicator(indicator)
     if (isDefined(indicator)) {
-      const fields = cloneDeep(indicator.fields).map(extractFieldView)
-      fields.sort((a, b) => a.visualizationSequence - b.visualizationSequence)
+      const next = cloneDeep(indicator.fields).map(extractFieldView)
+      next.sort((a, b) => a.visualizationSequence - b.visualizationSequence)
       if (is(indicator.multidimensional)) {
         setFields([
-          ...fields.filter((field) => field.fieldType === FieldTypes.DIMENSION),
-          ...fields.filter((field) => field.fieldType === FieldTypes.METRIC)
-        ]) 
+          ...next.filter((field) => field.fieldType === FieldTypes.DIMENSION),
+          ...next.filter((field) => field.fieldType === FieldTypes.METRIC)
+        ])
       } else {
-        setFields(fields)
+        setFields(next)
       }
     }
-  }, [indicator])
+  }
 
   const handleOk = () => {
     if (isDefined(fields)) {

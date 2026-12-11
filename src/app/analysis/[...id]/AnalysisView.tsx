@@ -69,7 +69,7 @@ const AnalysisView = (params: IAnalysisView) => {
   const table = analysisResult?.table;
   const hasNumericFields = indicator?.fields?.some(field => field.defaultField === 'S' && field.fieldType === FieldTypes.METRIC);
 
-  const rows: ITableRow[]  = table?.rows || [];
+  const rows: ITableRow[] = useMemo(() => table?.rows || [], [table?.rows])
   
   const getHeaders = useCallback(() => {
     const tableHeaders = defaultTo(table?.headers, []);

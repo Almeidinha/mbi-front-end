@@ -5,7 +5,7 @@ import LinkModal from "../components/link_modal";
 import Table from "../components/table";
 import useTableModel from "../hooks/table-model";
 import { defaultTo, isEmpty } from "lodash";
-import { Endpoint, Fk, GraphDict, Field, TableDict, LinkDictState } from "../types";
+import { Endpoint, Fk, Field, TableDict, LinkDictState } from "../types";
 import { isNil } from "@/lib/helpers/safe-navigation";
 import { useWizardStore } from "@/wizard/store/wizardStore";
 import { DatabaseTable } from "@/wizard/types";
@@ -13,7 +13,7 @@ import '../erdeengine.css'
 import { nanoid } from "nanoid";
 
 export type ERDGraphProps = {
-  graph: GraphDict
+  databaseTableList: DatabaseTable[]
 }
 
 type StrNotNull = string | undefined
@@ -31,7 +31,7 @@ type LinkStatType = {
 
 
 
-export const ERDGraph: React.FC = () => {
+export const ERDGraph: React.FC<ERDGraphProps> = ({ databaseTableList }) => {
 
   const {
     tableList,
@@ -41,7 +41,6 @@ export const ERDGraph: React.FC = () => {
     box,
     setBox,
     theme,
-    databaseTableList
   } = useWizardStore((state: any) => ({
     tableList: Object.values(state.tableDict) as TableDict[],
     setTableDict: state.setTableDict,
@@ -50,7 +49,6 @@ export const ERDGraph: React.FC = () => {
     box: state.box,
     setBox: state.setBox,
     theme: state.theme,
-    databaseTableList: state.databaseTableList,
   }));
 
   const { calcXY } = useTableModel();

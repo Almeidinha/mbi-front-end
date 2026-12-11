@@ -1,5 +1,5 @@
 import { Button, Card, Col, Divider, Modal, Row, Space, Table, Typography } from 'antd'
-import React, { useLayoutEffect, useState } from 'react'
+import React, { useState } from 'react'
 import ActionButtons from './ActionButtons'
 import { ExclamationCircleOutlined, MenuOutlined, StepBackwardOutlined, StepForwardOutlined } from '@ant-design/icons'
 import CustomTableHeader from '@/components/custom/custom-table-header'
@@ -74,18 +74,20 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
 
   const [modal, modalContext] = Modal.useModal();
 
-  useLayoutEffect(() => {
+  const [syncedIndicator, setSyncedIndicator] = useState(indicator)
+  if (indicator !== syncedIndicator) {
+    setSyncedIndicator(indicator)
     if (isDefined(indicator)) {
-      const fields = cloneDeep(indicator.fields).map(extractFieldView)
-      fields.forEach((field) => {
-        if (field.defaultField === "N") {
-          return
-        }
-        field.displayLocation = field.fieldType === FieldTypes.DIMENSION ?  DisplayLocation.COLUMN : DisplayLocation.LINE
-      })
-      setFields(fields.sort((a, b) => a.visualizationSequence - b.visualizationSequence))
+      const next = cloneDeep(indicator.fields)
+        .map(extractFieldView)
+        .map((field) => field.defaultField === "N" ? field : {
+          ...field,
+          displayLocation: field.fieldType === FieldTypes.DIMENSION ? DisplayLocation.COLUMN : DisplayLocation.LINE,
+        })
+        .sort((a, b) => a.visualizationSequence - b.visualizationSequence)
+      setFields(next)
     }
-  }, [indicator])
+  }
 
   const handleOk = () => {
     if (isDefined(fields)) {

@@ -1,5 +1,5 @@
 import Image, { ImageProps } from 'next/image';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
 interface ImageWithFallbackProps extends ImageProps {
   fallback?: string;
@@ -13,17 +13,15 @@ const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
   src,
   ...props
 }) => {
-  const [error, setError] = useState<null | boolean>(null);
-
-  useEffect(() => {
-    setError(null);
-  }, [src]);
+  // Track which src failed so the error auto-resets when src changes.
+  const [erroredSrc, setErroredSrc] = useState<string | null>(null);
+  const hasError = erroredSrc === src;
 
   return (
     <Image
       alt={alt}
-      onError={() => setError(true)}
-      src={error ? fallback : src}
+      onError={() => setErroredSrc(src)}
+      src={hasError ? fallback : src}
       {...props}
     />
   );

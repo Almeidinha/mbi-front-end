@@ -2,7 +2,7 @@ import { FieldView } from '@/lib/types/Field';
 import { MetricDimensionRestrictionDTO } from '@/lib/types/Analysis';
 import { Button, Card, Col, Row, Space, Table } from 'antd'
 import { ColumnsType } from 'antd/es/table';
-import React, { useEffect, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { defaultTo } from '@/lib/helpers/safe-navigation';
 import { useMetricRestrictionsActionsMutation } from '@/hooks/controllers/metricRestrictions';
@@ -49,20 +49,15 @@ const MetricRestrictions = (props: MetricRestrictionsProps) => {
   const [restrictions, setRestrictions] = useState<MetricDimensionRestrictionDTO[]>(defaultTo(indicator?.metricDimensionRestrictions, []))
   const [metricKey, setMetricKey] = useState<React.Key>(metrics[0].fieldId!)
 
-  const [dimensionKeys, setDimensionKeys] = useState<React.Key[]>([])
-
-  useEffect(() => {
-    
-    setDimensionKeys(
-      dimensions
-      .filter((dimension) => !restrictions.some((restriction) => 
+  // Derived: visible dimensions for the selected metric (not restricted).
+  const dimensionKeys = useMemo(() =>
+    dimensions
+      .filter((dimension) => !restrictions.some((restriction) =>
         restriction.metricId === metricKey && restriction.dimensionIds.includes(Number(dimension.fieldId))
       ))
-      .map((dimension) => Number(dimension.fieldId))
-    )
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [metricKey, restrictions])
+      .map((dimension) => Number(dimension.fieldId)),
+    [dimensions, restrictions, metricKey]
+  )
 
   const handleVisibleDimensionChange = (selectedRowKeys: React.Key[], selectedRows: FieldView[]) => {
 

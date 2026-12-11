@@ -44,19 +44,17 @@ const EditFieldComponent = (props: IProps) => {
     )
   }
 
-  const handleFieldTypeChange = (formField: FieldView) => {
+  const handleFieldTypeChange = (formField: FieldView): Partial<FieldView> => {
 
     if (formField.fieldType === field.fieldType) {
-      return
+      return {}
     }
 
     if (formField.fieldType === FieldTypes.DIMENSION) {
-      field.drillDown = true
-      field.drillDownSequence = getDrillDownNextSequence() + 1
-    } else {
-      field.drillDown = false
-      field.drillDownSequence = 0
+      return { drillDown: true, drillDownSequence: getDrillDownNextSequence() + 1 }
     }
+
+    return { drillDown: false, drillDownSequence: 0 }
   }
 
   const initialValues: Partial<FieldView> = {
@@ -72,8 +70,8 @@ const EditFieldComponent = (props: IProps) => {
 
   const handleFormSubmit = (values: any) => {    
     form.validateFields().then(formFields => {
-      handleFieldTypeChange(formFields)
-      const analysisField =  convertToBIAnalysisFieldDTO({...field,...formFields})
+      const typeChanges = handleFieldTypeChange(formFields)
+      const analysisField =  convertToBIAnalysisFieldDTO({...field, ...formFields, ...typeChanges})
       editField({
         field: analysisField,
         onSuccess: () => props.onFinish?.()
