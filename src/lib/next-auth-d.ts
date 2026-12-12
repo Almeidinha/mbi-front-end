@@ -1,24 +1,20 @@
 import { DefaultSession } from "next-auth";
-import { DefaultJWT } from "next-auth/jwt";
 
+// Augment next-auth's built-in types instead of shadowing them, so
+// `session.user` keeps its standard shape (name, email, image) plus our extras.
 declare module "next-auth" {
-    /**
-     * Returned by `useSession`, `getSession` and received as a prop on the `SessionProvider` React Context
-     */
-    interface Session extends DefaultSession {
-      user: User;
-      authToken: string;
-      error?: string
-    }
-
-    interface JWT extends Record<string, unknown>, DefaultJWT {
-      authToken?: string;
-    }
+  interface Session extends DefaultSession {
+    authToken: string;
+    error?: string;
   }
 
-  export type User = {
-    authToken: string;
-    name: string;
-    email: string;
-    image: string;
-  };
+  interface User {
+    authToken?: string;
+  }
+}
+
+declare module "next-auth/jwt" {
+  interface JWT {
+    authToken?: string;
+  }
+}

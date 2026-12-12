@@ -10,7 +10,7 @@ import { AggregationType, AnalyticType, Endpoint, FieldType, LinkDict, TableDict
 import { defaultTo, is, isDefined, isNil, debounce, isEmpty } from '@/lib/helpers/safe-navigation'
 import { FieldView, buildFieldDTO } from '@/lib/types/Field'
 import { navigate } from '@/app/api/redirect'
-import { useSession } from "next-auth/react";
+import { useCurrentUserStore } from '@/lib/store/currentUserStore'
 import { buildFromClause, buildSelectClause, buildWhereClauseWithTables } from '@/lib/helpers/sql-builder'
 
 const datatypeMap: Record<UserDataType, string> = {
@@ -72,8 +72,7 @@ const SaveAnalysis = () => {
     setDbAnalysis: state.setDbAnalysis,
   }));
 
-  const { data: session } = useSession();
-  const user = session?.user as any;
+  const user = useCurrentUserStore((state) => state.user);
 
   const [modal, contextHolder] = Modal.useModal();
 

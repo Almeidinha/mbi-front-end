@@ -10,7 +10,7 @@ import "./analysisList.css"
 import { OpenFolderIcon } from '@/lib/icons/customIcons'
 import { useRouter } from 'next/navigation'
 import { MessageType, getMessageIcon } from '@/lib/helpers/alerts'
-import { useSession } from "next-auth/react";
+import { useCurrentUserStore } from '@/lib/store/currentUserStore'
 
 type DataType = {
   key: string,
@@ -39,8 +39,7 @@ const AnalysisList = () => {
   const [api, contextHolder] = notification.useNotification();
   const [selectedKey, setSelectedKey] = React.useState<string>('')
 
-  const { data: session } = useSession()
-  const user = session?.user as any
+  const user = useCurrentUserStore((state) => state.user)
   
   const columns: ColumnsType<DataType> = [
     {

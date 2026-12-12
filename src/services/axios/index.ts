@@ -36,7 +36,9 @@ const AxiosClient = () => {
     
     if (session) {
       request.headers['Authorization'] = `Bearer ${session.authToken}`;
-      request.headers['userEmail'] = session.user.email;
+      if (session.user?.email) {
+        request.headers['userEmail'] = session.user.email;
+      }
     }
     
     return request;

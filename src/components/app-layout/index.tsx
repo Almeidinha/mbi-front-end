@@ -13,28 +13,30 @@ import {
 import { useSession } from "next-auth/react";
 import { useUserSessionQuery } from "@/hooks/controllers/user";
 import { isDefined } from "@/lib/helpers/safe-navigation";
+import { useCurrentUserStore } from "@/lib/store/currentUserStore";
 
 const AppLayout: React.FC<{children?: React.ReactNode}> = ({ children }) => {
 
   const { data: session } = useSession();
+  const setUser = useCurrentUserStore((state) => state.setUser);
+  const email = session?.user?.email ?? undefined;
 
   const {
     reloadUsers,
-  } =  useUserSessionQuery(session?.user.email)
+  } =  useUserSessionQuery(email)
 
   useEffect(() => {
     
-    if (isDefined(session?.user.email)) {
+    if (isDefined(email)) {
       reloadUsers().then((result) => {
         
         if (isDefined(result?.data)) {
-          // User data is now managed via next-auth session and React Query
-          // Redux store has been removed
+          setUser(result.data)
         }
       })
     }
     
-  }, [reloadUsers, session?.user.email])
+  }, [setUser, reloadUsers, email])
 
   return (
     <React.Fragment>

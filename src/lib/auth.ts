@@ -6,7 +6,7 @@ import axios from 'axios';
 import { JwtAuthenticationResponse } from './types/responses';
 
 interface TUser extends User {
-  authToken?: string | null
+  authToken?: string
 }
 
 export const authOptions: AuthOptions = {

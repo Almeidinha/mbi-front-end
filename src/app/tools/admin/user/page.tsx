@@ -1,15 +1,14 @@
 'use client'
 
 import React from 'react'
-import { useSession } from "next-auth/react";
 import { toNumber } from 'lodash'
 import UserData from './[...id]/User'
+import { useCurrentUserStore } from '@/lib/store/currentUserStore'
 
 
 const CurrentUserPage = () => {
 
-  const { data: session } = useSession()
-  const currentUserId = (session?.user as any)?.id
+  const currentUserId = useCurrentUserStore((state) => state.user?.id)
 
   return <UserData userId={toNumber(currentUserId ?? 0)} />
 }
