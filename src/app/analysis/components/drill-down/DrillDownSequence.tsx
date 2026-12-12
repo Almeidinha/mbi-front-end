@@ -1,11 +1,10 @@
 import { useFieldsMutation } from '@/hooks/controllers/fields';
-import { FieldView, extractFieldView } from '@/lib/types/Field';
+import { FieldView, cloneFieldsAsViews } from '@/lib/types/Field';
 import { Button, Card, Col, Divider, Flex, Row, Space, Typography } from 'antd';
 import Table, { ColumnsType } from 'antd/es/table';
 import React, { useState } from 'react'
 import ReactDragListView from 'react-drag-listview';
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
-import { cloneDeep, defaultTo } from '@/lib/helpers/safe-navigation';
 import { FieldTypes } from '@/lib/types/Filter';
 import { convertToBIAnalysisFieldDTO } from '@/lib/helpers/converters';
 import { useTableTransferRowClick } from '../../hooks/use-table-transfer-row-click';
@@ -69,7 +68,7 @@ const DrillDownSequence = (props: IProps) => {
   })
 
   const [fields, setFields] = useState<FieldView[]>(
-    cloneDeep(defaultTo(indicator?.fields, [])).map(extractFieldView)
+    cloneFieldsAsViews(indicator?.fields)
       .filter((field) => field.fieldType === FieldTypes.DIMENSION)
       .sort((a, b) => a.drillDownSequence - b.drillDownSequence)
   )

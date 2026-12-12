@@ -1,9 +1,9 @@
 import { useFieldsMutation } from '@/hooks/controllers/fields'
-import { FieldView, extractFieldView } from '@/lib/types/Field'
+import { FieldView, cloneFieldsAsViews } from '@/lib/types/Field'
 import React, { useState } from 'react'
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { Button, Card, Space, Table } from 'antd'
-import { cloneDeep, defaultTo, isDefined } from '@/lib/helpers/safe-navigation'
+import { isDefined } from '@/lib/helpers/safe-navigation'
 import { convertToBIAnalysisFieldDTO } from '@/lib/helpers/converters'
 import { FieldTypes } from '@/lib/types/Filter'
 import { ColumnTypes, EditableNumberCell } from '@/components/custom/editableCell/editable-number-cell'
@@ -32,7 +32,7 @@ const DecimalPositions = (props: IProps) => {
   } = useAnalysisIndicator()
 
   const [fields, setFields] = useState<FieldView[]>(
-    cloneDeep(defaultTo(indicator?.fields, [])).map(extractFieldView)
+    cloneFieldsAsViews(indicator?.fields)
       .filter(field => field.defaultField === 'S' && field.fieldType === FieldTypes.METRIC)
       .sort((a, b) => a.visualizationSequence - b.visualizationSequence)
   )

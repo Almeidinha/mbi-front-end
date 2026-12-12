@@ -1,14 +1,12 @@
 import React, { useState } from 'react'
 
-import { FieldView } from '@/lib/types/Field';
+import { FieldView, cloneFieldsAsViews } from '@/lib/types/Field';
 import Table, { ColumnType } from 'antd/es/table';
 import { Button, Card, Select, Space } from 'antd';
 import { AggregationType } from '@/ERDEngine/types';
 import enumToOptions from '@/lib/helpers/enumToOptions';
 import { useFieldsMutation } from '@/hooks/controllers/fields';
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
-import { cloneDeep, defaultTo } from '@/lib/helpers/safe-navigation';
-import { extractFieldView } from '@/lib/types/Field';
 import { convertToBIAnalysisFieldDTO } from '@/lib/helpers/converters';
 import './aggregation.css'
 
@@ -54,7 +52,7 @@ const Aggregation = (props: IProps) => {
   } = useAnalysisIndicator()
 
   const [fields, setFields] = useState<FieldView[]>(
-    cloneDeep(defaultTo(indicator?.fields, [])).map(extractFieldView).filter((field) => field.dataType === 'N')
+    cloneFieldsAsViews(indicator?.fields).filter((field) => field.dataType === 'N')
       .sort((a, b) => a.visualizationSequence - b.visualizationSequence)
   )
 

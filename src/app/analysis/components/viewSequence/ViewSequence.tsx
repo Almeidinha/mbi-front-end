@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { FieldView, extractFieldView } from '@/lib/types/Field';
+import { FieldView, cloneFieldsAsViews } from '@/lib/types/Field';
 import { Button, Card, Space, Table, Typography } from 'antd'
 import { ColumnsType } from 'antd/es/table';
 import ReactDragListView from 'react-drag-listview';
@@ -7,7 +7,7 @@ import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import CustomTableHeader from '@/components/custom/custom-table-header';
 import { CubeStackIcon, SetSquareIcon } from '@/lib/icons/customIcons';
 import { FieldTypes } from '@/lib/types/Filter';
-import { cloneDeep, is, isDefined } from '@/lib/helpers/safe-navigation';
+import { is, isDefined } from '@/lib/helpers/safe-navigation';
 import { mapOrder } from '@/lib/helpers/arrays';
 import { MenuOutlined } from '@ant-design/icons';
 import { useFieldsMutation } from '@/hooks/controllers/fields';
@@ -64,7 +64,7 @@ const ViewSequence = (props: IProps) => {
   if (indicator !== syncedIndicator) {
     setSyncedIndicator(indicator)
     if (isDefined(indicator)) {
-      const next = cloneDeep(indicator.fields).map(extractFieldView)
+      const next = cloneFieldsAsViews(indicator.fields)
       next.sort((a, b) => a.visualizationSequence - b.visualizationSequence)
       if (is(indicator.multidimensional)) {
         setFields([

@@ -2,7 +2,7 @@ import { Button, Card, Col, Divider, Modal, Row, Space, Table, Typography } from
 import React, { useState } from 'react'
 
 import { ExclamationCircleOutlined, MenuOutlined, StepBackwardOutlined, StepForwardOutlined } from '@ant-design/icons'
-import { FieldView, extractFieldView } from '@/lib/types/Field';
+import { FieldView, cloneFieldsAsViews } from '@/lib/types/Field';
 import { ColumnsType } from 'antd/es/table';
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { FieldTypes } from '@/lib/types/Filter';
@@ -10,7 +10,7 @@ import CustomTableHeader from '@/components/custom/custom-table-header';
 import ReactDragListView from 'react-drag-listview';
 import { CubeStackIcon, SetSquareIcon } from '@/lib/icons/customIcons';
 import ActionButtons from './ActionButtons';
-import { cloneDeep, isDefined, isNil } from '@/lib/helpers/safe-navigation';
+import { isDefined, isNil } from '@/lib/helpers/safe-navigation';
 import { mapOrder } from '@/lib/helpers/arrays';
 import './manage-analysis.type.css'
 
@@ -77,7 +77,7 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
   if (indicator !== syncedIndicator) {
     setSyncedIndicator(indicator)
     if (isDefined(indicator)) {
-      const next = cloneDeep(indicator.fields).map(extractFieldView)
+      const next = cloneFieldsAsViews(indicator.fields)
       setFields(next.sort((a, b) => a.visualizationSequence - b.visualizationSequence))
     }
   }

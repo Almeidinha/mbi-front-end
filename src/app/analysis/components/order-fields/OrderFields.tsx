@@ -3,8 +3,8 @@ import React, { useState } from 'react'
 import { useFieldsMutation } from '@/hooks/controllers/fields';
 import ReactDragListView from 'react-drag-listview';
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
-import { FieldView, extractFieldView, OrderTypes } from '@/lib/types/Field';
-import { cloneDeep, defaultTo, unionBy } from '@/lib/helpers/safe-navigation';
+import { FieldView, cloneFieldsAsViews, OrderTypes } from '@/lib/types/Field';
+import { unionBy } from '@/lib/helpers/safe-navigation';
 import { convertToBIAnalysisFieldDTO } from '@/lib/helpers/converters';
 import { Button, Card, Col, Divider, Flex, Row, Select, Space, Table } from 'antd';
 import { DragOutlined, MenuOutlined, StepBackwardOutlined, StepForwardOutlined } from '@ant-design/icons';
@@ -88,10 +88,10 @@ const OrderFields = (props: IProps) => {
   })
 
   const [fields, setFields] = useState<FieldView[]>(
-    cloneDeep(defaultTo(indicator?.fields, [])).map(extractFieldView).sort((a, b) => a.visualizationSequence - b.visualizationSequence)
+    cloneFieldsAsViews(indicator?.fields).sort((a, b) => a.visualizationSequence - b.visualizationSequence)
   )
   const [selectedFields, setSelectedFields] = useState<FieldView[]>(
-    cloneDeep(defaultTo(indicator?.fields, [])).map(extractFieldView).filter((field) => field.order !== 0)
+    cloneFieldsAsViews(indicator?.fields).filter((field) => field.order !== 0)
       .sort((a, b) => a.visualizationSequence - b.visualizationSequence)
   )
 

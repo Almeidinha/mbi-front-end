@@ -4,7 +4,7 @@ import { Button, Card, Form, Input, InputNumber, Select, Space, Typography } fro
 import { useForm } from 'antd/es/form/Form'
 import React from 'react'
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
-import { FieldView, extractFieldView } from '@/lib/types/Field'
+import { FieldView, toFieldViews } from '@/lib/types/Field'
 import { is, isNil } from '@/lib/helpers/safe-navigation'
 import { SaveOutlined } from '@ant-design/icons'
 import { useFieldsMutation } from '@/hooks/controllers/fields'
@@ -31,7 +31,7 @@ const EditFieldComponent = (props: IProps) => {
     isEditingField,
   } = useFieldsMutation()
 
-  const field: FieldView | undefined = indicator?.fields.map(extractFieldView).find((field) => field.fieldId === Number(props.fieldId))
+  const field: FieldView | undefined = toFieldViews(indicator?.fields).find((field) => field.fieldId === Number(props.fieldId))
 
   if (isNil(field)) {
     return <Typography.Text type="warning">Could not find Field with ID {props.fieldId}</Typography.Text>

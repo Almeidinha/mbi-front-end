@@ -6,6 +6,8 @@
  * and display — each component only deals with the fields it needs.
  */
 
+import { cloneDeep } from "@/lib/helpers/safe-navigation";
+
 // Core identity and naming — every field has these
 export interface FieldCore {
   fieldId: number;
@@ -226,6 +228,18 @@ export const extractFieldView = (field: FieldDTO): FieldView => ({
   delegateOrder: field.delegateOrder,
   dependentCalculatedFields: field.dependentCalculatedFields,
 });
+
+/**
+ * Map a list of wire-format fields to focused FieldViews.
+ */
+export const toFieldViews = (fields: FieldDTO[] | undefined | null): FieldView[] =>
+  (fields ?? []).map(extractFieldView);
+
+/**
+ * Deep-cloned FieldViews for editable local copies in components.
+ */
+export const cloneFieldsAsViews = (fields: FieldDTO[] | undefined | null): FieldView[] =>
+  cloneDeep(toFieldViews(fields));
 
 /**
  * Build a FieldDTO wire format from a FieldView for sending to the API.

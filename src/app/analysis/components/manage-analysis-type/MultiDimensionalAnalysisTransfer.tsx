@@ -4,12 +4,12 @@ import ActionButtons from './ActionButtons'
 import { ExclamationCircleOutlined, MenuOutlined, StepBackwardOutlined, StepForwardOutlined } from '@ant-design/icons'
 import CustomTableHeader from '@/components/custom/custom-table-header'
 import { ColumnsType } from 'antd/es/table'
-import { FieldView, extractFieldView } from '@/lib/types/Field'
+import { FieldView, cloneFieldsAsViews } from '@/lib/types/Field'
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { CubeStackIcon, SetSquareIcon } from '@/lib/icons/customIcons'
 import { FieldTypes } from '@/lib/types/Filter'
 import ReactDragListView from 'react-drag-listview';
-import { cloneDeep, isDefined, isNil } from '@/lib/helpers/safe-navigation'
+import { isDefined, isNil } from '@/lib/helpers/safe-navigation'
 
 import './manage-analysis.type.css'
 import { DisplayLocation } from './types'
@@ -78,8 +78,7 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
   if (indicator !== syncedIndicator) {
     setSyncedIndicator(indicator)
     if (isDefined(indicator)) {
-      const next = cloneDeep(indicator.fields)
-        .map(extractFieldView)
+      const next = cloneFieldsAsViews(indicator.fields)
         .map((field) => field.defaultField === "N" ? field : {
           ...field,
           displayLocation: field.fieldType === FieldTypes.DIMENSION ? DisplayLocation.COLUMN : DisplayLocation.LINE,
