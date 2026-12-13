@@ -50,7 +50,7 @@ export const SelectConnection: React.FC = () => {
   }
 
   return <Card type="inner">
-    <Space direction="horizontal" style={{width:"100%", flexFlow:"column-reverse", marginTop: "24px"}}>
+    <Space orientation="horizontal" style={{width:"100%", flexFlow:"column-reverse", marginTop: "24px"}}>
       <Form.Item
         label="Select a Connection"
       >

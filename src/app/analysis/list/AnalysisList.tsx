@@ -117,7 +117,7 @@ const AnalysisList = () => {
 
   return <Card type='inner'>
     
-    <Space.Compact direction='vertical' className='analysis-table-list-wrapper'>
+    <Space.Compact orientation='vertical' className='analysis-table-list-wrapper'>
       
       <div className='custom-table-header'>
         <Typography.Text type='secondary' strong>

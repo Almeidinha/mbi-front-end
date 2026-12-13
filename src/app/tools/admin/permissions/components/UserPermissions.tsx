@@ -83,7 +83,7 @@ export const BIUserInterfacesPermissions: React.FC  = () => {
   }, [biInterfaces, selectedUserId])
 
   return <Card type="inner">
-    <Space direction="vertical" style={{width: "100%"}}>
+    <Space orientation="vertical" style={{width: "100%"}}>
       <Select
         options={users?.map((user) => ({
           label: `${user.firstName} ${user.lastName}`,

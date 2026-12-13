@@ -84,7 +84,7 @@ const VerticalAnalysis = (props: IProps) => {
     props.setFields(updatedFields);
   };
 
-  return <Space direction='vertical' style={{width: '100%'}}>
+  return <Space orientation='vertical' style={{width: '100%'}}>
     <Card type='inner'>
       <Table
         {...analysisTypeTableProps}

@@ -38,10 +38,10 @@ const sourceColumns: ColumnsType<FieldView> = [
     key: 'name',
     dataIndex: 'name',
     render: (text, record) => record.fieldType === FieldTypes.DIMENSION 
-    ? <Space direction='horizontal' size={6}>
+    ? <Space orientation='horizontal' size={6}>
         <CubeStackIcon style={{color:'#3377cc'}}/><Typography.Text>{text}</Typography.Text>
       </Space> 
-    : <Space direction='horizontal' size={6}>
+    : <Space orientation='horizontal' size={6}>
         <SetSquareIcon style={{color:'#3377cc'}}/><Typography.Text>{text}</Typography.Text>
       </Space>
   },
@@ -108,7 +108,7 @@ const ViewSequence = (props: IProps) => {
     handleSelector: "svg",
   };
 
-  return <Space direction='vertical' style={{width: '100%'}}>
+  return <Space orientation='vertical' style={{width: '100%'}}>
     <Card type='inner' loading={isEditingFields}>
       <CustomTableHeader title='Available Fields'>
         <ReactDragListView {...dragProps}>

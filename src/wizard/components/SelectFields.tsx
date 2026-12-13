@@ -269,15 +269,15 @@ const SelectFields: React.FC = () => {
           </Col>
           
           <Col span={4} style={{textAlign: 'center', alignContent: 'center'}}>
-            <Space split={<Divider type="horizontal" />} direction='vertical' align='center' style={{justifyContent: 'center'}}>
-              <Space direction='vertical' align='center' style={{justifyContent: 'center'}}>
+            <Space separator={<Divider type="horizontal" />} orientation='vertical' align='center' style={{justifyContent: 'center'}}>
+              <Space orientation='vertical' align='center' style={{justifyContent: 'center'}}>
                 <Button disabled={sourceKeys.length === 0} shape="round" onClick={() => copyItem(setDimensions, ColumnType.DIMENSION)} icon={<StepForwardOutlined />}/>
                 <Button disabled shape="round" icon={<FastForwardOutlined />}/>
                 <Button onClick={() => clearItems(setDimensions, setDimensionKeys)} disabled={dimensions.length === 0} shape="round" icon={<FastBackwardOutlined />}/>
                 <Button onClick={removeFromDimension} 
                   disabled={dimensionKeys.length === 0} shape="round" icon={<StepBackwardOutlined />}/>
               </Space>
-              <Space direction='vertical' align='center' style={{justifyContent: 'center'}}>
+              <Space orientation='vertical' align='center' style={{justifyContent: 'center'}}>
                 <Button disabled={sourceKeys.length === 0} shape="round" onClick={() => copyItem(setMetrics, ColumnType.METRIC)} icon={<StepForwardOutlined />}/>
                 <Button disabled shape="round" icon={<FastForwardOutlined />}/>
                 <Button onClick={() => clearItems(setMetrics, setMetricsKeys)} disabled={metrics.length === 0} shape="round" icon={<FastBackwardOutlined />}/>
@@ -288,7 +288,7 @@ const SelectFields: React.FC = () => {
           </Col>
           
           <Col span={10}>
-            <Space split={<Divider type="horizontal" />} direction='vertical'style={{width: '100%', justifyContent: 'center'}}>
+            <Space separator={<Divider type="horizontal" />} orientation='vertical'style={{width: '100%', justifyContent: 'center'}}>
               <CustomTableHeader title='Dimensions'>
                 <ReactDragListView {...dimDragProps}>
                   <Table

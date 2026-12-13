@@ -282,7 +282,7 @@ const AnalysisView = (params: IAnalysisView) => {
   }
 
   const getTitle = () => {
-    return <Space className='analysis-table-title' direction='horizontal'>
+    return <Space className='analysis-table-title' orientation='horizontal'>
       <Flex>
         <Typography.Text type='secondary' strong>{indicator?.name ?? 'Indicator'}</Typography.Text>
       </Flex>

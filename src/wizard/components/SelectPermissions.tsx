@@ -185,14 +185,14 @@ const SelectPermissions = () => {
         </Col>
 
         <Col span={4} style={{textAlign: 'center', alignContent: 'center'}}>
-          <Space split={<Divider type="horizontal" />} direction='vertical' align='center' style={{justifyContent: 'center'}}>
-            <Space direction='vertical' align='center' style={{justifyContent: 'center'}}>
+          <Space separator={<Divider type="horizontal" />} orientation='vertical' align='center' style={{justifyContent: 'center'}}>
+            <Space orientation='vertical' align='center' style={{justifyContent: 'center'}}>
               <Button disabled={isNil(selectedSourceRow)} shape="round" onClick={() => addPermissions(PermissionLevel.READ)} icon={<StepForwardOutlined />}/>
               <Button disabled shape="round" icon={<FastForwardOutlined />}/>
               <Button onClick={() => removeAllPermissions(PermissionLevel.READ)} shape="round" icon={<FastBackwardOutlined />}/>
               <Button onClick={() => removePermission(PermissionLevel.READ)} disabled={isEmpty(readKeys)} shape="round" icon={<StepBackwardOutlined />}/>
             </Space>
-            <Space direction='vertical' align='center' style={{justifyContent: 'center'}}>
+            <Space orientation='vertical' align='center' style={{justifyContent: 'center'}}>
               <Button disabled={isNil(selectedSourceRow)} shape="round" onClick={() => addPermissions(PermissionLevel.WRITE)} icon={<StepForwardOutlined />}/>
               <Button disabled shape="round" icon={<FastForwardOutlined />}/>
               <Button onClick={() => removeAllPermissions(PermissionLevel.WRITE)} shape="round" icon={<FastBackwardOutlined />}/>
@@ -202,7 +202,7 @@ const SelectPermissions = () => {
         </Col>
 
         <Col span={10} style={{padding: '0 48px'}}>
-        <Space split={<Divider type="horizontal" />} direction='vertical'style={{width: '100%', justifyContent: 'center'}}>
+        <Space separator={<Divider type="horizontal" />} orientation='vertical'style={{width: '100%', justifyContent: 'center'}}>
             <CustomTableHeader title='Read Permission'>
               <Table 
                 {...tableProps}

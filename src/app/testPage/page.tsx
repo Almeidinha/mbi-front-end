@@ -32,7 +32,7 @@ const TestPage = () => {
   }, [id, reloadTestData])
 
   return <Card title="Test old Analysis here.">
-    <Space direction='vertical' style={{width: '100%'}}>
+    <Space orientation='vertical' style={{width: '100%'}}>
       <Select options={defaultTo(analysis, []).map((ana) => ({
         label: ana.name,
         value: ana.id

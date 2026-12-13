@@ -229,7 +229,7 @@ const AnalysisFilter = (props: {indicatorId: number, onFinish?: () => void}) => 
     }))
   }
 
-  return <Space direction='vertical' style={{width: '100%'}}>
+  return <Space orientation='vertical' style={{width: '100%'}}>
     <Card loading={loadingIndFilters}
       className='filter-card'
       styles={{ body: { borderTopRightRadius: '8px', borderTopLeftRadius: '8px' } }}

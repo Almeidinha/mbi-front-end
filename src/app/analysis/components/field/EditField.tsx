@@ -173,7 +173,7 @@ const EditFieldComponent = (props: IProps) => {
         ) : null
       }
       <Form.Item wrapperCol={{ offset: 16 }}>
-        <Space direction='horizontal'>
+        <Space orientation='horizontal'>
           <Button type='default' onClick={props.onCancel}>Cancel</Button>   
           <Button
             type="primary"

@@ -17,7 +17,7 @@ interface Action {
 }
 
 const CustomTableHeader = (props: Props) => {
-  return <Space.Compact direction='vertical' className='custom-table-wrapper'>
+  return <Space.Compact orientation='vertical' className='custom-table-wrapper'>
     <div className='custom-table-title' style={props.style}>
       <Typography.Text type='secondary' strong style={props.titleStyle}>
         {props.title}

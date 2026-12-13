@@ -83,7 +83,7 @@ export const BIGroupInterfacesPermissions: React.FC  = () => {
   }, [biInterfaces, selectedGroupId])
 
   return <Card type="inner">
-    <Space direction="vertical" style={{width: "100%"}}>
+    <Space orientation="vertical" style={{width: "100%"}}>
       <Select
         options={userGroups?.map((group) => ({
           label: group.description,

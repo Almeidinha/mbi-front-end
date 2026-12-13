@@ -51,10 +51,10 @@ const destineColumns: ColumnsType<FieldView> = [
     key: 'name',
     dataIndex: 'name',
     render: (text, record) => record.fieldType === FieldTypes.DIMENSION 
-      ? <Space direction='horizontal' size={4}>
+      ? <Space orientation='horizontal' size={4}>
           <CubeStackIcon style={{color:'#3377cc'}}/><Typography.Text type={record.defaultField === 'T' ? 'danger': undefined}>{text}</Typography.Text>
         </Space> 
-      : <Space direction='horizontal' size={4}>
+      : <Space orientation='horizontal' size={4}>
           <SetSquareIcon style={{color:'#3377cc'}}/><Typography.Text type={record.defaultField === 'T' ? 'danger': undefined}>{text}</Typography.Text>
         </Space>
   },
@@ -223,7 +223,7 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
     handleSelector: "svg",
   };
 
-  return <Space direction='vertical' style={{width: '100%'}}>
+  return <Space orientation='vertical' style={{width: '100%'}}>
     <Card type="inner">
       <Col span={24}>
         <Row>
@@ -244,12 +244,12 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
               </CustomTableHeader>
           </Col>
           <Col span={2} style={{textAlign: 'center'}}>
-            <Space split={<Divider type="horizontal" />} direction='vertical' align='center' style={{height: '100%', justifyContent: 'center'}}>
-              <Space split={<Divider type="horizontal" />} direction='vertical' align='center' style={{height: '100%', justifyContent: 'center'}}>
+            <Space separator={<Divider type="horizontal" />} orientation='vertical' align='center' style={{height: '100%', justifyContent: 'center'}}>
+              <Space separator={<Divider type="horizontal" />} orientation='vertical' align='center' style={{height: '100%', justifyContent: 'center'}}>
                 <Button onClick={() => moveFieldIn(DisplayLocation.COLUMN)} type='text' shape="round" icon={<StepForwardOutlined color='#1677ff' />}/>              
                 <Button onClick={() => moveFieldOut(DisplayLocation.LINE)} type='text' shape="round" icon={<StepBackwardOutlined color='#1677ff' />}/>          
               </Space>
-              <Space split={<Divider type="horizontal" />} direction='vertical' align='center' style={{height: '100%', justifyContent: 'center'}}>
+              <Space separator={<Divider type="horizontal" />} orientation='vertical' align='center' style={{height: '100%', justifyContent: 'center'}}>
                 <Button onClick={() => moveFieldIn(DisplayLocation.LINE)} type='text' shape="round" icon={<StepForwardOutlined color='#1677ff' />}/>              
                 <Button onClick={() => moveFieldOut(DisplayLocation.COLUMN)} type='text' shape="round" icon={<StepBackwardOutlined color='#1677ff' />}/>          
               </Space>
