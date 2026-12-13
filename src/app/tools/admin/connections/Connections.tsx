@@ -132,8 +132,8 @@ const Connections = () => {
 
   const data: DataType[] = useMemo(() => {
     return defaultTo(connections, []).map((connection, index) => ({
-      key: String(connection.tenantId ?? index),
-      tenantId: connection.tenantId,
+      key: String(connection.tenantId ?? connection.id ?? index),
+      tenantId: connection.tenantId ?? connection.id,
       connectionName: connection.connectionName,
       username: connection.username,
       password: connection.password,

@@ -1,5 +1,6 @@
 export type Connection = {
-  tenantId?: string;
+  id?: string; // backend UUID primary key
+  tenantId?: string; // same UUID; normalized from id for legacy consumers
   companyId?: number;
   connectionName: string;
   databaseTypeValue: DatabaseTypes; 

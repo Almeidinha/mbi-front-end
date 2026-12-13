@@ -3,9 +3,10 @@ import { PageResult } from "@/lib/types/PageResult";
 import  AxiosClient  from "@/services/axios";
 
 // /connection/list now returns PageResult<BITenantDTO>. Unwrap content.
+// The backend UUID is `id`; normalize it to `tenantId` for existing consumers.
 export const getAllConnectionsFn = async () => {
   const response = await AxiosClient.get<PageResult<Connection>>('/connection/list', { params: { size: 1000 } })
-  return response.data.content;
+  return response.data.content.map((c) => ({ ...c, tenantId: c.tenantId ?? c.id }));
 };
 
 // Compact connection options for pickers/dropdowns (GET /connection/options).
@@ -36,5 +37,6 @@ export const addConnectionFn = async (connection: Connection) => {
 
 export const getConnectionByIdFn = async (tenantId: string) => {
   const response = await AxiosClient.get<Connection>(`/connection/${tenantId}`)
-  return response.data;
+  const c = response.data;
+  return { ...c, tenantId: c.tenantId ?? c.id };
 };

@@ -51,7 +51,7 @@ const AddEditConnection = (props: IAddEditConnection) => {
 
 
   const initialValues = {
-    tenantId: connection?.tenantId,
+    tenantId: connection?.tenantId ?? connection?.id,
     connectionName: connection?.connectionName,
     databaseTypeValue: connection?.databaseTypeValue,
     host: connection?.host,
