@@ -30,8 +30,8 @@ const TagsInput: React.FC<TagsInputProps> = ({ onChange, initialTags = [] }) => 
       onChange={handleTagsChange}
       placeholder="Enter tags"
       maxTagTextLength={10}
-      suffixIcon={null}
-      dropdownStyle={{ display: 'none' }}
+      suffix={null}
+      styles={{ popup: { root: { display: 'none' } } }}
       onInputKeyDown={handleInputKeyDown}
     >
       {tags.map(tag => (
