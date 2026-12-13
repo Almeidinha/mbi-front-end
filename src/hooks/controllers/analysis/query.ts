@@ -1,10 +1,12 @@
 import { IAnalysisResult } from "@/lib/types/Analysis";
+import { PageResult } from "@/lib/types/PageResult";
 import  AxiosClient  from "@/services/axios";
 import { AnalysisInput, BIIndDTO, BIIndSummary } from "@/wizard/types";
 
+// /indicator/list returns PageResult; unwrap content.
 export const getAnalysisDtoListFn = async () => {
-  const response = await AxiosClient.get<BIIndDTO[]>('/indicator/list');
-  return response.data;
+  const response = await AxiosClient.get<PageResult<BIIndDTO>>('/indicator/list', { params: { size: 1000 } });
+  return response.data.content;
 };
 
 export const getIndicatorListDescription = async () => {

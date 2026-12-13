@@ -1,9 +1,11 @@
 import { UserGroup } from "@/lib/types/Group";
+import { PageResult } from "@/lib/types/PageResult";
 import  AxiosClient  from "@/services/axios";
 
+// /group/all returns PageResult<BIUserGroupDTO>; unwrap content.
 export const getAllUsersGroupsFn = async () => {
-  const response = await AxiosClient.get<UserGroup[]>('/group/all');
-  return response.data;
+  const response = await AxiosClient.get<PageResult<UserGroup>>('/group/all', { params: { size: 1000 } });
+  return response.data.content;
 };
 
 export const deleteUsersGroupFn = async (groupId: number) => {

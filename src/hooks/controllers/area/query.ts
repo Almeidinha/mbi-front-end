@@ -1,10 +1,12 @@
 
 import { BIArea } from "@/lib/types/Area";
+import { PageResult } from "@/lib/types/PageResult";
 import  AxiosClient  from "@/services/axios";
 
+// /area/all returns PageResult<BIAreaDTO>; unwrap content.
 export const getAllAreasFn = async () => {
-  const response = await AxiosClient.get<BIArea[]>('/area/all');
-  return response.data;
+  const response = await AxiosClient.get<PageResult<BIArea>>('/area/all', { params: { size: 1000 } });
+  return response.data.content;
 };
 
 export const getAreaByIdFn = async (areaId: number) => {
