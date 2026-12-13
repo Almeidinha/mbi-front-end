@@ -26,6 +26,13 @@ This app talks to the MBI backend (the `mbi` Spring Boot project).
 - Node.js **>= 20.9** (developed on Node 22)
 - npm (the project ships `package-lock.json`)
 
+A `.nvmrc` is included. With [nvm](https://github.com/nvm-sh/nvm):
+
+```bash
+nvm use        # switches to the version in .nvmrc (installs it if missing)
+nvm install    # first time only
+```
+
 ## Getting started
 
 ```bash
