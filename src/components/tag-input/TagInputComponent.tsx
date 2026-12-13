@@ -4,15 +4,18 @@ import { Select } from 'antd'
 const { Option } = Select
 
 interface TagsInputProps {
+  // Controlled value (injected by antd Form.Item); falls back to internal state.
+  value?: string[]
   onChange?: (tags: string[]) => void
   initialTags?: string[]
 }
 
-const TagsInput: React.FC<TagsInputProps> = ({ onChange, initialTags = [] }) => {
-  const [tags, setTags] = useState<string[]>(initialTags)
+const TagsInput: React.FC<TagsInputProps> = ({ value, onChange, initialTags = [] }) => {
+  const [internalTags, setInternalTags] = useState<string[]>(initialTags)
+  const tags = value ?? internalTags
 
   const handleTagsChange = (selectedTags: string[]) => {
-    setTags(selectedTags)
+    setInternalTags(selectedTags)
     onChange?.(selectedTags)
   }
 

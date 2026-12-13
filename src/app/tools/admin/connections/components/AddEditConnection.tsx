@@ -2,13 +2,17 @@
 import { useConnectionMutation } from "@/hooks/controllers/connections";
 import { isDefined, isEmpty, isNil } from "@/lib/helpers/safe-navigation";
 import { Connection, DatabaseTypes, DecimalSeparator, JdbcUrl } from "@/lib/types/Connection";
-import { Button, Checkbox, Divider, Form, Input, InputNumber, Radio, Select, Typography } from "antd";
+import { Button, Checkbox, Divider, Form, Input, InputNumber, Radio, Select, Space, Typography } from "antd";
 import { useForm } from "antd/es/form/Form";
 import { SaveOutlined } from '@ant-design/icons';
 import enumToOptions from "@/lib/helpers/enumToOptions";
 import { useState } from "react";
 import TagsInput from "@/components/tag-input/TagInputComponent";
 import { spaceValidator } from "@/lib/helpers/validators";
+import { parseConnectionString } from "@/lib/helpers/jdbc-parser";
+
+const DEFAULT_DATE_FORMAT = "dd/MM/yyyy";
+const DEFAULT_DECIMAL_SEPARATOR = DecimalSeparator.DOTE;
 
 type IAddEditConnection = {
   connection?: Connection
@@ -30,6 +34,18 @@ const AddEditConnection = (props: IAddEditConnection) => {
 
   const [form] = useForm()
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [connectionString, setConnectionString] = useState("");
+  const [fillError, setFillError] = useState(false);
+
+  const handleFillFromString = () => {
+    const parsed = parseConnectionString(connectionString);
+    if (isNil(parsed.databaseTypeValue)) {
+      setFillError(true);
+      return;
+    }
+    setFillError(false);
+    form.setFieldsValue(parsed as any);
+  };
 
   const url = Form.useWatch((values) => {
 
@@ -64,8 +80,8 @@ const AddEditConnection = (props: IAddEditConnection) => {
     informixOnline: connection?.informixOnline,
     port: connection?.port,
     sid: connection?.sid,
-    dateFormat: connection?.dateFormat,
-    decimalSeparator: connection?.decimalSeparator,
+    dateFormat: connection?.dateFormat ?? DEFAULT_DATE_FORMAT,
+    decimalSeparator: connection?.decimalSeparator ?? DEFAULT_DECIMAL_SEPARATOR,
     password: connection?.password,
     username: connection?.username,
     url: connection?.url,
@@ -98,6 +114,19 @@ const AddEditConnection = (props: IAddEditConnection) => {
       labelAlign="start"
     >
       <Input disabled variant="borderless"/>
+    </Form.Item>
+    <Form.Item label="Connection String" labelAlign="start">
+      <Space.Compact style={{ width: '100%' }}>
+        <Input
+          value={connectionString}
+          onChange={(e) => setConnectionString(e.target.value)}
+          placeholder="Paste a JDBC URL to auto-fill the fields below"
+        />
+        <Button onClick={handleFillFromString} disabled={isEmpty(connectionString)}>
+          Fill
+        </Button>
+      </Space.Compact>
+      {fillError && <Typography.Text type="danger">Could not recognize the connection string.</Typography.Text>}
     </Form.Item>
     <Form.Item
       label="Connection Name"
@@ -246,7 +275,7 @@ const AddEditConnection = (props: IAddEditConnection) => {
           name="extraProperties"
           labelAlign="start"
         >
-          <TagsInput initialTags={initialValues.extraProperties} />
+          <TagsInput />
         </Form.Item>
         ) : null
       }
