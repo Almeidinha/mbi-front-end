@@ -5,6 +5,7 @@ import { FastBackwardOutlined, FastForwardOutlined, StepBackwardOutlined, StepFo
 import { Button, Card, Col, Divider, Row, Space, Table } from 'antd'
 import { ColumnsType } from 'antd/es/table'
 import { useWizardStore } from '../store/wizardStore'
+import { useShallow } from 'zustand/react/shallow'
 import { PermissionLevel, PermissionType } from '../types'
 import { useState } from 'react'
 import CustomTableHeader from '@/components/custom/custom-table-header'
@@ -49,10 +50,10 @@ const SelectPermissions = () => {
   const {
     permissions,
     setPermissions
-  } = useWizardStore((state: any) => ({
+  } = useWizardStore(useShallow((state: any) => ({
     permissions: state.permissions,
     setPermissions: state.setPermissions,
-  }))
+  })))
 
   const [readKeys, setReadKeys] = useState<string[]>([])
   const [writeKeys, setWriteKeys] = useState<string[]>([])

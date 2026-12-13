@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import { useShallow } from "zustand/react/shallow";
 import { IndicatorDTO } from "@/lib/types/Analysis";
 import { FilterType, FiltersDTO } from "@/lib/types/Filter";
 import {
@@ -106,14 +107,16 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
 }));
 
 // Selector helpers
+// useShallow prevents the v5 "getSnapshot should be cached" loop for
+// selectors that return a new object on each call.
 export const useAnalysisIndicator = () =>
-  useAnalysisStore((state) => ({
+  useAnalysisStore(useShallow((state) => ({
     indicator: state.indicator,
     setIndicator: state.setIndicator,
-  }));
+  })));
 
 export const useAnalysisFilters = () =>
-  useAnalysisStore((state) => ({
+  useAnalysisStore(useShallow((state) => ({
     filters: state.filters,
     setFilters: state.setFilters,
     synchronized: state.synchronized,
@@ -123,4 +126,4 @@ export const useAnalysisFilters = () =>
     updateEditingFilter: state.updateEditingFilter,
     updateDimensionFilter: state.updateDimensionFilter,
     updateMetricFilter: state.updateMetricFilter,
-  }));
+  })));

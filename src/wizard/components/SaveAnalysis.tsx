@@ -4,6 +4,7 @@ import { Button, Card, Col, Form, Input, Modal, Row, Select } from 'antd'
 import { useForm } from 'antd/es/form/Form'
 import React, { useEffect } from 'react'
 import { useWizardStore } from '../store/wizardStore'
+import { useShallow } from 'zustand/react/shallow'
 import { QuestionCircleOutlined, SaveOutlined } from '@ant-design/icons'
 import { AnalysisInput } from '../types'
 import { AggregationType, AnalyticType, Endpoint, FieldType, LinkDict, TableDict, UserDataType } from '@/ERDEngine/types'
@@ -51,26 +52,27 @@ const SaveAnalysis = () => {
     setAnalysisName,
     dimensions,
     metrics,
-    tableList,
+    tableDict,
     linkDict,
     permissions,
     tenantId,
     dbAnalysis,
     setDbAnalysis
-  } = useWizardStore((state: any) => ({
+  } = useWizardStore(useShallow((state: any) => ({
     areaId: state.areaId,
     setAreaId: state.setAreaId,
     analysisName: state.analysisName,
     setAnalysisName: state.setAnalysisName,
     dimensions: state.dimensions,
     metrics: state.metrics,
-    tableList: Object.values(state.tableDict) as TableDict[],
+    tableDict: state.tableDict,
     linkDict: state.linkDict,
     permissions: state.permissions,
     tenantId: state.connection?.tenantId,
     dbAnalysis: state.dbAnalysis,
     setDbAnalysis: state.setDbAnalysis,
-  }));
+  })));
+  const tableList = Object.values(tableDict) as TableDict[];
 
   const user = useCurrentUserStore((state) => state.user);
 

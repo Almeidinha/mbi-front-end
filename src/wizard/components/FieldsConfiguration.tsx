@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useWizardStore } from '../store/wizardStore'
+import { useShallow } from 'zustand/react/shallow'
 import { Card, Col, Form, Input, Row, Select, Space, Switch, Table, Typography } from 'antd'
 import { ColumnsType } from 'antd/es/table'
 import { AggregationType, AnalyticType, FieldType, UserDataType } from '@/ERDEngine/types'
@@ -34,12 +35,12 @@ const FieldsConfiguration: React.FC = () => {
     dimensions,
     setMetrics,
     setDimensions
-  } = useWizardStore((state: any) => ({
+  } = useWizardStore(useShallow((state: any) => ({
     metrics: state.metrics,
     dimensions: state.dimensions,
     setMetrics: state.setMetrics,
     setDimensions: state.setDimensions,
-  }))
+  })))
   
    
   const [selectedKeys, setSelectedKeys] = useState<string[]>([])

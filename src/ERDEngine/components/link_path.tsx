@@ -1,4 +1,5 @@
 import { useWizardStore } from "@/wizard/store/wizardStore";
+import { useShallow } from "zustand/react/shallow";
 import {
   commentHeight,
   fieldHeight,
@@ -22,7 +23,7 @@ interface IProps {
 const LinkPath: React.FC<IProps> = memo((props) => {
 
   const { link, setEditingLink } = props;
-  const { tableDict } = useWizardStore((state: any) => ({ tableDict: state.tableDict }));
+  const { tableDict } = useWizardStore(useShallow((state: any) => ({ tableDict: state.tableDict })));
 
   const handlerContextMenu = useCallback((e: React.MouseEvent) => {
     e.preventDefault();

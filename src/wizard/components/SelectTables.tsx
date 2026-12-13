@@ -1,4 +1,5 @@
 import { useWizardStore } from "@/wizard/store/wizardStore";
+import { useShallow } from "zustand/react/shallow";
 import { Card } from "antd";
 import { defaultTo, isEmpty } from "lodash";
 import { useState } from "react";
@@ -10,13 +11,13 @@ import useTableModel from "@/ERDEngine/hooks/table-model";
 
 const SelectTables: React.FC = () => {
 
-  const { tenantId, databaseTableList, setDatabaseTableList, setMetrics, setDimensions } = useWizardStore((state: any) => ({
+  const { tenantId, databaseTableList, setDatabaseTableList, setMetrics, setDimensions } = useWizardStore(useShallow((state: any) => ({
     tenantId: state.connection?.tenantId,
     databaseTableList: state.databaseTableList,
     setDatabaseTableList: state.setDatabaseTableList,
     setMetrics: state.setMetrics,
     setDimensions: state.setDimensions,
-  }));
+  })));
 
   const {
     removeTable

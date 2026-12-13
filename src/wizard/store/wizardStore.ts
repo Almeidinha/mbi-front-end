@@ -2,6 +2,7 @@
 
 import { Connection } from "@/lib/types/Connection";
 import { create } from "zustand";
+import { useShallow } from "zustand/react/shallow";
 import { AnalysisInput, DatabaseColumn, DatabaseTable, Permission } from "../types";
 import { FieldType, LinkDictState, TableDictState } from "@/ERDEngine/types";
 
@@ -114,25 +115,30 @@ export const useWizardStore = create<WizardState>((set) => ({
 }));
 
 // Selector helpers for common patterns
+// useShallow is required in Zustand v5 when a selector returns a new object,
+// otherwise useSyncExternalStore loops ("getSnapshot should be cached").
 export const useWizardConnection = () =>
-  useWizardStore((state) => ({
+  useWizardStore(useShallow((state) => ({
     connection: state.connection,
     setConnection: state.setConnection,
-  }));
+  })));
 
-export const useWizardTables = () =>
-  useWizardStore((state) => ({
+export const useWizardTables = () => {
+  const state = useWizardStore(useShallow((state) => ({
     databaseTableList: state.databaseTableList,
     setDatabaseTableList: state.setDatabaseTableList,
-    tableList: Object.values(state.tableDict) as import("@/ERDEngine/types").TableDict[],
     tableDict: state.tableDict,
     setTableDict: state.setTableDict,
     linkDict: state.linkDict,
     setLinkDict: state.setLinkDict,
-  }));
+  })));
+  // Derived outside the selector: a new array inside the selector would defeat
+  // useShallow (it compares one level deep) and loop.
+  return { ...state, tableList: Object.values(state.tableDict) as import("@/ERDEngine/types").TableDict[] };
+};
 
 export const useWizardAnalysis = () =>
-  useWizardStore((state) => ({
+  useWizardStore(useShallow((state) => ({
     metrics: state.metrics,
     setMetrics: state.setMetrics,
     dimensions: state.dimensions,
@@ -141,10 +147,10 @@ export const useWizardAnalysis = () =>
     setPermissions: state.setPermissions,
     dbAnalysis: state.dbAnalysis,
     setDbAnalysis: state.setDbAnalysis,
-  }));
+  })));
 
 export const useWizardUI = () =>
-  useWizardStore((state) => ({
+  useWizardStore(useShallow((state) => ({
     box: state.box,
     setBox: state.setBox,
     theme: state.theme,
@@ -160,6 +166,6 @@ export const useWizardUI = () =>
     metrics: state.metrics,
     dimensions: state.dimensions,
     permissions: state.permissions,
-  }));
+  })));
 
 export const useWizardTenantId = () => useWizardStore((state) => state.connection?.tenantId);

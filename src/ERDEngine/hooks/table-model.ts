@@ -9,6 +9,7 @@ import {
 } from "../config/settings";
 
 import { useWizardStore } from "@/wizard/store/wizardStore";
+import { useShallow } from "zustand/react/shallow";
 import { TableDict } from "../types";
 
 type TableModel = {
@@ -44,12 +45,13 @@ const calcTableXY = (box: { x: number; y: number }, tables: TableDict[], start: 
 export { calcTableXY };
 
 const useTableModel: () => TableModel = () => {
-  const { tableList, setTableDict, setLinkDict, box } = useWizardStore((state: any) => ({
-    tableList: Object.values(state.tableDict) as TableDict[],
+  const { tableDict, setTableDict, setLinkDict, box } = useWizardStore(useShallow((state: any) => ({
+    tableDict: state.tableDict,
     setTableDict: state.setTableDict,
     setLinkDict: state.setLinkDict,
     box: state.box,
-  }));
+  })));
+  const tableList = Object.values(tableDict) as TableDict[];
 
   const updateGraph = async () => {
     try {

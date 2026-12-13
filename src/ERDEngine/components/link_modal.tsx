@@ -1,4 +1,5 @@
 import { useWizardStore } from "@/wizard/store/wizardStore";
+import { useShallow } from "zustand/react/shallow";
 import { Endpoint } from "../types";
 import { Button, Modal, Popconfirm, Space } from "antd";
 
@@ -9,7 +10,7 @@ interface LinkModalProps {
 
 const LinkModal: React.FC<LinkModalProps> = (props) => {
   
-  const { setLinkDict } = useWizardStore((state: any) => ({ setLinkDict: state.setLinkDict }));
+  const { setLinkDict } = useWizardStore(useShallow((state: any) => ({ setLinkDict: state.setLinkDict })));
 
   const { editingLink, setEditingLink } = props;
 

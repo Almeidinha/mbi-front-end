@@ -8,6 +8,7 @@ import { defaultTo, isEmpty } from "lodash";
 import { Endpoint, Fk, Field, LinkDict, TableDict, LinkDictState } from "../types";
 import { isNil } from "@/lib/helpers/safe-navigation";
 import { useWizardStore } from "@/wizard/store/wizardStore";
+import { useShallow } from "zustand/react/shallow";
 import { DatabaseTable } from "@/wizard/types";
 import '../erdeengine.css'
 import { nanoid } from "nanoid";
@@ -50,22 +51,23 @@ const hasLink = (links: LinkDict[], pkTableId: StrNotNull, pkFieldId: StrNotNull
 export const ERDGraph: React.FC<ERDGraphProps> = ({ databaseTableList }) => {
 
   const {
-    tableList,
+    tableDict,
     setTableDict,
     linkDict,
     setLinkDict,
     box,
     setBox,
     theme,
-  } = useWizardStore((state: any) => ({
-    tableList: Object.values(state.tableDict) as TableDict[],
+  } = useWizardStore(useShallow((state: any) => ({
+    tableDict: state.tableDict,
     setTableDict: state.setTableDict,
     linkDict: state.linkDict,
     setLinkDict: state.setLinkDict,
     box: state.box,
     setBox: state.setBox,
     theme: state.theme,
-  }));
+  })));
+  const tableList = Object.values(tableDict) as TableDict[];
 
   const { calcXY } = useTableModel();
 

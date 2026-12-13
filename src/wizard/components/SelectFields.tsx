@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useWizardStore } from '../store/wizardStore'
+import { useShallow } from 'zustand/react/shallow'
 import { Button, Card, Col, Divider, Flex, Row, Space, Table, Tooltip, Typography, notification } from 'antd'
 import { ColumnsType } from 'antd/es/table'
 import { DeleteRowOutlined, FastBackwardOutlined, FastForwardOutlined, MenuOutlined, MinusOutlined, StepBackwardOutlined, StepForwardOutlined, TableOutlined } from '@ant-design/icons'
@@ -70,18 +71,19 @@ const destineColumns: ColumnsType<FieldType> = [
 const SelectFields: React.FC = () => {
 
   const {
-    tableList,
+    tableDict,
     metrics, 
     setMetrics, 
     dimensions, 
     setDimensions
-  } = useWizardStore((state: any) => ({
-    tableList: Object.values(state.tableDict) as TableDict[],
+  } = useWizardStore(useShallow((state: any) => ({
+    tableDict: state.tableDict,
     metrics: state.metrics,
     setMetrics: state.setMetrics,
     dimensions: state.dimensions,
     setDimensions: state.setDimensions,
-  }))
+  })))
+  const tableList = Object.values(tableDict) as TableDict[]
 
   const [sourceKeys, setSourceKeys] = useState<string[]>([])
   const [dimensionKeys, setDimensionKeys] = useState<string[]>([])

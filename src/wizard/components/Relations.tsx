@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo } from 'react'
 import { Spin } from 'antd';
 import { useWizardStore } from '../store/wizardStore'
+import { useShallow } from 'zustand/react/shallow'
 import { isDefined, isEmpty, isNil } from '@/lib/helpers/safe-navigation'
 import { useDatabaseTablesFullInfoQuery } from '@/hooks/controllers/databaseInfo';
 import { ERDGraph } from '@/ERDEngine/graph';
@@ -11,10 +12,10 @@ const Relations: React.FC = () => {
   const {
     tenantId,
     databaseTableList,
-  } = useWizardStore((state: any) => ({
+  } = useWizardStore(useShallow((state: any) => ({
     tenantId: state.connection?.tenantId,
     databaseTableList: state.databaseTableList,
-  }))
+  })))
 
   const {
     tables,
