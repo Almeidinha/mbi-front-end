@@ -63,14 +63,14 @@ const AddEditUser = (props: IAddEditUserProps) => {
     <Form.Item
       label="User Id"
       name="id"
-      labelAlign="left"
+      labelAlign="start"
     >
       <Input disabled variant="borderless"/>
     </Form.Item>
     <Form.Item
       label="First Name"
       name="firstName"
-      labelAlign="left"
+      labelAlign="start"
       rules={[{ required: true, message: 'Please input user first name!' }]}
     >
       <Input/>
@@ -78,7 +78,7 @@ const AddEditUser = (props: IAddEditUserProps) => {
     <Form.Item
       label="Last Name"
       name="lastName"
-      labelAlign="left"
+      labelAlign="start"
       rules={[{ required: true, message: 'Please input user last name!' }]}
     >
       <Input/>
@@ -86,7 +86,7 @@ const AddEditUser = (props: IAddEditUserProps) => {
     <Form.Item
       label="Email"
       name="email"
-      labelAlign="left"
+      labelAlign="start"
       rules={[{ required: true, message: 'Please input user email!' }]}
     >
       <Input type="email"/>
@@ -95,7 +95,7 @@ const AddEditUser = (props: IAddEditUserProps) => {
     <Form.Item
       label="User Group"
       name="userGroupId"
-      labelAlign="left"
+      labelAlign="start"
       rules={[{ required: true, message: 'Please select the user group!' }]}
     >
       <Select

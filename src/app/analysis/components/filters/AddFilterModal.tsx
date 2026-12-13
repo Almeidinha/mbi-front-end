@@ -131,7 +131,7 @@ const AddFilterModal = (props: IFilterModal) => {
         <Form.Item 
           label="Conector"
           name="connector"
-          labelAlign="left"
+          labelAlign="start"
           rules={[{ required: true, message: 'Selecione um conector' }]}
         >
           <Select 
@@ -145,7 +145,7 @@ const AddFilterModal = (props: IFilterModal) => {
       <Form.Item 
         label="Campo"
         name="field"
-        labelAlign="left"
+        labelAlign="start"
         rules={[{ required: true, message: 'Selecione um campo' }]}
       >
         <Select 
@@ -157,7 +157,7 @@ const AddFilterModal = (props: IFilterModal) => {
       <Form.Item 
         label="Operador"
         name="operator"
-        labelAlign="left"
+        labelAlign="start"
         rules={[{ required: true, message: 'Selecione um operador' }]}
       >
         <Select options={enumToOptions(OperatorTypeValues, getDisabledOperators())} />
@@ -165,7 +165,7 @@ const AddFilterModal = (props: IFilterModal) => {
       <Form.Item 
         label="Valor"
         name="value"
-        labelAlign="left"
+        labelAlign="start"
         rules={[{ required: true, message: 'Digite um valor' }]}
       >
         <Input.Search type="text" allowClear />

@@ -155,7 +155,7 @@ const FieldsConfiguration: React.FC = () => {
         >
           <Form.Item
             label="Nome"
-            labelAlign="left"
+            labelAlign="start"
           >
             {
               selectedField && <Typography.Text type='secondary' style={{marginLeft: '11px'}}>
@@ -166,7 +166,7 @@ const FieldsConfiguration: React.FC = () => {
           </Form.Item>
           <Form.Item
             label="Tipo Campo"
-            labelAlign="left"
+            labelAlign="start"
           >
             {
               selectedField && <Typography.Text type='secondary' style={{marginLeft: '11px'}}>
@@ -177,21 +177,21 @@ const FieldsConfiguration: React.FC = () => {
           <Form.Item
             label="Titulo"
             name="title"
-            labelAlign="left"
+            labelAlign="start"
           >
             <Input placeholder="Titulo" />
           </Form.Item>
           <Form.Item
             label="Apelido"
             name="nickname"
-            labelAlign="left"
+            labelAlign="start"
           >
             <Input placeholder="Apelido" />
           </Form.Item>
           <Form.Item
             label="Tipo customizado"
             name="userDataType"
-            labelAlign="left"
+            labelAlign="start"
             hidden={selectedField?.analyticType === AnalyticType.METRIC || isNil(selectedField)}
           >
             <Select options={enumToOptions(UserDataType)} placeholder="Tipo customizado"/>
@@ -199,21 +199,21 @@ const FieldsConfiguration: React.FC = () => {
           <Form.Item
             label="Tipo Agregação"
             name="aggregationType"
-            labelAlign="left"
+            labelAlign="start"
           >
             <Select options={enumToOptions(AggregationType)} placeholder="Tipo Agregação"/>
           </Form.Item>
           <Form.Item
             label="Ordem de Visualização"
             name="visualizationOrder"
-            labelAlign="left"
+            labelAlign="start"
           >
             <Input disabled variant="borderless"/>
           </Form.Item>
           <Form.Item
             label="Nivel Drill Dowm"
             name="drillDownLevel"
-            labelAlign="left"
+            labelAlign="start"
             hidden={selectedField?.analyticType === AnalyticType.METRIC || isNil(selectedField)}
           >
             <Input disabled variant="borderless"/>
@@ -221,14 +221,14 @@ const FieldsConfiguration: React.FC = () => {
           <Form.Item
             label="Visivel inicialmente"
             name="initiallyVisible"
-            labelAlign="left"
+            labelAlign="start"
           >
             <Switch/>
           </Form.Item>
           <Form.Item
             label="Tem Totalização"
             name="hasTotalField"
-            labelAlign="left"
+            labelAlign="start"
             hidden={selectedField?.analyticType === AnalyticType.DIMENSION || isNil(selectedField)}
           >
             <Switch/>
@@ -236,7 +236,7 @@ const FieldsConfiguration: React.FC = () => {
           <Form.Item
             label="Vertical Analysis?"
             name="vertical"
-            labelAlign="left"
+            labelAlign="start"
             hidden={selectedField?.analyticType === AnalyticType.DIMENSION || isNil(selectedField)}
           >
             <Switch/>

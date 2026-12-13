@@ -94,14 +94,14 @@ const AddEditConnection = (props: IAddEditConnection) => {
     <Form.Item
       label="Connection Id"
       name="tenantId"
-      labelAlign="left"
+      labelAlign="start"
     >
       <Input disabled variant="borderless"/>
     </Form.Item>
     <Form.Item
       label="Connection Name"
       name="connectionName"
-      labelAlign="left"
+      labelAlign="start"
       rules={[{ required: true, message: 'Please input connection name!' }]}
     >
       <Input placeholder="Input connection name" />
@@ -109,7 +109,7 @@ const AddEditConnection = (props: IAddEditConnection) => {
     <Form.Item
       label="Database Type"
       name="databaseTypeValue"
-      labelAlign="left"
+      labelAlign="start"
       rules={[{ required: true, message: 'Please select connection database type!' }]}
     >
       <Select options={enumToOptions(DatabaseTypes)} placeholder="Select Database Type" />
@@ -117,7 +117,7 @@ const AddEditConnection = (props: IAddEditConnection) => {
     <Form.Item
       label="Host"
       name="host"
-      labelAlign="left"
+      labelAlign="start"
       rules={[{ required: true, message: 'Please input connection host!' }, {validator: spaceValidator}]}
     >
       <Input placeholder="Input the host server" onChange={(e) => {
@@ -133,7 +133,7 @@ const AddEditConnection = (props: IAddEditConnection) => {
           <Form.Item
             label="Serviço"
             name="service"
-            labelAlign="left"
+            labelAlign="start"
             rules={[{ required: true, message: 'Please input connection service!' }, {validator: spaceValidator}]}
           >
             <Input placeholder="Input the Service name" />
@@ -150,7 +150,7 @@ const AddEditConnection = (props: IAddEditConnection) => {
           <Form.Item
             label="Informix Server"
             name="informixServer"
-            labelAlign="left"
+            labelAlign="start"
             rules={[{ required: true, message: 'Please input connection informix server!' }, {validator: spaceValidator}]}
           >
             <Input placeholder="Input the Informix Server name" />
@@ -167,7 +167,7 @@ const AddEditConnection = (props: IAddEditConnection) => {
           <Form.Item
             label="Instância"
             name="instance"
-            labelAlign="left"
+            labelAlign="start"
             rules={[{validator: spaceValidator}]}
           >
             <Input placeholder="Input the host server" />
@@ -188,7 +188,7 @@ const AddEditConnection = (props: IAddEditConnection) => {
           <Form.Item
             label="Porta"
             name="port"
-            labelAlign="left"
+            labelAlign="start"
             rules={[{ 
               required: getFieldValue('databaseTypeValue') === DatabaseTypes.ORACLE || getFieldValue('databaseTypeValue') === DatabaseTypes.MYSQL 
                 || getFieldValue('databaseTypeValue') === DatabaseTypes.POSTGRE || getFieldValue('databaseTypeValue') === DatabaseTypes.OPENEDGE, 
@@ -209,7 +209,7 @@ const AddEditConnection = (props: IAddEditConnection) => {
           <Form.Item
             label="SID"
             name="sid"
-            labelAlign="left"
+            labelAlign="start"
             rules={[{ required: true, message: 'Please input connection database!' }, {validator: spaceValidator}]}
           >
             <Input placeholder="Input the host server" />
@@ -226,7 +226,7 @@ const AddEditConnection = (props: IAddEditConnection) => {
           <Form.Item
             label="Database Name"
             name="databaseName"
-            labelAlign="left"
+            labelAlign="start"
             rules={[{ required: true, message: 'Please input connection database!' }, {validator: spaceValidator}]}
           >
             <Input placeholder="Input the connection database" />
@@ -243,7 +243,7 @@ const AddEditConnection = (props: IAddEditConnection) => {
           <Form.Item
           label="Extra Properties"
           name="extraProperties"
-          labelAlign="left"
+          labelAlign="start"
         >
           <TagsInput initialTags={initialValues.extraProperties} />
         </Form.Item>
@@ -253,7 +253,7 @@ const AddEditConnection = (props: IAddEditConnection) => {
     <Form.Item
       label="Date Format"
       name="dateFormat"
-      labelAlign="left"
+      labelAlign="start"
       rules={[{ required: true, message: 'Please input connection date format!' }, {validator: spaceValidator}]}
     >
       <Input placeholder="Input the host server" />
@@ -261,7 +261,7 @@ const AddEditConnection = (props: IAddEditConnection) => {
     <Form.Item
       label="Decimal Separator"
       name="decimalSeparator"
-      labelAlign="left"
+      labelAlign="start"
       rules={[{ required: true, message: 'Please input connection decimal separator!' }]}
     >
       <Radio.Group>
@@ -278,7 +278,7 @@ const AddEditConnection = (props: IAddEditConnection) => {
           <Form.Item
             label="Informix Online"
             name="informixOnline"
-            labelAlign="left"
+            labelAlign="start"
             valuePropName="checked"
           >
              <Checkbox />
@@ -290,7 +290,7 @@ const AddEditConnection = (props: IAddEditConnection) => {
     <Form.Item
       label="User Name"
       name="username"
-      labelAlign="left"
+      labelAlign="start"
       rules={[{ required: true, message: 'Please input connection username!'}, {validator: spaceValidator}]}
     >
       <Input placeholder="Input Database login" />
@@ -298,7 +298,7 @@ const AddEditConnection = (props: IAddEditConnection) => {
     <Form.Item
       label="Password"
       name="password"
-      labelAlign="left"
+      labelAlign="start"
       rules={[{ required: true, message: 'Please input connection password!' }]}
     >
       <Input.Password

@@ -262,7 +262,7 @@ const SaveAnalysis = () => {
           <Form.Item
             label="Area"
             name="areaId"
-            labelAlign="left"
+            labelAlign="start"
             rules={[{ required: true, message: 'Please select area!' }]}
           >
             <Select  options={defaultTo(areas, []).map((area) => ({
@@ -276,7 +276,7 @@ const SaveAnalysis = () => {
           <Form.Item
             label="Analysis Name"
             name="analysisName"
-            labelAlign="left"
+            labelAlign="start"
             rules={[{ required: true, message: 'Please input analysis name!' }]}
           >
             <Input onChange={debounce(onInputChange, 500)}/>

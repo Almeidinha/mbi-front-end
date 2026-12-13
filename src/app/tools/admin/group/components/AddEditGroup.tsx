@@ -59,14 +59,14 @@ const AddEditGroup = (props: IAddEditGroupProps) => {
       <Form.Item
         label="Group Id"
         name="id"
-        labelAlign="left"
+        labelAlign="start"
       >
         <Input disabled variant="borderless"/>
       </Form.Item>
       <Form.Item
         label="Name"
         name="name"
-        labelAlign="left"
+        labelAlign="start"
         rules={[{ required: true, message: 'Please input group name!' }]}
       >
         <Input/>
@@ -74,7 +74,7 @@ const AddEditGroup = (props: IAddEditGroupProps) => {
       <Form.Item
         label="Description"
         name="description"
-        labelAlign="left"
+        labelAlign="start"
         rules={[{ required: true, message: 'Please input group description!' }]}
       >
         <Input/>
@@ -82,7 +82,7 @@ const AddEditGroup = (props: IAddEditGroupProps) => {
       <Form.Item
         label="Role Code"
         name="roleCode"
-        labelAlign="left"
+        labelAlign="start"
         rules={[{ required: true, message: 'Please input group role code!' }]}
       >
         <Select options={enumToOptions(RoleCode)} placeholder="Select Role Code" />

@@ -40,28 +40,28 @@ const UserData = (props: IProps) => {
           <Form.Item
             label="User Id"
             name="id"
-            labelAlign="left"
+            labelAlign="start"
           >
             <Input disabled variant="borderless"/>
           </Form.Item>
           <Form.Item
             label="First Name"
             name="firstName"
-            labelAlign="left"
+            labelAlign="start"
           >
             <Input variant="borderless"/>
           </Form.Item>
           <Form.Item
             label="Last Name"
             name="lastName"
-            labelAlign="left"
+            labelAlign="start"
           >
             <Input variant="borderless"/>
           </Form.Item>
           <Form.Item
             label="Email"
             name="email"
-            labelAlign="left"
+            labelAlign="start"
           >
             <Input type="email" variant="borderless"/>
           </Form.Item>
@@ -69,7 +69,7 @@ const UserData = (props: IProps) => {
           <Form.Item
             label="User Group"
             name="userGroupId"
-            labelAlign="left"
+            labelAlign="start"
           >
             <Input variant="borderless"/>
           </Form.Item>

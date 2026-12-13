@@ -107,7 +107,7 @@ const EditFieldComponent = (props: IProps) => {
       <Form.Item 
         label="Título"
         name="title"
-        labelAlign="left"
+        labelAlign="start"
         rules={[{ required: true, message: 'Digite um título' }]}
       >
         <Input type="text" allowClear />          
@@ -117,7 +117,7 @@ const EditFieldComponent = (props: IProps) => {
         <Form.Item 
           label="Tipo do Campo"
           name="fieldType"
-          labelAlign="left"
+          labelAlign="start"
         >
           <Select options={enumToOptions(FieldTypes)} disabled={getFieldValue('dataType') !== 'N' } />
         </Form.Item>
@@ -126,21 +126,21 @@ const EditFieldComponent = (props: IProps) => {
       <Form.Item 
         label="Tipo Dado"
         name="dataType"
-        labelAlign="left"
+        labelAlign="start"
       >
         <Select options={enumToOptions(FieldDataTypes)} onChange={handleTypeChange} />
       </Form.Item>
       <Form.Item 
         label="Mostrar"
         name="defaultField"
-        labelAlign="left"
+        labelAlign="start"
       >
         <Select options={enumToOptions(FieldDefaultValues)} />
       </Form.Item>
       <Form.Item 
         label="Largura Coluna"
         name="columnWidth"
-        labelAlign="left"
+        labelAlign="start"
         rules={[
           { required: true, message: 'Digite um valor' }
         ]}
@@ -150,14 +150,14 @@ const EditFieldComponent = (props: IProps) => {
       <Form.Item 
         label="Alinhamento Coluna"
         name="columnAlignment"
-        labelAlign="left"
+        labelAlign="start"
       >
         <Select options={enumToOptions(FieldColumnAlignment)} />
       </Form.Item>
       <Form.Item 
         label="Mascara Data"
         name="dateMask"
-        labelAlign="left"
+        labelAlign="start"
         >
           <Input type="text" allowClear />
       </Form.Item>
@@ -166,7 +166,7 @@ const EditFieldComponent = (props: IProps) => {
         <Form.Item 
           label="Aggregate and Order by"
           name="delegateOrder"
-          labelAlign="left"
+          labelAlign="start"
         >
           <Select options={getDelegateOrderFields()} placeholder="Sem configuraçao" allowClear />
         </Form.Item>
