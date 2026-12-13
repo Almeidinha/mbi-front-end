@@ -1,24 +1,5 @@
 import axios from "axios";
 
-type ApiError = {
-  error: string;
-  message: string;
-  path: number;
-  status: string;
-  trace: string;
-};
-
-function isApiErrorResponse(res: any): res is ApiError {
-  return (
-    res &&
-    "error" in res &&
-    "message" in res &&
-    "path" in res &&
-    "status" in res &&
-    "trace" in res
-  );
-}
-
 export const handleErrorMessage = (error: unknown) => {
   
   if (!axios.isAxiosError(error)) {
@@ -29,11 +10,16 @@ export const handleErrorMessage = (error: unknown) => {
     return error.message;
   }
 
-  if (!isApiErrorResponse(error.response.data)) {
-    return error.message;
+  const data = error.response.data as any;
+
+  // Backend error bodies vary: {error, code}, {message, ...}, {title, detail}.
+  if (data && typeof data === "object") {
+    const message = data.message ?? data.error ?? data.detail ?? data.title;
+    const code = data.code ? ` (${data.code})` : "";
+    if (typeof message === "string" && message.length > 0) {
+      return `${message}${code}`;
+    }
   }
 
-  const message = error.response.data.message;
-
-  return message
+  return error.message;
 };

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseConnectionString } from '@/lib/helpers/jdbc-parser';
+import { parseConnectionString, buildJdbcUrl } from '@/lib/helpers/jdbc-parser';
 import { DatabaseTypes } from '@/lib/types/Connection';
 
 describe('parseConnectionString', () => {
@@ -88,5 +88,41 @@ describe('parseConnectionString', () => {
       databaseName: 'prod',
       extraProperties: ['user=x'],
     });
+  });
+});
+
+describe('buildJdbcUrl', () => {
+  it('returns "" without a database type', () => {
+    expect(buildJdbcUrl({ host: 'h' })).toBe('');
+  });
+
+  it('builds MySQL', () => {
+    expect(buildJdbcUrl({ databaseTypeValue: DatabaseTypes.MYSQL, host: 'h', port: 3306, databaseName: 'db', extraProperties: ['a=1'] }))
+      .toBe('jdbc:mysql://h:3306/db?a=1');
+  });
+
+  it('builds Oracle in the service form the backend requires', () => {
+    expect(buildJdbcUrl({ databaseTypeValue: DatabaseTypes.ORACLE, host: 'h', port: 1521, service: 'svc' }))
+      .toBe('jdbc:oracle:thin:@//h:1521/svc');
+  });
+
+  it('falls back to sid for Oracle', () => {
+    expect(buildJdbcUrl({ databaseTypeValue: DatabaseTypes.ORACLE, host: 'h', port: 1521, sid: 'ORCL' }))
+      .toBe('jdbc:oracle:thin:@//h:1521/ORCL');
+  });
+
+  it('builds Informix with the // prefix', () => {
+    expect(buildJdbcUrl({ databaseTypeValue: DatabaseTypes.INFORMIX, host: 'h', port: 9088, databaseName: 'db' }))
+      .toBe('jdbc:informix-sqli://h:9088/db');
+  });
+
+  it('builds MSSQL with instance and databaseName', () => {
+    expect(buildJdbcUrl({ databaseTypeValue: DatabaseTypes.MSSQL, host: 'h', instance: 'INST', port: 1433, databaseName: 'db' }))
+      .toBe('jdbc:sqlserver://h\\INST:1433;databaseName=db');
+  });
+
+  it('round-trips host/port/database through parse -> build', () => {
+    const parsed = parseConnectionString('jdbc:postgresql://pg:5432/shop');
+    expect(buildJdbcUrl(parsed)).toBe('jdbc:postgresql://pg:5432/shop');
   });
 });

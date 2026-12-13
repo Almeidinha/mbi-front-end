@@ -139,3 +139,47 @@ export const parseConnectionString = (input: string): ParsedConnectionString => 
       return { databaseTypeValue: match.type, ...parsePathStyle(body) };
   }
 };
+
+export interface ConnectionUrlParts {
+  databaseTypeValue?: DatabaseTypes;
+  host?: string;
+  port?: number | string;
+  databaseName?: string;
+  instance?: string;
+  sid?: string;
+  service?: string;
+  extraProperties?: string[];
+}
+
+/**
+ * Builds a JDBC URL from form values. Prefixes match what the backend's
+ * connection policy validates (e.g. Oracle must be the `@//...` service form).
+ */
+export const buildJdbcUrl = (values: ConnectionUrlParts): string => {
+  if (values?.databaseTypeValue === undefined || values.databaseTypeValue === null) return "";
+
+  const type = values.databaseTypeValue;
+  const host = values.host ?? "";
+  const port = values.port !== undefined && values.port !== null && String(values.port) !== "" ? `:${values.port}` : "";
+  const extra = values.extraProperties && values.extraProperties.length ? values.extraProperties.join(";") : "";
+  const db = values.databaseName ?? "";
+
+  switch (type) {
+    case DatabaseTypes.ORACLE:
+      return `jdbc:oracle:thin:@//${host}${port}/${values.service ?? values.sid ?? ""}`;
+    case DatabaseTypes.MSSQL:
+      return `jdbc:sqlserver://${host}${values.instance ? `\\${values.instance}` : ""}${port}${db ? `;databaseName=${db}` : ""}${extra ? `;${extra}` : ""}`;
+    case DatabaseTypes.OPENEDGE:
+      return `jdbc:datadirect:openedge://${host}${port}${db ? `;databaseName=${db}` : ""}${extra ? `;${extra}` : ""}`;
+    case DatabaseTypes.INFORMIX:
+      return `jdbc:informix-sqli://${host}${port}/${db}${extra ? `?${extra}` : ""}`;
+    case DatabaseTypes.MYSQL:
+      return `jdbc:mysql://${host}${port}/${db}${extra ? `?${extra}` : ""}`;
+    case DatabaseTypes.POSTGRE:
+      return `jdbc:postgresql://${host}${port}/${db}${extra ? `?${extra}` : ""}`;
+    case DatabaseTypes.DB2:
+      return `jdbc:db2://${host}${port}/${db}${extra ? `?${extra}` : ""}`;
+    default:
+      return "";
+  }
+};

@@ -1,7 +1,7 @@
 
 import { useConnectionMutation } from "@/hooks/controllers/connections";
 import { isDefined, isEmpty, isNil } from "@/lib/helpers/safe-navigation";
-import { Connection, DatabaseTypes, DecimalSeparator, JdbcUrl } from "@/lib/types/Connection";
+import { Connection, DatabaseTypes, DecimalSeparator } from "@/lib/types/Connection";
 import { Button, Checkbox, Divider, Form, Input, InputNumber, Radio, Select, Space, Typography } from "antd";
 import { useForm } from "antd/es/form/Form";
 import { SaveOutlined } from '@ant-design/icons';
@@ -9,7 +9,7 @@ import enumToOptions from "@/lib/helpers/enumToOptions";
 import { useState } from "react";
 import TagsInput from "@/components/tag-input/TagInputComponent";
 import { spaceValidator } from "@/lib/helpers/validators";
-import { parseConnectionString } from "@/lib/helpers/jdbc-parser";
+import { parseConnectionString, buildJdbcUrl } from "@/lib/helpers/jdbc-parser";
 
 const DEFAULT_DATE_FORMAT = "dd/MM/yyyy";
 const DEFAULT_DECIMAL_SEPARATOR = DecimalSeparator.DOTE;
@@ -47,25 +47,7 @@ const AddEditConnection = (props: IAddEditConnection) => {
     form.setFieldsValue(parsed as any);
   };
 
-  const url = Form.useWatch((values) => {
-
-    if (isNil(values.databaseTypeValue)) {
-      return ""
-    }
-
-    const newUrl = [
-      JdbcUrl[DatabaseTypes[values.databaseTypeValue] as keyof typeof JdbcUrl],
-      values.host,
-      values.databaseTypeValue === DatabaseTypes.MSSQL && (isDefined(values.instance) && !isEmpty(values.instance)) ? `\\${values.instance}` : '',
-      isDefined(values.port) && !isEmpty(values.port) ? `:${values.port}` : '',
-      values.databaseTypeValue === DatabaseTypes.ORACLE ? `:${isDefined(values.sid) ? values.sid : ''}` : '', 
-      isDefined(values.databaseName) && values.databaseTypeValue !== DatabaseTypes.ORACLE ? `${values.databaseTypeValue === DatabaseTypes.MSSQL || values.databaseTypeValue === DatabaseTypes.OPENEDGE ? ';databaseName=' : '/'}${values.databaseName}` : '',
-      values.databaseTypeValue !== DatabaseTypes.ORACLE && isDefined(values.extraProperties) && !isEmpty(values.extraProperties) ? `${values.databaseTypeValue === DatabaseTypes.MSSQL || values.databaseTypeValue === DatabaseTypes.OPENEDGE ? ';' : '?'}${values.extraProperties.join(';')}` : '',
-    ]
-    
-    return newUrl.join('')
-
-  }, form);
+  const url = Form.useWatch((values) => buildJdbcUrl(values), form);
 
 
   const initialValues = {
