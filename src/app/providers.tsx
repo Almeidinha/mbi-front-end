@@ -7,6 +7,7 @@ import theme from "@/lib/themeConfig";
 import { SessionProvider } from "next-auth/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
+import { useState } from "react";
 
 type Props = {
   children?: React.ReactNode;
@@ -28,7 +29,7 @@ export const QueryClientWrapperProvider = ({ children }: Props) => {
   const [api, apiContext] = notification.useNotification();
   const [, modalContext] = Modal.useModal();
 
-  const queryClientConfig = new QueryClient({
+  const [queryClientConfig] = useState(() => new QueryClient({
     defaultOptions: {
       queries: {
         refetchOnWindowFocus: false,
@@ -59,7 +60,7 @@ export const QueryClientWrapperProvider = ({ children }: Props) => {
         }
       },
     },
-  });
+  }));
 
   return <QueryClientProvider client={queryClientConfig}>
     {apiContext}

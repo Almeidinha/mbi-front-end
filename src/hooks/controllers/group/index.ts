@@ -28,7 +28,7 @@ export const useUserGroupMutation = () => {
     mutationKey: [QueryKeys.Keys.ADD_USER_GROUP],
     mutationFn: (user: UserGroup) => addUsersGroupFn(user),
     onSuccess: () => {
-      queryClient.invalidateQueries([QueryKeys.Keys.FETCH_USER_GROUPS] as any);
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_USER_GROUPS] });
       queryClient.invalidateQueries({ queryKey: [CatalogKeys.GROUP] });
     },
     onError: (error) => {
@@ -40,7 +40,7 @@ export const useUserGroupMutation = () => {
     mutationKey: [QueryKeys.Keys.PATCH_USER],
     mutationFn: (user: UserGroup) => patchUsersGroupFn(user),
     onSuccess: () => {
-      queryClient.invalidateQueries([QueryKeys.Keys.FETCH_USER_GROUPS] as any);
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_USER_GROUPS] });
       queryClient.invalidateQueries({ queryKey: [CatalogKeys.GROUP] });
     },
     onError: (error) => {
@@ -52,7 +52,7 @@ export const useUserGroupMutation = () => {
     mutationKey: [QueryKeys.Keys.DELETE_USER],
     mutationFn: (variables: {userGroupId: number}) => deleteUsersGroupFn(variables.userGroupId),
     onSuccess: () => {
-      queryClient.invalidateQueries([QueryKeys.Keys.FETCH_USER_GROUPS] as any);
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_USER_GROUPS] });
       queryClient.invalidateQueries({ queryKey: [CatalogKeys.GROUP] });
     },
     onError: (error) => {

@@ -42,7 +42,7 @@ export const useAreaMutation = () => {
     mutationKey: [QueryKeys.Keys.ADD_AREA],
     mutationFn: (biArea: BIArea) => addAreaFn(biArea),
     onSuccess: () => {
-      queryClient.invalidateQueries([QueryKeys.Keys.ADD_AREA] as any);
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.ADD_AREA] });
     },
     onError: (error) => {
       // handle error
@@ -53,7 +53,7 @@ export const useAreaMutation = () => {
     mutationKey: [QueryKeys.Keys.PUT_AREA],
     mutationFn: (area: BIArea) => putAreaFn(area),
     onSuccess: () => {
-      queryClient.invalidateQueries([QueryKeys.Keys.FETCH_AREA_LIST] as any);
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_AREA_LIST] });
     },
     onError: (error) => {
       // handle error
@@ -64,7 +64,7 @@ export const useAreaMutation = () => {
     mutationKey: [QueryKeys.Keys.DELETE_AREA],
     mutationFn: (variables: {areaId: number}) => deleteAreaFn(variables.areaId),
     onSuccess: () => {
-      queryClient.invalidateQueries([QueryKeys.Keys.DELETE_AREA] as any);
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.DELETE_AREA] });
     },
     onError: (error) => {
       // handle error

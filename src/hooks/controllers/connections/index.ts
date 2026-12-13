@@ -1,6 +1,6 @@
 import * as QueryKeys from "@/lib/types/QueryKeys";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { addConnectionFn, deleteConnectionFn, getAllConnectionsFn, getConnectionByIdFn, getConnectionOptionsFn, patchConnectionFn, putConnectionFn } from "./queries";
+import { addConnectionFn, deleteConnectionFn, getAllConnectionsFn, getConnectionByIdFn, getConnectionOptionsFn, patchConnectionFn, putConnectionFn, testConnectionFn } from "./queries";
 import { isDefined } from "@/lib/helpers/safe-navigation";
 import { Connection } from "@/lib/types/Connection";
 import { CatalogKeys } from "@/hooks/controllers/catalog";
@@ -56,6 +56,27 @@ export const useConnectionOptionsQuery = () => {
   }
 }
 
+export const useTestConnectionMutation = () => {
+  const { notification } = App.useApp();
+
+  const { mutate: testConnection, isPending: isTestingConnection, data: testResult, reset: resetTestResult } = useMutation({
+    mutationKey: [QueryKeys.Keys.TEST_CONNECTION],
+    mutationFn: (connection: Partial<Connection>) => testConnectionFn(connection),
+    onSuccess: (result) => {
+      if (result.success) {
+        notification.success({ title: "Connection OK", description: result.message, placement: "topRight" });
+      } else {
+        notification.error({ title: "Connection failed", description: result.message, placement: "topRight" });
+      }
+    },
+    onError: (error) => {
+      notification.error({ title: "Connection failed", description: handleErrorMessage(error), placement: "topRight" });
+    },
+  });
+
+  return { testConnection, isTestingConnection, testResult, resetTestResult };
+};
+
 export const useConnectionMutation = () => {
   const queryClient = useQueryClient();
   const { notification } = App.useApp();
@@ -70,7 +91,7 @@ export const useConnectionMutation = () => {
     mutationKey: [QueryKeys.Keys.ADD_CONNECTION],
     mutationFn: (variables: { connection: Connection; onSuccess?: () => void }) => addConnectionFn(variables.connection),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries([QueryKeys.Keys.FETCH_CONNECTIONS] as any);
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_CONNECTIONS] });
       queryClient.invalidateQueries({ queryKey: [CatalogKeys.CONNECTION] });
       variables.onSuccess?.();
     },
@@ -81,7 +102,7 @@ export const useConnectionMutation = () => {
     mutationKey: [QueryKeys.Keys.PATCH_CONNECTION],
     mutationFn: (variables: { connection: Connection; onSuccess?: () => void }) => putConnectionFn(variables.connection),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries([QueryKeys.Keys.FETCH_CONNECTIONS] as any);
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_CONNECTIONS] });
       queryClient.invalidateQueries({ queryKey: [CatalogKeys.CONNECTION] });
       variables.onSuccess?.();
     },
@@ -92,7 +113,7 @@ export const useConnectionMutation = () => {
     mutationKey: [QueryKeys.Keys.DELETE_CONNECTION],
     mutationFn: (variables: { connectionId: string }) => deleteConnectionFn(variables.connectionId),
     onSuccess: () => {
-      queryClient.invalidateQueries([QueryKeys.Keys.FETCH_CONNECTIONS] as any);
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_CONNECTIONS] });
       queryClient.invalidateQueries({ queryKey: [CatalogKeys.CONNECTION] });
     },
     onError: showError,

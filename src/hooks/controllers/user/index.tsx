@@ -42,7 +42,7 @@ export const useUserMutation = () => {
     mutationKey: [QueryKeys.Keys.ADD_USER],
     mutationFn: (user: User) => addUsersFn(user),
     onSuccess: () => {
-      queryClient.invalidateQueries([QueryKeys.Keys.FETCH_USERS] as any);
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_USERS] });
       queryClient.invalidateQueries({ queryKey: [CatalogKeys.USER] });
     },
     onError: (error) => {
@@ -131,7 +131,7 @@ export const useUserIndQuery = () => {
     mutationFn: (variables: {userId: number, indicatorId: number, onSuccess?: () => void}) => updateUserIndFavoriteFn(variables.userId, variables.indicatorId),
     onSuccess: (_, variables) => {
       variables.onSuccess?.()
-      queryClient.invalidateQueries([QueryKeys.Keys.FETCH_ANALYSIS_DTO_LIST] as any);
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_ANALYSIS_DTO_LIST] });
     },
     onError: (error) => {
       showError(notification, error);

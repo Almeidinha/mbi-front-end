@@ -41,8 +41,8 @@ export const useIndFiltersMutation = () => {
     mutationFn: (variables: {indicatorId: number, dto: FiltersDTO, onSuccess?: () => void}) => updateFilter(variables.indicatorId, variables.dto),
     onSuccess: (_, variables) => {
       variables.onSuccess?.();
-      queryClient.invalidateQueries([QueryKeys.Keys.FETCH_ANALYSIS_TABLE, variables.indicatorId] as any);
-      queryClient.invalidateQueries([QueryKeys.Keys.FETCH_FILTERS, variables.indicatorId] as any);
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_ANALYSIS_TABLE, variables.indicatorId] });
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_FILTERS, variables.indicatorId] });
     },
     onError: (error) => {
       // Error handled by global query cache error handler

@@ -41,7 +41,7 @@ export const useMetricRestrictionsActionsMutation = () => {
     mutationKey: [QueryKeys.Keys.DELETE_ALL_RESTRICTIONS],
     mutationFn: (variables: {indicatorId: number, onSuccess?: () => void}) => deleteIndicatorMetricRestrictionFn(variables.indicatorId),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries([QueryKeys.Keys.FETCH_METRIC_RESTRICTIONS, variables.indicatorId] as any);
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_METRIC_RESTRICTIONS, variables.indicatorId] });
       variables.onSuccess?.()
     },
     onError: (error) => {
@@ -53,7 +53,7 @@ export const useMetricRestrictionsActionsMutation = () => {
     mutationKey: [QueryKeys.Keys.SAVE_RESTRICTIONS],
     mutationFn: (variables: {restrictions: MetricRestrictionEntity[], onSuccess?: () => void}) => saveAllMetricRestrictionFn(variables.restrictions),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries([QueryKeys.Keys.FETCH_METRIC_RESTRICTIONS, variables.restrictions[0].indicatorId] as any);
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_METRIC_RESTRICTIONS, variables.restrictions[0].indicatorId] });
       variables.onSuccess?.()
     },
     onError: (error) => {

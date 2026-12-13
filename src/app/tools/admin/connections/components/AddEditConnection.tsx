@@ -1,10 +1,10 @@
 
-import { useConnectionMutation } from "@/hooks/controllers/connections";
+import { useConnectionMutation, useTestConnectionMutation } from "@/hooks/controllers/connections";
 import { isDefined, isEmpty, isNil } from "@/lib/helpers/safe-navigation";
 import { Connection, DatabaseTypes, DecimalSeparator } from "@/lib/types/Connection";
 import { Button, Checkbox, Divider, Form, Input, InputNumber, Radio, Select, Space, Typography } from "antd";
 import { useForm } from "antd/es/form/Form";
-import { SaveOutlined } from '@ant-design/icons';
+import { SaveOutlined, ApiOutlined } from '@ant-design/icons';
 import enumToOptions from "@/lib/helpers/enumToOptions";
 import { useState } from "react";
 import TagsInput from "@/components/tag-input/TagInputComponent";
@@ -31,6 +31,8 @@ const AddEditConnection = (props: IAddEditConnection) => {
     isAddingConnection,
     isEditingConnection,
   } = useConnectionMutation()
+
+  const { testConnection, isTestingConnection } = useTestConnectionMutation()
 
   const [form] = useForm()
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -68,6 +70,14 @@ const AddEditConnection = (props: IAddEditConnection) => {
     username: connection?.username,
     url: connection?.url,
     extraProperties: connection?.extraProperties?.split(','),
+  }
+
+  const handleTestConnection = () => {
+    form.validateFields().then(fields => {
+      testConnection({ ...fields, url })
+    }).catch(() => {
+      // Field validation errors are shown inline by the form.
+    })
   }
 
   const handleFormSubmit = () => {
@@ -321,15 +331,24 @@ const AddEditConnection = (props: IAddEditConnection) => {
     <Typography>
         <pre>url: {url}</pre>
       </Typography>
-    <Form.Item wrapperCol={{ offset: 20 }}>
-      <Button
-        type="primary"
-        loading={isAddingConnection || isEditingConnection}
-        icon={<SaveOutlined />}
-        htmlType="submit"
-      >
-        Save
-      </Button>
+    <Form.Item wrapperCol={{ offset: 16 }}>
+      <Space>
+        <Button
+          onClick={handleTestConnection}
+          loading={isTestingConnection}
+          icon={<ApiOutlined />}
+        >
+          Test Connection
+        </Button>
+        <Button
+          type="primary"
+          loading={isAddingConnection || isEditingConnection}
+          icon={<SaveOutlined />}
+          htmlType="submit"
+        >
+          Save
+        </Button>
+      </Space>
     </Form.Item>
   </Form>
 }

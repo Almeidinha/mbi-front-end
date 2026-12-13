@@ -23,7 +23,7 @@ export const useAnalysisMutation = () => {
     mutationKey: [QueryKeys.Keys.ADD_ANALYSIS],
     mutationFn: (variables: {analysis: AnalysisInput, onSuccess?: () => void}) => addAnalysisFn(variables.analysis),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries([QueryKeys.Keys.FETCH_ANALYSIS_DTO_LIST] as any);
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_ANALYSIS_DTO_LIST] });
       variables.onSuccess?.();
     },
     onError: (error) => {
@@ -50,7 +50,7 @@ export const useAnalysisMutation = () => {
     mutationKey: [QueryKeys.Keys.DELETE_ANALYSIS],
     mutationFn: (variables: {analysisId: number}) => deleteAnalysisFn(variables.analysisId),
     onSuccess: () => {
-      queryClient.invalidateQueries([QueryKeys.Keys.FETCH_ANALYSIS_DTO_LIST] as any);
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_ANALYSIS_DTO_LIST] });
     },
     onError: (error) => {
       showError(notification, error);

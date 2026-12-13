@@ -40,3 +40,8 @@ export const getConnectionByIdFn = async (tenantId: string) => {
   const c = response.data;
   return { ...c, tenantId: c.tenantId ?? c.id };
 };
+
+export const testConnectionFn = async (connection: Partial<Connection>) => {
+  const response = await AxiosClient.post<{ success: boolean; message: string }>('/connection/test', connection)
+  return response.data;
+};
