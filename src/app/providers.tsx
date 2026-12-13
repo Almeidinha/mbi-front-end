@@ -4,11 +4,8 @@ import { MessageType, getMessageIcon } from "@/lib/helpers/alerts";
 import { handleErrorMessage } from "@/lib/helpers/errorhandling";
 import { ConfigProvider, Modal, notification } from "antd";
 import theme from "@/lib/themeConfig";
-import { SessionProvider, signOut } from "next-auth/react";
+import { SessionProvider } from "next-auth/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { isDefined } from "@/lib/helpers/safe-navigation";
-import { ExclamationCircleOutlined } from "@ant-design/icons";
-import { clearStore } from "@/lib/helpers/localStorageUtils";
 import { isAxiosError } from "axios";
 
 type Props = {
@@ -29,7 +26,7 @@ export const AntdConfigProvider = ({ children }: Props) => {
 export const QueryClientWrapperProvider = ({ children }: Props) => {
 
   const [api, apiContext] = notification.useNotification();
-  const [modal, modalContext] = Modal.useModal();
+  const [, modalContext] = Modal.useModal();
 
   const queryClientConfig = new QueryClient({
     defaultOptions: {
@@ -54,7 +51,7 @@ export const QueryClientWrapperProvider = ({ children }: Props) => {
       mutations: {
         onSuccess: () => {
           api.info({
-            message: "Success",
+            title: "Success",
             icon: getMessageIcon(MessageType.SUCCESS),
             placement: 'topRight',
             role: 'alert'

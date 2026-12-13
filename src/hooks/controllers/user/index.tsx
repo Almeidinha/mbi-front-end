@@ -8,13 +8,12 @@ import * as QueryKeys from "@/lib/types/QueryKeys";
 import { CatalogKeys } from "@/hooks/controllers/catalog";
 import { Session } from "next-auth";
 import { handleErrorMessage } from "@/lib/helpers/errorhandling";
-import { notification } from "antd";
+import { App } from "antd";
 
-const showError = (error: unknown) => {
-  const message = handleErrorMessage(error);
+const showError = (notification: ReturnType<typeof App.useApp>['notification'], error: unknown) => {
   notification.error({
-    message: "API Error",
-    description: message,
+    title: "API Error",
+    description: handleErrorMessage(error),
     placement: 'topRight',
   });
 };
@@ -37,6 +36,7 @@ export const useUserQuery = (props: {userId?: number}) => {
 export const useUserMutation = () => {
 
   const queryClient = useQueryClient();
+  const { notification } = App.useApp();
 
   const { mutate: addUser, isPending: isAddingUser } = useMutation({
     mutationKey: [QueryKeys.Keys.ADD_USER],
@@ -46,7 +46,7 @@ export const useUserMutation = () => {
       queryClient.invalidateQueries({ queryKey: [CatalogKeys.USER] });
     },
     onError: (error) => {
-      showError(error);
+      showError(notification, error);
     },
   });
 
@@ -59,7 +59,7 @@ export const useUserMutation = () => {
       queryClient.invalidateQueries({ queryKey: [CatalogKeys.USER] });
     },
     onError: (error) => {
-      showError(error);
+      showError(notification, error);
     },
   });
 
@@ -73,7 +73,7 @@ export const useUserMutation = () => {
       queryClient.invalidateQueries({ queryKey: [CatalogKeys.USER] });
     },
     onError: (error) => {
-      showError(error);
+      showError(notification, error);
     },
   });
 
@@ -124,6 +124,7 @@ export const useUserListCompactQuery = (page = 0, size = 100) => {
 
 export const useUserIndQuery = () => {
   const queryClient = useQueryClient();
+  const { notification } = App.useApp();
 
   const { mutate: updateUserIndFavorite, isPending: updatingUserIndFavorite } = useMutation({
     mutationKey: [QueryKeys.Keys.UPDATE_USER_IND_FAVORITE],
@@ -133,7 +134,7 @@ export const useUserIndQuery = () => {
       queryClient.invalidateQueries([QueryKeys.Keys.FETCH_ANALYSIS_DTO_LIST] as any);
     },
     onError: (error) => {
-      showError(error);
+      showError(notification, error);
     },
   });
 

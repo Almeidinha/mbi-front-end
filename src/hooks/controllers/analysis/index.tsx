@@ -4,13 +4,12 @@ import { addAnalysisFn, addSequenceFn, deleteAnalysisFn, getAnalysisByIdFn, getA
 import { isDefined } from "@/lib/helpers/safe-navigation";
 import { AnalysisInput } from "@/wizard/types";
 import { handleErrorMessage } from "@/lib/helpers/errorhandling";
-import { notification } from "antd";
+import { App } from "antd";
 
-const showError = (error: unknown) => {
-  const message = handleErrorMessage(error);
+const showError = (notification: ReturnType<typeof App.useApp>['notification'], error: unknown) => {
   notification.error({
-    message: "API Error",
-    description: message,
+    title: "API Error",
+    description: handleErrorMessage(error),
     placement: 'topRight',
   });
 };
@@ -18,6 +17,7 @@ const showError = (error: unknown) => {
 export const useAnalysisMutation = () => {
 
   const queryClient = useQueryClient();
+  const { notification } = App.useApp();
 
   const { mutate: addAnalysis, isPending: isAddingAnalysis, data: newIndicator, isSuccess: indicatorCreated } = useMutation({
     mutationKey: [QueryKeys.Keys.ADD_ANALYSIS],
@@ -27,7 +27,7 @@ export const useAnalysisMutation = () => {
       variables.onSuccess?.();
     },
     onError: (error) => {
-      showError(error);
+      showError(notification, error);
     },
   });
 
@@ -42,7 +42,7 @@ export const useAnalysisMutation = () => {
       variables.onSuccess?.();
     },
     onError: (error) => {
-      showError(error);
+      showError(notification, error);
     },
   });
 
@@ -53,7 +53,7 @@ export const useAnalysisMutation = () => {
       queryClient.invalidateQueries([QueryKeys.Keys.FETCH_ANALYSIS_DTO_LIST] as any);
     },
     onError: (error) => {
-      showError(error);
+      showError(notification, error);
     },
   });
 
@@ -66,7 +66,7 @@ export const useAnalysisMutation = () => {
       });
     },
     onError: (error) => {
-      showError(error);
+      showError(notification, error);
     },
   });
 

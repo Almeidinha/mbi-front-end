@@ -103,7 +103,7 @@ const AnalysisList = () => {
   const handleOpenAnalysis = () => {
     if (isEmpty(selectedKey)) { 
       api.info({
-        message: 'No Analysis selected',
+        title: 'No Analysis selected',
         icon: getMessageIcon(MessageType.INFO),
         description: "Select an analysis to open.",
         placement: 'topRight',

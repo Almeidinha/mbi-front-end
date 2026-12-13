@@ -94,7 +94,7 @@ const SelectFields: React.FC = () => {
 
   const showMessage = (message: string, description: string, type: MessageType) => {
     api.info({
-      message,
+      title: message,
       icon: getMessageIcon(type),
       description,
       placement: 'topRight',

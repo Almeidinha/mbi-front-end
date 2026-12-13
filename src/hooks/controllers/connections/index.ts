@@ -5,15 +5,7 @@ import { isDefined } from "@/lib/helpers/safe-navigation";
 import { Connection } from "@/lib/types/Connection";
 import { CatalogKeys } from "@/hooks/controllers/catalog";
 import { handleErrorMessage } from "@/lib/helpers/errorhandling";
-import { notification } from "antd";
-
-const showError = (error: unknown) => {
-  notification.error({
-    message: "API Error",
-    description: handleErrorMessage(error),
-    placement: 'topRight',
-  });
-};
+import { App } from "antd";
 
 export const useConnectionQuery = (props: {connectionId?: string}) => {
 
@@ -66,6 +58,13 @@ export const useConnectionOptionsQuery = () => {
 
 export const useConnectionMutation = () => {
   const queryClient = useQueryClient();
+  const { notification } = App.useApp();
+
+  const showError = (error: unknown) => notification.error({
+    title: "API Error",
+    description: handleErrorMessage(error),
+    placement: 'topRight',
+  });
 
   const { mutate: addConnection, isPending: isAddingConnection, isError: errorOnAdding, error: errorAdding } = useMutation({
     mutationKey: [QueryKeys.Keys.ADD_CONNECTION],
