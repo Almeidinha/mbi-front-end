@@ -3,6 +3,7 @@ import { UserGroup } from "@/lib/types/Group";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addUsersGroupFn, deleteUsersGroupFn, getAllUsersGroupsFn, getUsersGroupByIdFn, patchUsersGroupFn } from "./queryes";
 import * as QueryKeys from "@/lib/types/QueryKeys";
+import { CatalogKeys } from "@/hooks/controllers/catalog";
 
 export const useUserGroupQuery = (props: {userGroupId?: number}) => {
 
@@ -28,6 +29,7 @@ export const useUserGroupMutation = () => {
     mutationFn: (user: UserGroup) => addUsersGroupFn(user),
     onSuccess: () => {
       queryClient.invalidateQueries([QueryKeys.Keys.FETCH_USER_GROUPS] as any);
+      queryClient.invalidateQueries({ queryKey: [CatalogKeys.GROUP] });
     },
     onError: (error) => {
       // handle error
@@ -39,6 +41,7 @@ export const useUserGroupMutation = () => {
     mutationFn: (user: UserGroup) => patchUsersGroupFn(user),
     onSuccess: () => {
       queryClient.invalidateQueries([QueryKeys.Keys.FETCH_USER_GROUPS] as any);
+      queryClient.invalidateQueries({ queryKey: [CatalogKeys.GROUP] });
     },
     onError: (error) => {
       // handle error
@@ -50,6 +53,7 @@ export const useUserGroupMutation = () => {
     mutationFn: (variables: {userGroupId: number}) => deleteUsersGroupFn(variables.userGroupId),
     onSuccess: () => {
       queryClient.invalidateQueries([QueryKeys.Keys.FETCH_USER_GROUPS] as any);
+      queryClient.invalidateQueries({ queryKey: [CatalogKeys.GROUP] });
     },
     onError: (error) => {
       // handle error

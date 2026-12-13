@@ -5,6 +5,7 @@ import { User } from "@/lib/types/User";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addUsersFn, deleteUserFn, getAllUsersFn, getUserByIdFn, getUserByIdMail, getUserListFn, patchUserFn, updateUserIndFavoriteFn } from "./queries";
 import * as QueryKeys from "@/lib/types/QueryKeys";
+import { CatalogKeys } from "@/hooks/controllers/catalog";
 import { Session } from "next-auth";
 import { handleErrorMessage } from "@/lib/helpers/errorhandling";
 import { notification } from "antd";
@@ -42,6 +43,7 @@ export const useUserMutation = () => {
     mutationFn: (user: User) => addUsersFn(user),
     onSuccess: () => {
       queryClient.invalidateQueries([QueryKeys.Keys.FETCH_USERS] as any);
+      queryClient.invalidateQueries({ queryKey: [CatalogKeys.USER] });
     },
     onError: (error) => {
       showError(error);
@@ -54,6 +56,7 @@ export const useUserMutation = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({queryKey: [QueryKeys.Keys.FETCH_USERS]} as any);
       queryClient.invalidateQueries({queryKey: [QueryKeys.Keys.FETCH_USER]} as any);
+      queryClient.invalidateQueries({ queryKey: [CatalogKeys.USER] });
     },
     onError: (error) => {
       showError(error);
@@ -67,6 +70,7 @@ export const useUserMutation = () => {
       queryClient.invalidateQueries({
         queryKey: [QueryKeys.Keys.FETCH_USERS]
       } as any);
+      queryClient.invalidateQueries({ queryKey: [CatalogKeys.USER] });
     },
     onError: (error) => {
       showError(error);

@@ -75,11 +75,12 @@ const AddEditConnection = (props: IAddEditConnection) => {
   const handleFormSubmit = () => {
     
     form.validateFields().then(fields => {
+      const payload = { ...fields, url: url, extraProperties: fields.extraProperties?.join(',') }
       isDefined(fields.tenantId) 
-      ?  editConnection({...fields, url: url, extraProperties: fields.extraProperties?.join(','), companyId: connection?.companyId})
-      : addConnection({...fields, url: url, extraProperties: fields.extraProperties?.join(',')})
+      ?  editConnection({ connection: { ...payload, companyId: connection?.companyId }, onSuccess: onFinish })
+      : addConnection({ connection: payload, onSuccess: onFinish })
 
-    }).then(() => onFinish?.())
+    })
   }
 
   return  <Form

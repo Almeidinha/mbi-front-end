@@ -19,12 +19,19 @@ export const useCatalogPage = <T>(queryKey: string, path: string, page: number, 
   });
 };
 
+// Query keys for the paginated catalog endpoints (also used for invalidation).
+export const CatalogKeys = {
+  USER: "CATALOG_USER_PAGE",
+  GROUP: "CATALOG_GROUP_PAGE",
+  CONNECTION: "CATALOG_CONNECTION_PAGE",
+} as const;
+
 // Typed convenience hooks over the paginated catalog endpoints (GET /api/v1/*/page).
 export const useUserPageQuery = (page: number, size: number) =>
-  useCatalogPage<BIUserDTO>("CATALOG_USER_PAGE", "/user/page", page, size);
+  useCatalogPage<BIUserDTO>(CatalogKeys.USER, "/user/page", page, size);
 
 export const useGroupPageQuery = (page: number, size: number) =>
-  useCatalogPage<BIUserGroupDTO>("CATALOG_GROUP_PAGE", "/group/page", page, size);
+  useCatalogPage<BIUserGroupDTO>(CatalogKeys.GROUP, "/group/page", page, size);
 
 export const useConnectionPageQuery = (page: number, size: number) =>
-  useCatalogPage<Connection>("CATALOG_CONNECTION_PAGE", "/connection/page", page, size);
+  useCatalogPage<Connection>(CatalogKeys.CONNECTION, "/connection/page", page, size);
