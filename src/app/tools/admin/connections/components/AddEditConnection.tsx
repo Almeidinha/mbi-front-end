@@ -74,7 +74,13 @@ const AddEditConnection = (props: IAddEditConnection) => {
 
   const handleTestConnection = () => {
     form.validateFields().then(fields => {
-      testConnection({ ...fields, url })
+      testConnection({
+        ...fields,
+        url,
+        extraProperties: Array.isArray(fields.extraProperties)
+          ? fields.extraProperties.join(',')
+          : fields.extraProperties,
+      })
     }).catch(() => {
       // Field validation errors are shown inline by the form.
     })
