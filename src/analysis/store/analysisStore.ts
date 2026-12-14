@@ -16,7 +16,7 @@ import {
   EditingFilter,
   OperatorTypeValues,
 } from "@/app/analysis/components/filters/types";
-import { defaultTo, isNil, startCase } from "lodash";
+import { cloneDeep, defaultTo, isNil, startCase } from "lodash";
 
 interface AnalysisState {
   synchronized: boolean;
@@ -74,7 +74,11 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
 
   updateDimensionFilter: (link, operator, value) => {
     const filters = get().filters;
-    const dimensionsHierarchy = findDimensionsHierarchy(filters, link);
+    if (!filters) return;
+
+    // Work on a deep copy and publish via set() so subscribers re-render.
+    const next = cloneDeep(filters);
+    const dimensionsHierarchy = findDimensionsHierarchy(next, link);
 
     if (dimensionsHierarchy) {
       const { childFilter } = dimensionsHierarchy;
@@ -89,12 +93,16 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
           (acc: any, curr: any, index: number) => ({ ...acc, [index + 1]: curr }),
           {}
         );
+      set({ filters: next });
     }
   },
 
   updateMetricFilter: (link, operator, value) => {
     const filters = get().filters;
-    const metricFilter = findMetricFilter(filters, link);
+    if (!filters) return;
+
+    const next = cloneDeep(filters);
+    const metricFilter = findMetricFilter(next, link);
 
     if (isDefined(metricFilter)) {
       metricFilter.condition.operator.symbol = operator;
@@ -102,6 +110,7 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
         getKeyByValue(operator, OperatorTypeValues) as OperatorTypeValues
       ).toLocaleLowerCase();
       metricFilter.condition.value = value;
+      set({ filters: next });
     }
   },
 }));

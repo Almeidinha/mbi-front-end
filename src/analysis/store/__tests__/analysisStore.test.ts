@@ -77,16 +77,21 @@ describe('analysisStore filter actions', () => {
     expect(useAnalysisStore.getState().editingFilter).toBeUndefined();
   });
 
-  it('updateMetricFilter mutates the targeted metric filter', () => {
-    useAnalysisStore.getState().updateMetricFilter('2-1', '>=', 'new-value');
-    expect(metric.condition.operator.symbol).toBe('>=');
-    expect(metric.condition.value).toBe('new-value');
-  });
+  it('updateMetricFilter updates the targeted metric filter immutably', () => {
+    const before = useAnalysisStore.getState().filters
+    useAnalysisStore.getState().updateMetricFilter('2-1', '>=', 'new-value')
+    const after = useAnalysisStore.getState().filters
+    expect(after?.metricFilters[0].condition.operator.symbol).toBe('>=')
+    expect(after?.metricFilters[0].condition.value).toBe('new-value')
+    // a new object is published so subscribers re-render
+    expect(after).not.toBe(before)
+  })
 
-  it('updateDimensionFilter mutates the targeted dimension filter', () => {
-    useAnalysisStore.getState().updateDimensionFilter('1-1', '<', '3;4');
-    expect(child.condition.operator.symbol).toBe('<');
-    expect(child.condition.value).toBe('3;4');
-    expect(child.condition.valuesMap).toEqual({ 1: '3', 2: '4' });
+  it('updateDimensionFilter updates the targeted dimension filter immutably', () => {
+    useAnalysisStore.getState().updateDimensionFilter('1-1', '<', '3;4')
+    const dim = useAnalysisStore.getState().filters?.dimensionFilter.filters[0]
+    expect(dim?.condition.operator.symbol).toBe('<')
+    expect(dim?.condition.value).toBe('3;4')
+    expect(dim?.condition.valuesMap).toEqual({ 1: '3', 2: '4' })
   });
 });

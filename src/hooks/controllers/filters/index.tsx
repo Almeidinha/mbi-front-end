@@ -4,13 +4,18 @@ import { buildFilters, getAnalysisFilterFromDto, getAnalysisFilters, removeFilte
 import { IndicatorDTO } from "@/lib/types/Analysis";
 import { isDefined } from "@/lib/helpers/safe-navigation";
 import { FilterBuilderInput, FiltersDTO } from "@/lib/types/Filter";
+import { App } from "antd";
+import { handleErrorMessage } from "@/lib/helpers/errorhandling";
 
 export const useIndFiltersQuery = (props: {indicatorId: number}) => {
 
   const {data: indFilters, isLoading: loadingIndFilters, error: inFiltersError} = useQuery({
     queryKey: [QueryKeys.Keys.FETCH_FILTERS, props.indicatorId],
     queryFn: () => getAnalysisFilters(props.indicatorId!),
-    enabled: isDefined(props.indicatorId)
+    enabled: isDefined(props.indicatorId),
+    // Filters change after edits elsewhere; always fetch fresh on open.
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
 
   return {
@@ -24,6 +29,12 @@ export const useIndFiltersQuery = (props: {indicatorId: number}) => {
 export const useIndFiltersMutation = () => {
 
   const queryClient = useQueryClient();
+  const { notification } = App.useApp();
+  const showError = (error: unknown) => notification.error({
+    title: "API Error",
+    description: handleErrorMessage(error),
+    placement: "topRight",
+  });
 
   const { mutate: getFilterFromPost, isPending: isPostingFilter, data: filterFromPost } = useMutation({
     mutationKey: [QueryKeys.Keys.FETCH_FILTERS_FROM_DTO],
@@ -41,11 +52,11 @@ export const useIndFiltersMutation = () => {
     mutationFn: (variables: {indicatorId: number, dto: FiltersDTO, onSuccess?: () => void}) => updateFilter(variables.indicatorId, variables.dto),
     onSuccess: (_, variables) => {
       variables.onSuccess?.();
-      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_ANALYSIS_TABLE, variables.indicatorId] });
-      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_FILTERS, variables.indicatorId] });
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_ANALYSIS_TABLE, variables.indicatorId], refetchType: 'all' });
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_FILTERS, variables.indicatorId], refetchType: 'all' });
     },
     onError: (error) => {
-      // Error handled by global query cache error handler
+      showError(error);
     },
   });
 
