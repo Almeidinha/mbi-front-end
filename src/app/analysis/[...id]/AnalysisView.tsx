@@ -1,6 +1,9 @@
 "use client"
 
 import { useAnalysisMutation, useAnalysisTableQuery } from '@/hooks/controllers/analysis'
+import { getAnalysisTableFn } from '@/hooks/controllers/analysis/query'
+import * as QueryKeys from '@/lib/types/QueryKeys'
+import { useQueryClient } from '@tanstack/react-query'
 import { defaultTo, is, isDefined, sanitizeHtml } from '@/lib/helpers/safe-navigation'
 import { Card, Flex, Modal, Row, Space, Table, Tooltip, Typography, Alert, Checkbox } from 'antd'
 import { AddFilterIcon, AddSequenceIcon, AggregationIcon, DecimalPositionsIcon, DrillDownIcon, HorizontalAnalysisIcon, InsertColumnIcon, OrderIcon, RefreshIcon, VerticalAnalysisIcon, ViewSequenceIcon } from '@/lib/icons/customIcons'
@@ -50,6 +53,8 @@ const AnalysisView = (params: IAnalysisView) => {
   const [paginate, setPaginate] = useState(true)
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(10)
+  const queryClient = useQueryClient()
+  const [reloading, setReloading] = useState(false)
 
   const {
     indicatorId
@@ -300,8 +305,17 @@ const AnalysisView = (params: IAnalysisView) => {
     )
   }
   
-  const refreshAnalysis = () => {
-    reloadAnalysisResult()
+  const refreshAnalysis = async () => {
+    if (!indicatorId) return
+    setReloading(true)
+    try {
+      // Evict the backend cache and re-run the report for the current page...
+      await getAnalysisTableFn(indicatorId, paginate ? page : undefined, paginate ? pageSize : undefined, true)
+      // ...then refresh every cached page of this analysis from the fresh table.
+      await queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_ANALYSIS_TABLE, indicatorId] })
+    } finally {
+      setReloading(false)
+    }
   }
 
   const handleEditInWizard = () => {
@@ -340,7 +354,7 @@ const AnalysisView = (params: IAnalysisView) => {
       className='analysis-table'
       scroll={{ x: "max-content" }}
       bordered
-      loading={loadingAnalysisResult || fetchingAnalysisResult || isTogglingSequenceSequence}
+      loading={loadingAnalysisResult || fetchingAnalysisResult || isTogglingSequenceSequence || reloading}
       size='small'
       dataSource={data}
       columns={columns}
