@@ -73,7 +73,7 @@ const ManageAnalysis = (props: IProps) => {
     </Card>
     <Modal
       width="auto"
-      maskClosable={false}
+      mask={{ closable: false }}
       centered
       title={<Typography.Text type='secondary'>Manage Metrics Visualization</Typography.Text>}
       open={modalOpen}

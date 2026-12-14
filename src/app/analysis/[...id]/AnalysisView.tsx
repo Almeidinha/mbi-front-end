@@ -43,24 +43,6 @@ const getHeaderTitle = (header: IHeader, clickAction: () => void) => {
   return header.title;
 }
 
-const renderCell = (cell: ITableCell) => {
-  if (!isDefined(cell)) {
-    return {
-      props: {
-        colSpan: 0,
-        rowSpan: 0
-      }
-    }
-  }
-  return {
-    children: <div className={cell?.className} dangerouslySetInnerHTML={{ __html: sanitizeHtml(cell?.value ?? '') }} />,
-    props: {
-      colSpan: defaultTo(cell?.colspan, 1),
-      rowSpan: defaultTo(cell?.rowspan, 1)
-    }
-  }
-}
-
 const AnalysisView = (params: IAnalysisView) => {
 
   const router = useRouter()
@@ -144,12 +126,14 @@ const AnalysisView = (params: IAnalysisView) => {
         key: `${header.title}-${index}`,
         dataIndex: header.title,
         width: header.title === "Seq" ? 30 : undefined,
-        render: (cell: ITableCell) => renderCell(cell),
-        onCell: (row: ITableRow, index: number| undefined) => {
+        render: (cell: ITableCell) => isDefined(cell)
+          ? <div className={cell.className} dangerouslySetInnerHTML={{ __html: sanitizeHtml(cell.value ?? '') }} />
+          : null,
+        onCell: (row: any) => {
+          const cell = row?.[header.title] as ITableCell | undefined
           return {
-            onClick: () => {
-              // Row click handler - placeholder for future row selection logic
-            }
+            colSpan: isDefined(cell) ? defaultTo(cell.colspan, 1) : 0,
+            rowSpan: isDefined(cell) ? defaultTo(cell.rowspan, 1) : 0,
           }
         }
       }
@@ -157,12 +141,15 @@ const AnalysisView = (params: IAnalysisView) => {
   }, [getHeaders, indicator?.multidimensional, reloadAnalysisResult, table, openModal, closeModal])
 
   const data: ITableRow[] = useMemo(() => {
-    return rows.map((row: ITableRow) => {
-      return getHeaders().reduce((acc: ITableRow, header: IHeader, index: number) => ({ 
-        ...acc, 
-        [header.title]: row[index],
-      }), {} as ITableRow)
-    }).filter(Boolean);
+    const headers = getHeaders()
+    return rows.map((row: ITableRow, rowIndex: number) => {
+      const record = headers.reduce((acc: Record<string, unknown>, header: IHeader, index: number) => {
+        acc[header.title] = row[index]
+        return acc
+      }, {})
+      record.key = String(rowIndex)
+      return record as unknown as ITableRow
+    })
   }, [rows, getHeaders])
 
   if (loadingAnalysisResult) {
@@ -348,7 +335,7 @@ const AnalysisView = (params: IAnalysisView) => {
     />
     <Modal
       width="auto"
-      maskClosable={false}
+      mask={{ closable: false }}
       centered
       title={modalTitle}
       open={modalOpen}
