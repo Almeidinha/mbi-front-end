@@ -28,21 +28,21 @@ interface WizardState {
 
   // ERD graph
   tableDict: TableDictState;
-  setTableDict: (tableDict: TableDictState) => void;
+  setTableDict: (tableDict: TableDictState | ((prev: TableDictState) => TableDictState)) => void;
   linkDict: LinkDictState;
-  setLinkDict: (linkDict: LinkDictState) => void;
+  setLinkDict: (linkDict: LinkDictState | ((prev: LinkDictState) => LinkDictState)) => void;
 
   // Analysis fields
   metrics: FieldType[];
-  setMetrics: (metrics: FieldType[]) => void;
+  setMetrics: (metrics: FieldType[] | ((prev: FieldType[]) => FieldType[])) => void;
   dimensions: FieldType[];
-  setDimensions: (dimensions: FieldType[]) => void;
+  setDimensions: (dimensions: FieldType[] | ((prev: FieldType[]) => FieldType[])) => void;
   permissions: Permission[];
-  setPermissions: (permissions: Permission[]) => void;
+  setPermissions: (permissions: Permission[] | ((prev: Permission[]) => Permission[])) => void;
 
   // UI
   box: BoxState;
-  setBox: (box: BoxState) => void;
+  setBox: (box: BoxState | ((prev: BoxState) => BoxState)) => void;
   theme: string;
   setTheme: (theme: string) => void;
   name: string;
@@ -62,6 +62,11 @@ interface WizardState {
   resetGraph: () => void;
 }
 
+// Supports both direct values and React-style updater functions, since
+// components were written against the old useState-based setters.
+const resolve = <T,>(prev: T, next: T | ((p: T) => T)): T =>
+  typeof next === 'function' ? (next as (p: T) => T)(prev) : next;
+
 export const useWizardStore = create<WizardState>((set) => ({
   // Connection
   connection: undefined,
@@ -75,21 +80,21 @@ export const useWizardStore = create<WizardState>((set) => ({
 
   // ERD graph
   tableDict: {} as TableDictState,
-  setTableDict: (tableDict: TableDictState) => set({ tableDict }),
+  setTableDict: (next) => set((s) => ({ tableDict: resolve(s.tableDict, next) })),
   linkDict: {} as LinkDictState,
-  setLinkDict: (linkDict: LinkDictState) => set({ linkDict }),
+  setLinkDict: (next) => set((s) => ({ linkDict: resolve(s.linkDict, next) })),
 
   // Analysis fields
   metrics: [],
-  setMetrics: (metrics) => set({ metrics }),
+  setMetrics: (next) => set((s) => ({ metrics: resolve(s.metrics, next) })),
   dimensions: [],
-  setDimensions: (dimensions) => set({ dimensions }),
+  setDimensions: (next) => set((s) => ({ dimensions: resolve(s.dimensions, next) })),
   permissions: [],
-  setPermissions: (permissions) => set({ permissions }),
+  setPermissions: (next) => set((s) => ({ permissions: resolve(s.permissions, next) })),
 
   // UI
   box: { x: 0, y: 0, w: 0, h: 0, clientW: 0, clientH: 0 },
-  setBox: (box) => set({ box }),
+  setBox: (next) => set((s) => ({ box: resolve(s.box, next) })),
   theme: "#94bfff",
   setTheme: (theme) => set({ theme }),
   name: "CURRENT_GRAPH",

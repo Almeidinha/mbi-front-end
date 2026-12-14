@@ -14,6 +14,7 @@ const reset = () =>
     areaId: undefined,
     analysisName: '',
     name: 'CURRENT_GRAPH',
+    box: { x: 0, y: 0, w: 0, h: 0, clientW: 0, clientH: 0 },
   });
 
 beforeEach(reset);
@@ -54,6 +55,26 @@ describe('wizardStore', () => {
   it('setCurrentStep updates the step', () => {
     useWizardStore.getState().setCurrentStep(3);
     expect(useWizardStore.getState().currentStep).toBe(3);
+  });
+
+  it('setBox supports functional updaters (like useState)', () => {
+    useWizardStore.getState().setBox((prev) => ({ ...prev, w: 500, x: -10 }));
+    expect(useWizardStore.getState().box.w).toBe(500);
+    expect(useWizardStore.getState().box.x).toBe(-10);
+    // must remain a plain object, not a function
+    expect(typeof useWizardStore.getState().box).toBe('object');
+  });
+
+  it('setTableDict supports functional updaters', () => {
+    useWizardStore.getState().setTableDict({ t1: { id: 't1' } } as any);
+    useWizardStore.getState().setTableDict((prev) => ({ ...prev, t2: { id: 't2' } } as any));
+    expect(Object.keys(useWizardStore.getState().tableDict)).toEqual(['t1', 't2']);
+  });
+
+  it('setMetrics supports functional updaters', () => {
+    useWizardStore.getState().setMetrics([{ key: 'a' } as any]);
+    useWizardStore.getState().setMetrics((prev) => [...prev, { key: 'b' } as any]);
+    expect(useWizardStore.getState().metrics.map((m) => m.key)).toEqual(['a', 'b']);
   });
 
   it('resetGraph clears graph state', () => {
