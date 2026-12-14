@@ -2,14 +2,37 @@
 
 import { useEffect, useState } from 'react'
 import { nanoid } from 'nanoid'
-import { useAnalysisQuery } from '@/hooks/controllers/analysis'
+import { useAnalysisQuery, useBIIndSummaryQuery } from '@/hooks/controllers/analysis'
 import { postTablesFullInfoFn } from '@/hooks/controllers/databaseInfo/queries'
 import { useWizardStore } from '../store/wizardStore'
 import { getTableId } from '@/ERDEngine/hooks/table-model'
 import { AnalyticType, FieldType, LinkDictState } from '@/ERDEngine/types'
-import { DatabaseTable } from '../types'
+import { BIIndSummary, DatabaseTable, Permission, PermissionLevel, PermissionType } from '../types'
 import { FieldDTO } from '@/lib/types/Field'
 import { defaultTo, isDefined, isEmpty } from '@/lib/helpers/safe-navigation'
+
+// GET /analysis/{id} does not return permissions, so rebuild them from the
+// indicator summary (which carries the user/group grants).
+const buildPermissions = (summary: BIIndSummary | undefined): Permission[] => {
+  if (!summary) return []
+  const permissions: Permission[] = []
+  defaultTo(summary.biUserIndicators, []).forEach((u) => permissions.push({
+    type: PermissionType.USER,
+    id: u.userId,
+    name: `User ${u.userId}`,
+    userId: String(u.userId),
+    level: u.canChange ? PermissionLevel.WRITE : PermissionLevel.READ,
+    favorite: u.favorite,
+  }))
+  defaultTo(summary.biUserGroupIndicators, []).forEach((g) => permissions.push({
+    type: PermissionType.GROUP,
+    id: g.userGroupId,
+    name: `Group ${g.userGroupId}`,
+    groupId: String(g.userGroupId),
+    level: g.canEdit ? PermissionLevel.WRITE : PermissionLevel.READ,
+  }))
+  return permissions
+}
 
 const toWizardField = (field: FieldDTO): FieldType => ({
   key: String(field.fieldId),
@@ -63,9 +86,10 @@ export const useHydrateAnalysis = (analysisId?: number) => {
   const [loading, setLoading] = useState(false)
   const [hydrated, setHydrated] = useState(false)
   const { analysis } = useAnalysisQuery({ analysisId })
+  const { biIndSummary } = useBIIndSummaryQuery()
 
   useEffect(() => {
-    if (!isDefined(analysisId) || !analysis || hydrated) return
+    if (!isDefined(analysisId) || !analysis || !biIndSummary || hydrated) return
     let cancelled = false
 
     const run = async () => {
@@ -74,8 +98,14 @@ export const useHydrateAnalysis = (analysisId?: number) => {
 
       store.setDbAnalysis(analysis)
       store.setConnection({ tenantId: analysis.connectionId } as any)
-      store.setPermissions(defaultTo(analysis.permissions, []) as any)
-      store.setAreaId(analysis.biAreaByArea?.id)
+
+      const summary = biIndSummary.find((s) => s.id === analysisId)
+      // Permissions aren't on the detail DTO; prefer them if present, else rebuild.
+      store.setPermissions(
+        (analysis.permissions?.length ? analysis.permissions : buildPermissions(summary)) as any
+      )
+      // Area isn't on the detail DTO either; it exposes areaCode instead.
+      store.setAreaId(analysis.biAreaByArea?.id ?? (analysis as any).areaCode)
       store.setAnalysisName(analysis.name ?? '')
 
       const fields = defaultTo(analysis.fields, [])
@@ -102,7 +132,7 @@ export const useHydrateAnalysis = (analysisId?: number) => {
 
     run()
     return () => { cancelled = true }
-  }, [analysis, analysisId, hydrated])
+  }, [analysis, biIndSummary, analysisId, hydrated])
 
   return { loading }
 }
