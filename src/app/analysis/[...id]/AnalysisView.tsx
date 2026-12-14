@@ -4,7 +4,7 @@ import { useAnalysisMutation, useAnalysisTableQuery } from '@/hooks/controllers/
 import { defaultTo, is, isDefined, sanitizeHtml } from '@/lib/helpers/safe-navigation'
 import { Card, Flex, Modal, Row, Space, Table, Tooltip, Typography } from 'antd'
 import { AddFilterIcon, AddSequenceIcon, AggregationIcon, DecimalPositionsIcon, DrillDownIcon, HorizontalAnalysisIcon, InsertColumnIcon, OrderIcon, RefreshIcon, VerticalAnalysisIcon, ViewSequenceIcon } from '@/lib/icons/customIcons'
-import { CloseCircleOutlined } from '@ant-design/icons'
+import { CloseCircleOutlined, EditOutlined } from '@ant-design/icons'
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import AnalysisFilter from '../components/filters/Filter'
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
@@ -23,6 +23,7 @@ import Aggregation from '../components/aggregation/Aggregation'
 import "./analysisView.css"
 import DrillDownSequence from '../components/drill-down/DrillDownSequence'
 import { useModalManager } from '@/lib/hooks/use-modal-manager'
+import { useRouter } from 'next/navigation'
 
 interface IAnalysisView {
   indicatorId: number
@@ -60,6 +61,8 @@ const renderCell = (cell: ITableCell) => {
 }
 
 const AnalysisView = (params: IAnalysisView) => {
+
+  const router = useRouter()
 
   const {
     indicatorId
@@ -281,12 +284,17 @@ const AnalysisView = (params: IAnalysisView) => {
     reloadAnalysisResult()
   }
 
+  const handleEditInWizard = () => {
+    router.push(`/analysis/add?edit=${indicatorId}`)
+  }
+
   const getTitle = () => {
     return <Space className='analysis-table-title' orientation='horizontal'>
       <Flex>
         <Typography.Text type='secondary' strong>{indicator?.name ?? 'Indicator'}</Typography.Text>
       </Flex>
       <Flex justify='flex-end' gap={4}>
+        <Flex onClick={handleEditInWizard}><Tooltip title="Edit in ERD"><EditOutlined className='active'/></Tooltip></Flex>
         <Flex onClick={handleAnalysisTypeChange}><Tooltip title="Change Type"><InsertColumnIcon className='active'/></Tooltip></Flex>
         <Flex onClick={handleFilterClick}><Tooltip title="Filter"><AddFilterIcon className='active'/></Tooltip></Flex>
         <Flex onClick={handAggregationClick}><Tooltip title="Aggregations"><AggregationIcon className={hasNumericFields ? 'active' : ''}/></Tooltip></Flex>

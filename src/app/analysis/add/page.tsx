@@ -2,12 +2,15 @@
 
 import AnalysisWizard from "@/wizard"
 import { Card } from "antd"
+import { Suspense } from "react"
 
 const WizardPage = () => {
   
 
   return <Card title="Analysis Wizard">
-    <AnalysisWizard/>
+    <Suspense fallback={null}>
+      <AnalysisWizard/>
+    </Suspense>
   </Card>
 
 }

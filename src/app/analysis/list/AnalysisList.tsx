@@ -11,6 +11,7 @@ import { OpenFolderIcon } from '@/lib/icons/customIcons'
 import { useRouter } from 'next/navigation'
 import { MessageType, getMessageIcon } from '@/lib/helpers/alerts'
 import { useCurrentUserStore } from '@/lib/store/currentUserStore'
+import { EditOutlined } from '@ant-design/icons'
 
 type DataType = {
   key: string,
@@ -118,6 +119,20 @@ const AnalysisList = () => {
     
   }
 
+  const handleEditAnalysis = () => {
+    if (isEmpty(selectedKey)) {
+      api.info({
+        title: 'No Analysis selected',
+        icon: getMessageIcon(MessageType.INFO),
+        description: "Select an analysis to edit.",
+        placement: 'topRight',
+        role: 'alert'
+      });
+    } else {
+      router.push(`/analysis/add?edit=${selectedKey}`)
+    }
+  }
+
   return <Card type='inner'>
     
     <Space.Compact orientation='vertical' className='analysis-table-list-wrapper'>
@@ -129,6 +144,9 @@ const AnalysisList = () => {
         <Space.Compact style={{float: "right", gap: "4px"}}>
           <Tooltip title="Open Analysis">
             <Flex onClick={handleOpenAnalysis}><OpenFolderIcon style={{fontSize: "24px", cursor: "pointer", color:'#3377cc'}}/></Flex>
+          </Tooltip>
+          <Tooltip title="Edit Analysis (ERD)">
+            <Flex onClick={handleEditAnalysis}><EditOutlined style={{fontSize: "22px", cursor: "pointer", color:'#3377cc'}}/></Flex>
           </Tooltip>
         </Space.Compact>
       </div>

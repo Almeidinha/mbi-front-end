@@ -1,0 +1,108 @@
+"use client"
+
+import { useEffect, useState } from 'react'
+import { nanoid } from 'nanoid'
+import { useAnalysisQuery } from '@/hooks/controllers/analysis'
+import { postTablesFullInfoFn } from '@/hooks/controllers/databaseInfo/queries'
+import { useWizardStore } from '../store/wizardStore'
+import { getTableId } from '@/ERDEngine/hooks/table-model'
+import { AnalyticType, FieldType, LinkDictState } from '@/ERDEngine/types'
+import { DatabaseTable } from '../types'
+import { FieldDTO } from '@/lib/types/Field'
+import { defaultTo, isDefined, isEmpty } from '@/lib/helpers/safe-navigation'
+
+const toWizardField = (field: FieldDTO): FieldType => ({
+  key: String(field.fieldId),
+  name: field.name,
+  type: field.fieldType,
+  tableName: field.tableNickname,
+  userDataType: field.dataType as any,
+  analyticType: field.fieldType === 'D' ? AnalyticType.DIMENSION : AnalyticType.METRIC,
+  title: field.title,
+  nickname: field.nickname,
+  aggregationType: field.aggregationType as any,
+  initiallyVisible: field.defaultField === 'S',
+  visualizationOrder: field.visualizationSequence,
+  drillDownLevel: field.drillDownSequence,
+})
+
+// Rebuild the link graph from the saved WHERE clause ("T1.c1 = T2.c2 AND ...").
+const parseLinks = (whereSql: string | undefined, tables: DatabaseTable[]): LinkDictState => {
+  const links: any = {}
+  if (!whereSql) return links as LinkDictState
+
+  const re = /([A-Za-z0-9_$]+)\.([A-Za-z0-9_$]+)\s*=\s*([A-Za-z0-9_$]+)\.([A-Za-z0-9_$]+)/g
+  let match: RegExpExecArray | null
+  while ((match = re.exec(whereSql)) !== null) {
+    const [, t1, c1, t2, c2] = match
+    const table1 = tables.find((t) => t.tableName === t1)
+    const table2 = tables.find((t) => t.tableName === t2)
+    if (!table1 || !table2) continue
+    const f1 = table1.columns?.find((c) => c.columnName === c1)
+    const f2 = table2.columns?.find((c) => c.columnName === c2)
+    if (!f1 || !f2) continue
+
+    const id = nanoid()
+    links[id] = {
+      id,
+      name: undefined,
+      endpoints: [
+        { id: getTableId(table1), fieldId: f1.uid ?? f1.columnName, relation: '1' },
+        { id: getTableId(table2), fieldId: f2.uid ?? f2.columnName, relation: '*' },
+      ],
+    }
+  }
+  return links as LinkDictState
+}
+
+/**
+ * Loads an existing analysis into the wizard store for editing.
+ * Returns `loading` while the fetch/hydration runs.
+ */
+export const useHydrateAnalysis = (analysisId?: number) => {
+  const [loading, setLoading] = useState(false)
+  const [hydrated, setHydrated] = useState(false)
+  const { analysis } = useAnalysisQuery({ analysisId })
+
+  useEffect(() => {
+    if (!isDefined(analysisId) || !analysis || hydrated) return
+    let cancelled = false
+
+    const run = async () => {
+      setLoading(true)
+      const store = useWizardStore.getState()
+
+      store.setDbAnalysis(analysis)
+      store.setConnection({ tenantId: analysis.connectionId } as any)
+      store.setPermissions(defaultTo(analysis.permissions, []) as any)
+      store.setAreaId(analysis.biAreaByArea?.id)
+      store.setAnalysisName(analysis.name ?? '')
+
+      const fields = defaultTo(analysis.fields, [])
+      store.setDimensions(fields.filter((f) => f.fieldType === 'D').map(toWizardField))
+      store.setMetrics(fields.filter((f) => f.fieldType === 'M').map(toWizardField))
+
+      const tableNames = Array.from(new Set(fields.map((f) => f.tableNickname).filter(Boolean)))
+      let tables: DatabaseTable[] = []
+      if (tableNames.length > 0 && analysis.connectionId) {
+        try {
+          tables = await postTablesFullInfoFn({ tenantId: analysis.connectionId, tableNames }) as unknown as DatabaseTable[]
+        } catch {
+          tables = []
+        }
+      }
+
+      if (!cancelled) {
+        store.setDatabaseTableList(tables)
+        store.setLinkDict(parseLinks(analysis.biWhereClause?.sqlText, tables))
+        setHydrated(true)
+        setLoading(false)
+      }
+    }
+
+    run()
+    return () => { cancelled = true }
+  }, [analysis, analysisId, hydrated])
+
+  return { loading }
+}
