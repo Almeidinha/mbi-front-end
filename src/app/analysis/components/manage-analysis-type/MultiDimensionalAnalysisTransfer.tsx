@@ -74,7 +74,7 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
 
   const [modal, modalContext] = Modal.useModal();
 
-  const [syncedIndicator, setSyncedIndicator] = useState(indicator)
+  const [syncedIndicator, setSyncedIndicator] = useState<typeof indicator>(undefined)
   if (indicator !== syncedIndicator) {
     setSyncedIndicator(indicator)
     if (isDefined(indicator)) {

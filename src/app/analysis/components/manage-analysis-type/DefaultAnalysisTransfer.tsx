@@ -73,7 +73,7 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
 
   // Adjust state during render when the indicator changes (React-sanctioned
   // alternative to setState-in-effect). https://react.dev/learn/you-might-not-need-an-effect
-  const [syncedIndicator, setSyncedIndicator] = useState(indicator)
+  const [syncedIndicator, setSyncedIndicator] = useState<typeof indicator>(undefined)
   if (indicator !== syncedIndicator) {
     setSyncedIndicator(indicator)
     if (isDefined(indicator)) {

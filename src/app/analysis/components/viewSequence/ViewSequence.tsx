@@ -60,7 +60,7 @@ const ViewSequence = (props: IProps) => {
 
   const [fields, setFields] = useState<FieldView[]>([])
 
-  const [syncedIndicator, setSyncedIndicator] = useState(indicator)
+  const [syncedIndicator, setSyncedIndicator] = useState<typeof indicator>(undefined)
   if (indicator !== syncedIndicator) {
     setSyncedIndicator(indicator)
     if (isDefined(indicator)) {
