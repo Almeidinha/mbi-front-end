@@ -93,7 +93,7 @@ export const useWizardStore = create<WizardState>((set) => ({
   setPermissions: (next) => set((s) => ({ permissions: resolve(s.permissions, next) })),
 
   // UI
-  box: { x: 0, y: 0, w: 0, h: 0, clientW: 0, clientH: 0 },
+  box: { x: -70, y: -35, w: 1024, h: 780, clientW: 1024, clientH: 780 },
   setBox: (next) => set((s) => ({ box: resolve(s.box, next) })),
   theme: "#94bfff",
   setTheme: (theme) => set({ theme }),

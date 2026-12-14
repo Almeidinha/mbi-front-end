@@ -10,6 +10,7 @@ import { isNil } from "@/lib/helpers/safe-navigation";
 import { useWizardStore } from "@/wizard/store/wizardStore";
 import { useShallow } from "zustand/react/shallow";
 import { DatabaseTable } from "@/wizard/types";
+import { tableWidth, fieldHeight, titleHeight, commentHeight } from "../config/settings";
 import '../erdeengine.css'
 import { nanoid } from "nanoid";
 
@@ -276,7 +277,7 @@ export const ERDGraph: React.FC<ERDGraphProps> = ({ databaseTableList }) => {
       const [x, y] = calcTableXY(box, tables, 0);
 
       const fields = defaultTo(table.columns, []).map(field => ({
-          id: field.uid,
+          id: field.uid ?? field.columnName,
           name: field.columnName,
           pk: !!table.primaryKeys?.find(key => key.columnName === field.columnName),
           fk: !!table.foreignKeys?.find(key => key.fkColumnName === field.columnName),
@@ -284,7 +285,7 @@ export const ERDGraph: React.FC<ERDGraphProps> = ({ databaseTableList }) => {
       }));
 
       return {
-          id: table.uid,
+          id: table.uid ?? table.tableName,
           x,
           y,
           theme: theme,
@@ -296,7 +297,7 @@ export const ERDGraph: React.FC<ERDGraphProps> = ({ databaseTableList }) => {
 
     databaseTableList.forEach((table: DatabaseTable) => {
 
-      const oldTable = tables.find((t) => t.id === table.uid)
+      const oldTable = tables.find((t) => t.id === (table.uid ?? table.tableName))
       const newTable = defaultTo(oldTable, buildNewTable(table))
 
       tableDictTemp[newTable.id] = newTable;
@@ -309,7 +310,20 @@ export const ERDGraph: React.FC<ERDGraphProps> = ({ databaseTableList }) => {
     setTableDict((state: any) => ({ ...state, ...tableDictTemp }));
     checkForRelations()
 
-  }, [databaseTableList, theme, setTableDict, setLinkDict]);
+    // Fit the viewport to the built tables so every table is visible
+    // (the default box width clips tables laid out to the right).
+    if (tables.length > 0) {
+      const xs = tables.map((t) => t.x);
+      const ys = tables.map((t) => t.y);
+      const bottoms = tables.map((t) => t.y + (t.fields?.length ?? 0) * fieldHeight + titleHeight + commentHeight + 12);
+      const minX = Math.min(...xs) - 60;
+      const minY = Math.min(...ys) - 60;
+      const maxX = Math.max(...xs) + tableWidth + 60;
+      const maxY = Math.max(...ys, ...bottoms) + 60;
+      setBox({ x: minX, y: minY, w: maxX - minX, h: maxY - minY, clientW: maxX - minX, clientH: maxY - minY });
+    }
+
+  }, [databaseTableList, theme, setTableDict, setLinkDict, setBox]);
 
   return (
     <div className="graph">
