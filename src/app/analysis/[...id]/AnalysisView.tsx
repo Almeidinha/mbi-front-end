@@ -2,7 +2,7 @@
 
 import { useAnalysisMutation, useAnalysisTableQuery } from '@/hooks/controllers/analysis'
 import { defaultTo, is, isDefined, sanitizeHtml } from '@/lib/helpers/safe-navigation'
-import { Card, Flex, Modal, Row, Space, Table, Tooltip, Typography } from 'antd'
+import { Card, Flex, Modal, Row, Space, Table, Tooltip, Typography, Alert } from 'antd'
 import { AddFilterIcon, AddSequenceIcon, AggregationIcon, DecimalPositionsIcon, DrillDownIcon, HorizontalAnalysisIcon, InsertColumnIcon, OrderIcon, RefreshIcon, VerticalAnalysisIcon, ViewSequenceIcon } from '@/lib/icons/customIcons'
 import { CloseCircleOutlined, EditOutlined } from '@ant-design/icons'
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
@@ -24,6 +24,7 @@ import "./analysisView.css"
 import DrillDownSequence from '../components/drill-down/DrillDownSequence'
 import { useModalManager } from '@/lib/hooks/use-modal-manager'
 import { useRouter } from 'next/navigation'
+import { handleErrorMessage, getReportLimitHint } from '@/lib/helpers/errorhandling'
 
 interface IAnalysisView {
   indicatorId: number
@@ -73,6 +74,8 @@ const AnalysisView = (params: IAnalysisView) => {
     loadingAnalysisResult,
     reloadAnalysisResult, 
     fetchingAnalysisResult,
+    isError: analysisError,
+    error: analysisErrorDetail,
   } = useAnalysisTableQuery({analysisId: indicatorId})
 
   const  {
@@ -164,6 +167,21 @@ const AnalysisView = (params: IAnalysisView) => {
 
   if (loadingAnalysisResult) {
     return <Card type='inner' loading={loadingAnalysisResult} />
+  }
+
+  if (analysisError) {
+    const hint = getReportLimitHint(analysisErrorDetail)
+    return <Card type='inner'>
+      <Alert
+        type='error'
+        showIcon
+        title='Could not load analysis'
+        description={<>
+          <div>{handleErrorMessage(analysisErrorDetail)}</div>
+          {hint && <div style={{ marginTop: 4 }}>{hint}</div>}
+        </>}
+      />
+    </Card>
   }
 
   const handleFilterClick = () => {

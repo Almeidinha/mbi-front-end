@@ -140,7 +140,7 @@ export const useBIIndSummaryQuery = () => {
 
 export const useAnalysisTableQuery = (props: {analysisId?: number}) => {
 
-  const { isLoading: loadingAnalysisResult, isError, data: analysisResult, refetch: reloadAnalysisResult, isFetching: fetchingAnalysisResult} = useQuery({
+  const { isLoading: loadingAnalysisResult, isError, error, data: analysisResult, refetch: reloadAnalysisResult, isFetching: fetchingAnalysisResult} = useQuery({
     queryKey: [QueryKeys.Keys.FETCH_ANALYSIS_TABLE, props.analysisId],
     queryFn: () => getAnalysisTableFn(props.analysisId!),
     enabled: isDefined(props.analysisId)
@@ -148,6 +148,7 @@ export const useAnalysisTableQuery = (props: {analysisId?: number}) => {
 
   return {
     isError,
+    error,
     analysisResult,
     reloadAnalysisResult,
     fetchingAnalysisResult,
