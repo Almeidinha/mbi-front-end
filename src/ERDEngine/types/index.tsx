@@ -13,6 +13,8 @@ export type TableDict = {
   note?: string;
   x: number;
   y: number;
+  width?: number;
+  height?: number;
   fks?: Fk[];
   fields: Field[];
   nickname?: string;

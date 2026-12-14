@@ -91,9 +91,14 @@ export const Wizard: React.FC = () => {
     
   ]
 
-  const items = steps.map(item => ({
+  const items = steps.map((item, index) => ({
     title: item.title,
     disabled: item.disabled,
+    className: item.disabled
+      ? 'step-disabled'
+      : index === currentStep
+        ? 'step-current'
+        : 'step-available',
   }))
 
 

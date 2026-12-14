@@ -27,3 +27,20 @@ body {
 .drag-handle {
   cursor: grab;
 }
+
+/* Wizard steps: make available (clickable) steps look enabled, not disabled. */
+.ant-steps .ant-steps-item-title {
+  cursor: pointer;
+}
+.ant-steps .step-available .ant-steps-item-title {
+  color: #1677ff;
+}
+.ant-steps .step-available .ant-steps-item-icon {
+  border-color: #1677ff;
+}
+.ant-steps .step-available .ant-steps-icon {
+  color: #1677ff;
+}
+.ant-steps .step-disabled .ant-steps-item-title {
+  cursor: not-allowed;
+}

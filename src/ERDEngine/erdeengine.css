@@ -167,7 +167,7 @@ a {
 
 .row {
   position: relative;
-  padding: 0 8px 0 20px;
+  padding: 0 18px 0 20px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -606,4 +606,124 @@ label {
 
 .index-footer button svg {
   color: #666;
+}
+
+/* ---- ERD graph: resize, zoom, overflow ---- */
+.graph {
+  position: relative;
+}
+
+.table {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Fields area scrolls when the table is shorter than its content.
+   Right margin keeps its scrollbar clear of the width resize handle. */
+.table-fields {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin-right: 12px;
+}
+
+.field-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.field-type {
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+
+/* Width handle (right edge) */
+.resize-x {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 12px;
+  height: calc(100% - 12px);
+  cursor: ew-resize;
+  z-index: 5;
+}
+
+/* Height handle (bottom edge) */
+.resize-y {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 12px;
+  width: calc(100% - 12px);
+  cursor: ns-resize;
+  z-index: 5;
+}
+
+/* Visible grips so the resize affordances can be found. */
+.resize-x::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  width: 3px;
+  height: 28px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.18);
+  transition: background 0.2s;
+}
+
+.resize-y::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  height: 3px;
+  width: 28px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.18);
+  transition: background 0.2s;
+}
+
+.table:hover .resize-x::after,
+.table:hover .resize-y::after {
+  background: rgba(22, 93, 255, 0.6);
+}
+
+.resize-x:hover,
+.resize-y:hover {
+  background: rgba(22, 93, 255, 0.12);
+}
+
+.erd-zoom-controls {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 10;
+}
+
+.erd-zoom-controls button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #ddd;
+  background: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.erd-zoom-controls button:hover {
+  border-color: #1677ff;
+  color: #1677ff;
 }
