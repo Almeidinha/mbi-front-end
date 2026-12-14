@@ -51,7 +51,7 @@ const renderCell = (cell: ITableCell) => {
     }
   }
   return {
-    children: <div className={cell?.className}>{cell?.value}</div>,
+    children: <div className={cell?.className} dangerouslySetInnerHTML={{ __html: sanitizeHtml(cell?.value ?? '') }} />,
     props: {
       colSpan: defaultTo(cell?.colspan, 1),
       rowSpan: defaultTo(cell?.rowspan, 1)

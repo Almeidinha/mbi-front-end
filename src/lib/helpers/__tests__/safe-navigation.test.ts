@@ -119,4 +119,15 @@ describe('sanitizeHtml', () => {
     const out = sanitizeHtml('<a href="javascript:alert(1)">x</a>');
     expect(out).not.toContain('javascript:');
   });
+
+  it('keeps span data attributes used for cell coloring', () => {
+    const html = `<span data-code-indicator='1' data-dimension-value='0101001' data-code-col='1'>0101001</span>`;
+    expect(sanitizeHtml(html)).toBe(html);
+  });
+
+  it('strips event handlers but keeps data attributes', () => {
+    const out = sanitizeHtml(`<span data-x='1' onclick="evil()">v</span>`);
+    expect(out).toContain("data-x='1'");
+    expect(out).not.toContain('onclick');
+  });
 });
