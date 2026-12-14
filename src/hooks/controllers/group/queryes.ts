@@ -27,4 +27,9 @@ export const getUsersGroupByIdFn = async (groupId: number) => {
   const response = await AxiosClient.get<UserGroup>(`/group/${groupId}`)
   return response.data;
 };
+
+export const updateGroupInterfacePermissionFn = async (userGroupId: number, interfaceId: number, permissionLevel: number) => {
+  const response = await AxiosClient.patch<void>(`/group/${userGroupId}/interface/${interfaceId}`, { permissionLevel })
+  return response.data;
+};
   

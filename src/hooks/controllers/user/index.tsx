@@ -3,7 +3,7 @@
 import { isDefined } from "@/lib/helpers/safe-navigation";
 import { User } from "@/lib/types/User";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { addUsersFn, deleteUserFn, getAllUsersFn, getUserByIdFn, getUserByIdMail, getUserListFn, patchUserFn, updateUserIndFavoriteFn } from "./queries";
+import { addUsersFn, deleteUserFn, getAllUsersFn, getUserByIdFn, getUserByIdMail, getUserListFn, patchUserFn, updateUserIndFavoriteFn, updateUserInterfacePermissionFn } from "./queries";
 import * as QueryKeys from "@/lib/types/QueryKeys";
 import { CatalogKeys } from "@/hooks/controllers/catalog";
 import { Session } from "next-auth";
@@ -145,8 +145,26 @@ export const useUserIndQuery = () => {
 
 }
 
-export const useUserSessionQuery = (email?: string) => {
+export const useUpdateUserInterfacePermission = () => {
+  const queryClient = useQueryClient();
+  const { notification } = App.useApp();
 
+  const { mutate: updateInterfacePermission, isPending: updatingInterfacePermission } = useMutation({
+    mutationKey: [QueryKeys.Keys.UPDATE_INTERFACE_PERMISSION],
+    mutationFn: (v: { userId: number; interfaceId: number; permissionLevel: number }) =>
+      updateUserInterfacePermissionFn(v.userId, v.interfaceId, v.permissionLevel),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_INTERFACES] });
+    },
+    onError: (error) => {
+      notification.error({ title: "Error", description: handleErrorMessage(error), placement: "topRight" });
+    },
+  });
+
+  return { updateInterfacePermission, updatingInterfacePermission };
+};
+
+export const useUserSessionQuery = (email?: string) => {
   const { isLoading: loadingUser, isError, data: user, refetch: reloadUsers } = useQuery({
     queryKey: [QueryKeys.Keys.FETCH_SESSION_USER],
     queryFn: () => getUserByIdMail(email!),

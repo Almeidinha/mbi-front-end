@@ -45,3 +45,8 @@ export const updateUserIndFavoriteFn = async (userId: number, indicatorId: numbe
   const response = await AxiosClient.post<void>(`/user-ind/toggle-favorite/${userId}/${indicatorId}`)
   return response.data;
 };
+
+export const updateUserInterfacePermissionFn = async (userId: number, interfaceId: number, permissionLevel: number) => {
+  const response = await AxiosClient.patch<void>(`/user/${userId}/interface/${interfaceId}`, { permissionLevel })
+  return response.data;
+};

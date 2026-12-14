@@ -1,46 +1,32 @@
 "use client"
 import { useInterfaceListQuery } from "@/hooks/controllers/biInterface"
-import { useUserGroupListQuery } from "@/hooks/controllers/group"
+import { useUpdateGroupInterfacePermission, useUserGroupListQuery } from "@/hooks/controllers/group"
 import { isDefined, isNil } from "@/lib/helpers/safe-navigation"
-import { BIInterface, BIInterfaceAction, BIUserGroupInterface } from "@/lib/types/Interface"
-import { Card, Select, Space, Switch, TableColumnsType, Alert } from "antd"
+import { BIInterface, BIInterfaceAction } from "@/lib/types/Interface"
+import { Alert, Card, Select, Space, Switch, TableColumnsType } from "antd"
 import Table from "antd/es/table"
 import { defaultTo } from "lodash"
 import { useMemo, useState } from "react"
 
-type DataType = Omit<BIInterface, 'biInterfaceActions'>  & {
-  key: string,
-  hasPermission?: boolean
-  children: BIInterfaceAction[]
+type ActionRow = BIInterfaceAction & {
+  key: string
+  name: string
+  interfaceId: number
+  actionWeight: number
+  permissionLevel: number
+  hasPermission: boolean
 }
 
+type DataType = Omit<BIInterface, 'biInterfaceActions'> & {
+  key: string
+  children: ActionRow[]
+}
 
-const columns: TableColumnsType<DataType> = [  
-  {
-    title: 'Name',
-    key: 'name',
-    dataIndex: 'name'
-  },
-  {
-    title: 'Has Permission',
-    key: 'hasPermission',
-    dataIndex: 'hasPermission',
-    render: (_, record) => {
-      if (isDefined(record.children)) {
-        return 
-      }
-      return <Switch checked={record.hasPermission} />
-    }
-  },
-]
-
-export const BIGroupInterfacesPermissions: React.FC  = () => {
+export const BIGroupInterfacesPermissions: React.FC = () => {
 
   const {
-    isError,
     biInterfaces,
     loadingInterfaces,
-    reloadInterfaces
   } = useInterfaceListQuery()
 
   const {
@@ -48,39 +34,62 @@ export const BIGroupInterfacesPermissions: React.FC  = () => {
     loadingUserGroups
   } = useUserGroupListQuery()
 
+  const { updateInterfacePermission } = useUpdateGroupInterfacePermission()
+
   const [selectedGroupId, setSelectedGroupId] = useState<number | undefined>(undefined)
-  
+
+  const isAdmin = (userGroups?.find((g) => g.id === selectedGroupId)?.roleCode as string | undefined) === 'ADMIN'
+
   const data: DataType[] = useMemo(() => {
+    return defaultTo(biInterfaces, []).map((biInterface) => {
+      const permissionLevel = defaultTo(biInterface.biUserGroupInterfaces, [])
+        .find((gi) => gi.userGroupId === selectedGroupId)?.permissionLevel ?? 0
 
-    const checkForPermission = (biInterface: BIInterface, biInterfaceAction: BIInterfaceAction): boolean => {
-
-      if (isNil(biInterface.biUserGroupInterfaces)) {
-        return false
+      return {
+        key: String(biInterface.id),
+        id: biInterface.id,
+        name: biInterface.name,
+        children: defaultTo(biInterface.biInterfaceActions, []).map((action) => ({
+          key: `${biInterface.id}-${action.id}`,
+          id: action.id,
+          name: action.description,
+          interfaceId: biInterface.id,
+          actionWeight: action.actionWeight,
+          description: action.description,
+          permissionLevel,
+          hasPermission: (permissionLevel & action.actionWeight) === action.actionWeight,
+        })),
       }
-  
-      const userPermission: BIUserGroupInterface | undefined = biInterface.biUserGroupInterfaces
-        .find((biUserInterface) => biUserInterface.userGroupId === selectedGroupId) // TODO Get ID from Select
-  
-      return isDefined(userPermission) 
-        && (userPermission.permissionLevel & biInterfaceAction.actionWeight) === biInterfaceAction.actionWeight
-  
-    }
-
-    return defaultTo(biInterfaces, []).map((biInterface) => ({
-      key: String(biInterface.id),
-      id: biInterface.id,
-      name: biInterface.name,
-      children: biInterface.biInterfaceActions.map((biInterfaceAction) => ({
-        key: `${biInterface.id}-${biInterfaceAction.id}`,
-        id: biInterfaceAction.id,
-        name: biInterfaceAction.description,
-        interfaceId: biInterfaceAction.id, 
-        actionWeight: biInterfaceAction.actionWeight, 
-        description: biInterfaceAction.description,
-        hasPermission: checkForPermission(biInterface, biInterfaceAction),
-      })),
-    }))
+    })
   }, [biInterfaces, selectedGroupId])
+
+  const handleToggle = (row: ActionRow, checked: boolean) => {
+    if (isNil(selectedGroupId)) return
+    const permissionLevel = checked
+      ? row.permissionLevel | row.actionWeight
+      : row.permissionLevel & ~row.actionWeight
+    updateInterfacePermission({ userGroupId: selectedGroupId, interfaceId: row.interfaceId, permissionLevel })
+  }
+
+  const columns: TableColumnsType<DataType> = [
+    {
+      title: 'Name',
+      key: 'name',
+      dataIndex: 'name'
+    },
+    {
+      title: 'Has Permission',
+      key: 'hasPermission',
+      dataIndex: 'hasPermission',
+      render: (_, record) => {
+        if (isDefined(record.children)) {
+          return null
+        }
+        const row = record as unknown as ActionRow
+        return <Switch checked={row.hasPermission} onChange={(checked) => handleToggle(row, checked)} />
+      }
+    },
+  ]
 
   return <Card type="inner">
     <Space orientation="vertical" style={{width: "100%"}}>
@@ -95,7 +104,7 @@ export const BIGroupInterfacesPermissions: React.FC  = () => {
         onChange={setSelectedGroupId}
       />
       {
-        isDefined(selectedGroupId) && userGroups?.find((g) => g.id === selectedGroupId)?.roleCode === 'ADMIN' && (
+        isDefined(selectedGroupId) && isAdmin && (
           <Alert
             type="info"
             showIcon

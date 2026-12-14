@@ -1,9 +1,11 @@
 import { isDefined } from "@/lib/helpers/safe-navigation";
 import { UserGroup } from "@/lib/types/Group";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { addUsersGroupFn, deleteUsersGroupFn, getAllUsersGroupsFn, getUsersGroupByIdFn, patchUsersGroupFn } from "./queryes";
+import { addUsersGroupFn, deleteUsersGroupFn, getAllUsersGroupsFn, getUsersGroupByIdFn, patchUsersGroupFn, updateGroupInterfacePermissionFn } from "./queryes";
 import * as QueryKeys from "@/lib/types/QueryKeys";
 import { CatalogKeys } from "@/hooks/controllers/catalog";
+import { App } from "antd";
+import { handleErrorMessage } from "@/lib/helpers/errorhandling";
 
 export const useUserGroupQuery = (props: {userGroupId?: number}) => {
 
@@ -86,3 +88,22 @@ export const useUserGroupListQuery = () => {
     isError
   }
 }
+
+export const useUpdateGroupInterfacePermission = () => {
+  const queryClient = useQueryClient();
+  const { notification } = App.useApp();
+
+  const { mutate: updateInterfacePermission, isPending: updatingInterfacePermission } = useMutation({
+    mutationKey: [QueryKeys.Keys.UPDATE_INTERFACE_PERMISSION],
+    mutationFn: (v: { userGroupId: number; interfaceId: number; permissionLevel: number }) =>
+      updateGroupInterfacePermissionFn(v.userGroupId, v.interfaceId, v.permissionLevel),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [QueryKeys.Keys.FETCH_INTERFACES] });
+    },
+    onError: (error) => {
+      notification.error({ title: "Error", description: handleErrorMessage(error), placement: "topRight" });
+    },
+  });
+
+  return { updateInterfacePermission, updatingInterfacePermission };
+};
