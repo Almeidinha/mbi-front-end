@@ -43,8 +43,9 @@ export const putAnalysisFn = async (analysis: Partial<AnalysisInput>) => {
   return response.data;
 };
 
-export const getAnalysisTableFn = async (analysisId: number) => {
-  const response = await AxiosClient.get<IAnalysisResult>(`/analysis/${analysisId}/table`);
+export const getAnalysisTableFn = async (analysisId: number, page?: number, size?: number) => {
+  const params = page != null && size != null ? { page, size } : undefined
+  const response = await AxiosClient.get<IAnalysisResult>(`/analysis/${analysisId}/table`, { params });
   return response.data;
 };
 

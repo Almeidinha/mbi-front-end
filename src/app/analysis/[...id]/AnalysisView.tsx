@@ -48,6 +48,8 @@ const AnalysisView = (params: IAnalysisView) => {
 
   const router = useRouter()
   const [paginate, setPaginate] = useState(true)
+  const [page, setPage] = useState(0)
+  const [pageSize, setPageSize] = useState(10)
 
   const {
     indicatorId
@@ -60,7 +62,11 @@ const AnalysisView = (params: IAnalysisView) => {
     fetchingAnalysisResult,
     isError: analysisError,
     error: analysisErrorDetail,
-  } = useAnalysisTableQuery({analysisId: indicatorId})
+  } = useAnalysisTableQuery({
+    analysisId: indicatorId,
+    page: paginate ? page : undefined,
+    size: paginate ? pageSize : undefined,
+  })
 
   const  {
     toggleSequence,
@@ -144,20 +150,22 @@ const AnalysisView = (params: IAnalysisView) => {
 
   const { data, totalRows } = useMemo(() => {
     const headers = getHeaders()
-    const mapped = rows.map((row: ITableRow, rowIndex: number) => {
+    const mapRow = (row: ITableRow, rowIndex: number) => {
       const record = headers.reduce((acc: Record<string, unknown>, header: IHeader, index: number) => {
         acc[header.title] = row[index]
         return acc
       }, {})
       record.key = String(rowIndex)
       return record as Record<string, any>
-    })
-    const isTotal = (record: Record<string, any>) => isTotalRow(record)
-    return {
-      data: mapped.filter((r) => !isTotal(r)) as unknown as ITableRow[],
-      totalRows: mapped.filter(isTotal),
     }
-  }, [rows, getHeaders])
+    const mapped = rows.map(mapRow)
+    // When the backend paginates it returns totals separately; otherwise extract them.
+    const mappedTotals = analysisResult?.totals?.map((row, i) => mapRow(row, i))
+    return {
+      data: mapped.filter((r) => !isTotalRow(r)) as unknown as ITableRow[],
+      totalRows: mappedTotals ?? mapped.filter((r) => isTotalRow(r)),
+    }
+  }, [rows, getHeaders, analysisResult?.totals])
 
   if (loadingAnalysisResult) {
     return <Card type='inner' loading={loadingAnalysisResult} />
@@ -349,12 +357,17 @@ const AnalysisView = (params: IAnalysisView) => {
         </Table.Summary.Row>
       ))}
       pagination={paginate ? {
-        defaultPageSize: 10,
+        current: page + 1,
+        pageSize,
+        total: analysisResult?.meta?.totalRows ?? data.length,
         pageSizeOptions: [10, 25, 50, 100],
         showSizeChanger: true,
         showQuickJumper: true,
-        hideOnSinglePage: false,
-        showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
+        showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`,
+        onChange: (p, s) => {
+          setPage(p - 1)
+          setPageSize(s)
+        },
       } : false}
     />
     <Modal

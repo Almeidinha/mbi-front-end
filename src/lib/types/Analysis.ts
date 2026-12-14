@@ -8,6 +8,13 @@ export { OrderTypes } from "./Field";
 export interface IAnalysisResult {
   table: ITableResult;
   indicator: IndicatorDTO;
+  meta?: {
+    page: number;
+    size: number;
+    totalRows: number;
+    totalPages: number;
+  };
+  totals?: ITableRow[];
 }
 
 export interface ITableResult {

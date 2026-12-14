@@ -138,11 +138,11 @@ export const useBIIndSummaryQuery = () => {
 
 }
 
-export const useAnalysisTableQuery = (props: {analysisId?: number}) => {
+export const useAnalysisTableQuery = (props: {analysisId?: number, page?: number, size?: number}) => {
 
   const { isLoading: loadingAnalysisResult, isError, error, data: analysisResult, refetch: reloadAnalysisResult, isFetching: fetchingAnalysisResult} = useQuery({
-    queryKey: [QueryKeys.Keys.FETCH_ANALYSIS_TABLE, props.analysisId],
-    queryFn: () => getAnalysisTableFn(props.analysisId!),
+    queryKey: [QueryKeys.Keys.FETCH_ANALYSIS_TABLE, props.analysisId, props.page, props.size],
+    queryFn: () => getAnalysisTableFn(props.analysisId!, props.page, props.size),
     enabled: isDefined(props.analysisId)
   });
 
