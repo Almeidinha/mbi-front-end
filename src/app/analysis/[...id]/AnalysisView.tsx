@@ -25,6 +25,7 @@ import DrillDownSequence from '../components/drill-down/DrillDownSequence'
 import { useModalManager } from '@/lib/hooks/use-modal-manager'
 import { useRouter } from 'next/navigation'
 import { handleErrorMessage, getReportLimitHint } from '@/lib/helpers/errorhandling'
+import { isTotalRow } from '@/lib/helpers/table-rows'
 
 interface IAnalysisView {
   indicatorId: number
@@ -141,16 +142,21 @@ const AnalysisView = (params: IAnalysisView) => {
     })
   }, [getHeaders, indicator?.multidimensional, reloadAnalysisResult, table, openModal, closeModal])
 
-  const data: ITableRow[] = useMemo(() => {
+  const { data, totalRows } = useMemo(() => {
     const headers = getHeaders()
-    return rows.map((row: ITableRow, rowIndex: number) => {
+    const mapped = rows.map((row: ITableRow, rowIndex: number) => {
       const record = headers.reduce((acc: Record<string, unknown>, header: IHeader, index: number) => {
         acc[header.title] = row[index]
         return acc
       }, {})
       record.key = String(rowIndex)
-      return record as unknown as ITableRow
+      return record as Record<string, any>
     })
+    const isTotal = (record: Record<string, any>) => isTotalRow(record)
+    return {
+      data: mapped.filter((r) => !isTotal(r)) as unknown as ITableRow[],
+      totalRows: mapped.filter(isTotal),
+    }
   }, [rows, getHeaders])
 
   if (loadingAnalysisResult) {
@@ -330,6 +336,18 @@ const AnalysisView = (params: IAnalysisView) => {
       size='small'
       dataSource={data}
       columns={columns}
+      summary={() => totalRows.map((record, ri) => (
+        <Table.Summary.Row key={ri}>
+          {getHeaders().map((header: IHeader, ci: number) => {
+            const cell = record[header.title]
+            return <Table.Summary.Cell key={ci} index={ci} colSpan={cell?.colspan} rowSpan={cell?.rowspan} className={cell?.className}>
+              {isDefined(cell) && cell.value != null
+                ? <span dangerouslySetInnerHTML={{ __html: sanitizeHtml(String(cell.value)) }} />
+                : null}
+            </Table.Summary.Cell>
+          })}
+        </Table.Summary.Row>
+      ))}
       pagination={paginate ? {
         defaultPageSize: 10,
         pageSizeOptions: [10, 25, 50, 100],
