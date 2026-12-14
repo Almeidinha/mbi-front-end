@@ -28,6 +28,37 @@ interface IAnalysisView {
   indicatorId: number
 }
 
+const getHeaderTitle = (header: IHeader, clickAction: () => void) => {
+  if (isDefined(header.properties?.html)) {
+    return <Row
+      onClick={clickAction}
+      className='header'
+      style={{cursor: 'pointer'}}
+      dangerouslySetInnerHTML={{__html: sanitizeHtml(header.properties.html)}}
+    />
+  }
+
+  return header.title;
+}
+
+const renderCell = (cell: ITableCell) => {
+  if (!isDefined(cell)) {
+    return {
+      props: {
+        colSpan: 0,
+        rowSpan: 0
+      }
+    }
+  }
+  return {
+    children: <div className={cell?.className}>{cell?.value}</div>,
+    props: {
+      colSpan: defaultTo(cell?.colspan, 1),
+      rowSpan: defaultTo(cell?.rowspan, 1)
+    }
+  }
+}
+
 const AnalysisView = (params: IAnalysisView) => {
 
   const {
@@ -248,37 +279,6 @@ const AnalysisView = (params: IAnalysisView) => {
   
   const refreshAnalysis = () => {
     reloadAnalysisResult()
-  }
-
-  const getHeaderTitle = (header: IHeader, clickAction: () => void) => {
-    if (isDefined(header.properties?.html)) {
-      return <Row 
-        onClick={clickAction}  
-        className='header' 
-        style={{cursor: 'pointer'}} 
-        dangerouslySetInnerHTML={{__html: sanitizeHtml(header.properties.html)}}
-      />
-    }
-
-    return header.title;
-  }
-
-  const renderCell = (cell: ITableCell) => {
-    if (!isDefined(cell)) {
-      return {
-        props: {
-          colSpan: 0,
-          rowSpan: 0
-        }
-      }
-    }
-    return {
-      children: <div className={cell?.className}>{cell?.value}</div>,
-      props: {
-        colSpan: defaultTo(cell?.colspan, 1),
-        rowSpan: defaultTo(cell?.rowspan, 1)
-      }
-    }
   }
 
   const getTitle = () => {
