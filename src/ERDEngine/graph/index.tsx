@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import LinkPath from "../components/link_path";
 import LinkModal from "../components/link_modal";
 import Table from "../components/table";
-import useTableModel, { calcTableXY } from "../hooks/table-model";
+import useTableModel, { calcTableXY, getTableId } from "../hooks/table-model";
 import { defaultTo, isEmpty } from "lodash";
 import { Endpoint, Fk, Field, LinkDict, TableDict, LinkDictState } from "../types";
 import { isNil } from "@/lib/helpers/safe-navigation";
@@ -235,7 +235,8 @@ export const ERDGraph: React.FC<ERDGraphProps> = ({ databaseTableList }) => {
     // are not effect dependencies (including tableList would loop, since this
     // effect writes to tableDict).
     const { tableDict, linkDict: currentLinkDict, box } = useWizardStore.getState();
-    const tables = Object.values(tableDict) as TableDict[];
+    const validIds = new Set(databaseTableList.map((t) => getTableId(t)));
+    const tables = (Object.values(tableDict) as TableDict[]).filter((t) => validIds.has(t.id));
     const currentLinks = Object.values(currentLinkDict) as LinkDict[];
     const tableDictTemp: any = {};
 
@@ -285,7 +286,7 @@ export const ERDGraph: React.FC<ERDGraphProps> = ({ databaseTableList }) => {
       }));
 
       return {
-          id: table.uid ?? table.tableName,
+          id: getTableId(table),
           x,
           y,
           theme: theme,
@@ -297,7 +298,7 @@ export const ERDGraph: React.FC<ERDGraphProps> = ({ databaseTableList }) => {
 
     databaseTableList.forEach((table: DatabaseTable) => {
 
-      const oldTable = tables.find((t) => t.id === (table.uid ?? table.tableName))
+      const oldTable = tables.find((t) => t.id === getTableId(table))
       const newTable = defaultTo(oldTable, buildNewTable(table))
 
       tableDictTemp[newTable.id] = newTable;
@@ -307,7 +308,23 @@ export const ERDGraph: React.FC<ERDGraphProps> = ({ databaseTableList }) => {
     })
 
 
-    setTableDict((state: any) => ({ ...state, ...tableDictTemp }));
+    // Merge built tables and prune anything no longer selected, so a table
+    // removed in the Tables step disappears from the graph.
+    setTableDict((state: any) => {
+      const merged: any = {};
+      for (const [id, t] of Object.entries(state)) {
+        if (validIds.has(id)) merged[id] = t;
+      }
+      return { ...merged, ...tableDictTemp };
+    });
+    setLinkDict((state: any) => {
+      const pruned: any = {};
+      for (const [id, link] of Object.entries(state)) {
+        const endpoints = (link as any).endpoints ?? [];
+        if (endpoints.every((e: any) => validIds.has(e.id))) pruned[id] = link;
+      }
+      return pruned;
+    });
     checkForRelations()
 
     // Fit the viewport to the built tables so every table is visible

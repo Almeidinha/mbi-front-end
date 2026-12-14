@@ -44,6 +44,10 @@ const calcTableXY = (box: { x: number; y: number }, tables: TableDict[], start: 
 
 export { calcTableXY };
 
+/** Stable table id: the backend uid when present, otherwise the table name. */
+export const getTableId = (table: { uid?: string; tableName: string }): string =>
+  table.uid ?? table.tableName;
+
 const useTableModel: () => TableModel = () => {
   const { tableDict, setTableDict, setLinkDict, box } = useWizardStore(useShallow((state: any) => ({
     tableDict: state.tableDict,

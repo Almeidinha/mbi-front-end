@@ -7,7 +7,7 @@ import TableTransfer, { TableDataType, tableColumns } from "./TableTransfer";
 
 import { useDatabaseTablesQuery } from "@/hooks/controllers/databaseInfo";
 import { TransferDirection } from "antd/es/transfer";
-import useTableModel from "@/ERDEngine/hooks/table-model";
+import useTableModel, { getTableId } from "@/ERDEngine/hooks/table-model";
 
 const SelectTables: React.FC = () => {
 
@@ -39,7 +39,7 @@ const SelectTables: React.FC = () => {
 
       const removedTables = databaseTableList.filter((c: any) => movedKeys.includes(c.tableName))
       removedTables.forEach((removedTable: any) => {
-        removeTable(removedTable.uid)
+        removeTable(getTableId(removedTable))
       })
       setMetrics((data: any) => data.filter((metric: any) => !movedKeys.includes(metric.tableName)))
       setDimensions((data: any) => data.filter((dimension: any) => !movedKeys.includes(dimension.tableName)))
