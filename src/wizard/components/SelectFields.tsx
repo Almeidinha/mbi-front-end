@@ -278,7 +278,7 @@ const SelectFields: React.FC = () => {
           </Col>
           
           <Col span={4} style={{textAlign: 'center', alignContent: 'center'}}>
-            <Space separator={<Divider type="horizontal" />} orientation='vertical' align='center' style={{justifyContent: 'center'}}>
+            <Space separator={<Divider orientation="horizontal" />} orientation='vertical' align='center' style={{justifyContent: 'center'}}>
               <Space orientation='vertical' align='center' style={{justifyContent: 'center'}}>
                 <Button disabled={sourceKeys.length === 0} shape="round" onClick={() => copyItem(setDimensions, ColumnType.DIMENSION)} icon={<StepForwardOutlined />}/>
                 <Button disabled shape="round" icon={<FastForwardOutlined />}/>
@@ -297,7 +297,7 @@ const SelectFields: React.FC = () => {
           </Col>
           
           <Col span={10}>
-            <Space separator={<Divider type="horizontal" />} orientation='vertical'style={{width: '100%', justifyContent: 'center'}}>
+            <Space separator={<Divider orientation="horizontal" />} orientation='vertical'style={{width: '100%', justifyContent: 'center'}}>
               <CustomTableHeader title='Dimensions'>
                 <ReactDragListView {...dimDragProps}>
                   <Table

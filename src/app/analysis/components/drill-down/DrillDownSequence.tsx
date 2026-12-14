@@ -124,7 +124,7 @@ const DrillDownSequence = (props: IProps) => {
             />
           </Col>
           <Col span={4} style={{textAlign: 'center'}}>
-            <Space separator={<Divider type="horizontal" />} orientation='vertical' align='center' style={{height: '100%', justifyContent: 'center'}}>
+            <Space separator={<Divider orientation="horizontal" />} orientation='vertical' align='center' style={{height: '100%', justifyContent: 'center'}}>
               <Button onClick={moveFieldIn} type='text' shape="round" icon={<StepForwardOutlined color='#1677ff' />}/>              
               <Button onClick={moveFieldOut} type='text' shape="round" icon={<StepBackwardOutlined color='#1677ff' />}/>          
             </Space>
