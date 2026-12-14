@@ -108,7 +108,7 @@ export const BIUserInterfacesPermissions: React.FC = () => {
           <Alert
             type="info"
             showIcon
-            message="This user belongs to the ADMIN group and has full access, regardless of the rows below."
+            title="This user belongs to the ADMIN group and has full access, regardless of the rows below."
           />
         )
       }

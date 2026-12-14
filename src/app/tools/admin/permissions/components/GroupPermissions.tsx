@@ -108,7 +108,7 @@ export const BIGroupInterfacesPermissions: React.FC = () => {
           <Alert
             type="info"
             showIcon
-            message="This group has the ADMIN role and full access, regardless of the rows below."
+            title="This group has the ADMIN role and full access, regardless of the rows below."
           />
         )
       }
