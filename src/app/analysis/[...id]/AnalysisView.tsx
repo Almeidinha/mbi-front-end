@@ -2,7 +2,7 @@
 
 import { useAnalysisMutation, useAnalysisTableQuery } from '@/hooks/controllers/analysis'
 import { defaultTo, is, isDefined, sanitizeHtml } from '@/lib/helpers/safe-navigation'
-import { Card, Flex, Modal, Row, Space, Table, Tooltip, Typography, Alert } from 'antd'
+import { Card, Flex, Modal, Row, Space, Table, Tooltip, Typography, Alert, Checkbox } from 'antd'
 import { AddFilterIcon, AddSequenceIcon, AggregationIcon, DecimalPositionsIcon, DrillDownIcon, HorizontalAnalysisIcon, InsertColumnIcon, OrderIcon, RefreshIcon, VerticalAnalysisIcon, ViewSequenceIcon } from '@/lib/icons/customIcons'
 import { CloseCircleOutlined, EditOutlined } from '@ant-design/icons'
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
@@ -46,6 +46,7 @@ const getHeaderTitle = (header: IHeader, clickAction: () => void) => {
 const AnalysisView = (params: IAnalysisView) => {
 
   const router = useRouter()
+  const [paginate, setPaginate] = useState(true)
 
   const {
     indicatorId
@@ -298,6 +299,9 @@ const AnalysisView = (params: IAnalysisView) => {
       <Flex>
         <Typography.Text type='secondary' strong>{indicator?.name ?? 'Indicator'}</Typography.Text>
       </Flex>
+      <Flex align='center' gap={4}>
+        <Checkbox checked={paginate} onChange={(e) => setPaginate(e.target.checked)}>Paginate</Checkbox>
+      </Flex>
       <Flex justify='flex-end' gap={4}>
         <Flex onClick={handleEditInWizard}><Tooltip title="Edit in ERD"><EditOutlined className='active'/></Tooltip></Flex>
         <Flex onClick={handleAnalysisTypeChange}><Tooltip title="Change Type"><InsertColumnIcon className='active'/></Tooltip></Flex>
@@ -326,12 +330,14 @@ const AnalysisView = (params: IAnalysisView) => {
       size='small'
       dataSource={data}
       columns={columns}
-      pagination={{
-        hideOnSinglePage: true,
+      pagination={paginate ? {
+        defaultPageSize: 10,
+        pageSizeOptions: [10, 25, 50, 100],
         showSizeChanger: true,
         showQuickJumper: true,
+        hideOnSinglePage: false,
         showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`
-      }}
+      } : false}
     />
     <Modal
       width="auto"
