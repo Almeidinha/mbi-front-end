@@ -87,6 +87,8 @@ const AnalysisList = () => {
     },
   ]
 
+  const isAdmin = !!user?.isAdmin || user?.userGroup?.roleCode === 'ADMIN'
+
   const data: DataType[] = useMemo(() => {
     return defaultTo(biIndSummary, []).map((ind, index) => ({
       key: String(ind.id),
@@ -94,10 +96,11 @@ const AnalysisList = () => {
       areaId: ind.areaId,
       name: ind.name,
       areaName: ind.areaName,
-      canEdit: is(ind?.biUserIndicators.find(u => u.userId === user?.id)?.canChange) || is(ind?.biUserGroupIndicators.find(u => u.userGroupId === user?.userGroup?.id)?.canEdit),
+      // Admins can edit any analysis (backend AccessPolicy bypasses grants for ADMIN).
+      canEdit: isAdmin || is(ind?.biUserIndicators.find(u => u.userId === user?.id)?.canChange) || is(ind?.biUserGroupIndicators.find(u => u.userGroupId === user?.userGroup?.id)?.canEdit),
       favorite: is(ind?.biUserIndicators.find(u => u.userId === user?.id)?.favorite)
     }))
-  }, [biIndSummary, user])
+  }, [biIndSummary, user, isAdmin])
 
   
   const handleOpenAnalysis = () => {
