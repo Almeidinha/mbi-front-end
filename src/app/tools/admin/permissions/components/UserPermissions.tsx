@@ -3,7 +3,7 @@ import { useInterfaceListQuery } from "@/hooks/controllers/biInterface"
 import { useUserListQuery } from "@/hooks/controllers/user"
 import { isDefined, isNil } from "@/lib/helpers/safe-navigation"
 import { BIInterface, BIInterfaceAction, BIUserInterface } from "@/lib/types/Interface"
-import { Card, Select, Space, Switch, TableColumnsType } from "antd"
+import { Card, Select, Space, Switch, TableColumnsType, Alert } from "antd"
 import Table from "antd/es/table"
 import { defaultTo } from "lodash"
 import { useMemo, useState } from "react"
@@ -62,7 +62,7 @@ export const BIUserInterfacesPermissions: React.FC  = () => {
         .find((biUserInterface) => biUserInterface.userId === selectedUserId) // TODO Get ID from Select
   
       return isDefined(userPermission) 
-        && userPermission.permissionLevel >= biInterfaceAction.actionWeight
+        && (userPermission.permissionLevel & biInterfaceAction.actionWeight) === biInterfaceAction.actionWeight
   
     }
 
@@ -95,11 +95,21 @@ export const BIUserInterfacesPermissions: React.FC  = () => {
         onChange={setSelectedUserId}
       />
       {
+        isDefined(selectedUserId) && users?.find((u) => u.id === selectedUserId)?.userGroup?.roleCode === 'ADMIN' && (
+          <Alert
+            type="info"
+            showIcon
+            message="This user belongs to the ADMIN group and has full access, regardless of the rows below."
+          />
+        )
+      }
+      {
         isDefined(selectedUserId) && <Table
           columns={columns}
           dataSource={data}
           loading={loadingInterfaces}
           pagination={false}
+          expandable={{ defaultExpandAllRows: true }}
           size="small"
         />
       }
