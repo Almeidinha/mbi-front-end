@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useWizardStore } from '../store/wizardStore'
 import { useShallow } from 'zustand/react/shallow'
 import { Button, Card, Col, Divider, Flex, Row, Space, Table, Tooltip, Typography, notification } from 'antd'
@@ -13,6 +13,7 @@ import { defaultTo, isNil } from '@/lib/helpers/safe-navigation'
 
 interface DataType {
   key: string;
+  fieldId?: string;
   name: string;
   type: string
   tableName: string;
@@ -83,7 +84,7 @@ const SelectFields: React.FC = () => {
     dimensions: state.dimensions,
     setDimensions: state.setDimensions,
   })))
-  const tableList = Object.values(tableDict) as TableDict[]
+  const tableList = useMemo(() => Object.values(tableDict) as TableDict[], [tableDict])
 
   const [sourceKeys, setSourceKeys] = useState<string[]>([])
   const [dimensionKeys, setDimensionKeys] = useState<string[]>([])
@@ -123,6 +124,9 @@ const SelectFields: React.FC = () => {
     
     if (isNil(selectedRow)) return
 
+    // Logical field id (display key is table-scoped for uniqueness).
+    const fieldId = selectedRow.fieldId ?? selectedRow.key
+
     if (type === ColumnType.METRIC) {
       if ((!/^(.*INT.*|DEC.*|NUM.*|ID.*|REAL|DOUBLE|FLOAT|.*MONEY)$/.test(defaultTo(selectedRow.fieldType, '').toUpperCase()))){
         showMessage('No can do!', 'Field is not a valid metric.', MessageType.ALERT)
@@ -130,18 +134,18 @@ const SelectFields: React.FC = () => {
       }
     }
     
-    if (dimensions.some((d: any) => d.key === selectedRow.key)) {
+    if (dimensions.some((d: any) => d.key === fieldId)) {
       showMessage('No can do!', 'Field already added as Dimension', MessageType.ALERT)
       return;
     }
   
-    if (metrics.some((m: any) => m.key === selectedRow.key)) {
+    if (metrics.some((m: any) => m.key === fieldId)) {
       showMessage('No can do!', 'Field already added as Metric', MessageType.ALERT)
       return;
     }
     
     setItem((item: any) => [...item, {
-      key: selectedRow.key,
+      key: fieldId,
       name: selectedRow.name,
       type: selectedRow.type,
       tableName: selectedRow.tableName,
@@ -213,19 +217,22 @@ const SelectFields: React.FC = () => {
     }
   }
 
-  const data: DataType[] = tableList.map((table: any) => ({
+  const data: DataType[] = useMemo(() => tableList.map((table: any) => ({
     key: table.id,
     type: 'table',
     name: table.name,
     tableName: table.name,
+    // Unique row key per (table, field) so the same field id in different
+    // tables cannot be grouped under one expandable parent.
     children: table.fields.map((field: any) => ({
       type: 'field',
-      key: field.id,
+      key: `${table.id}-${field.id}`,
+      fieldId: field.id,
       name: field.name,
       tableName: table.name,
       fieldType: field.type
     }))
-  }))
+  })), [tableList])
 
   const dimDragProps = {
     onDragEnd(fromIndex: number, toIndex: number) {
