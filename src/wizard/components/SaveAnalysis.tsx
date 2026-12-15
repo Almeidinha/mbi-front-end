@@ -1,11 +1,11 @@
 import { useAnalysisMutation } from '@/hooks/controllers/analysis'
 import { useAreaListQuery } from '@/hooks/controllers/area'
-import { Button, Card, Col, Form, Input, Modal, Row, Select } from 'antd'
+import { Button, Card, Col, Form, Input, Modal, Row, Select, Space, Alert, App } from 'antd'
 import { useForm } from 'antd/es/form/Form'
-import React, { useEffect } from 'react'
+import React, { useEffect, useMemo } from 'react'
 import { useWizardStore } from '../store/wizardStore'
 import { useShallow } from 'zustand/react/shallow'
-import { QuestionCircleOutlined, SaveOutlined } from '@ant-design/icons'
+import { ExperimentOutlined, QuestionCircleOutlined, SaveOutlined } from '@ant-design/icons'
 import { AnalysisInput } from '../types'
 import { AggregationType, AnalyticType, Endpoint, FieldType, LinkDict, TableDict, UserDataType } from '@/ERDEngine/types'
 import { defaultTo, is, isDefined, isNil, debounce, isEmpty } from '@/lib/helpers/safe-navigation'
@@ -13,6 +13,32 @@ import { FieldView, buildFieldDTO } from '@/lib/types/Field'
 import { navigate } from '@/app/api/redirect'
 import { useCurrentUserStore } from '@/lib/store/currentUserStore'
 import { buildFromClause, buildSelectClause, buildWhereClauseWithTables } from '@/lib/helpers/sql-builder'
+
+// Ensure SELECT aliases (nicknames) AND titles are unique across tables. The
+// cube reads values by column label (nickname) and keys metrics by title, so
+// two same-named columns from different tables (e.g. SalesAmount) collide.
+const ensureUniqueFieldNames = (fields: FieldType[]): FieldType[] => {
+  const usedNick = new Set<string>()
+  const usedTitle = new Set<string>()
+
+  const makeUnique = (name: string, table: string, used: Set<string>) => {
+    let result = name
+    if (used.has(result)) {
+      let n = 2
+      result = `${table}_${name}`
+      while (used.has(result)) result = `${table}_${name}_${n++}`
+    }
+    used.add(result)
+    return result
+  }
+
+  return fields.map((field) => {
+    const base = field.nickname ?? field.name
+    const nickname = makeUnique(base, field.tableName, usedNick)
+    const title = makeUnique(field.title ?? field.name, field.tableName, usedTitle)
+    return { ...field, nickname, title }
+  })
+}
 
 const datatypeMap: Record<UserDataType, string> = {
   [UserDataType.DATE]: "D",
@@ -77,6 +103,45 @@ const SaveAnalysis = () => {
   const user = useCurrentUserStore((state) => state.user);
 
   const [modal, contextHolder] = Modal.useModal();
+  const { notification } = App.useApp();
+
+  // Pre-save validation (mirrors the backend cartesian-product guard).
+  const analysisProblems: string[] = useMemo(() => {
+    const problems: string[] = [];
+    const selected = [...dimensions, ...metrics];
+    if (isEmpty(selected)) problems.push('Select at least one field in the Fields step.');
+
+    if (tableList.length > 1) {
+      const connected = new Set<string>();
+      Object.values(linkDict).forEach((link: any) =>
+        defaultTo(link.endpoints, []).forEach((e: any) => e.id && connected.add(e.id)));
+      tableList.forEach((t: any) => {
+        if (!connected.has(t.id)) problems.push(`Table "${t.name}" has no relation. Add a relation in the Relations step.`);
+      });
+    }
+
+    const seen = new Map<string, string>();
+    selected.forEach((f) => {
+      const nick = f.nickname ?? f.name;
+      const prev = seen.get(nick);
+      if (prev) problems.push(`Fields from "${prev}" and "${f.tableName}" share the name "${nick}". Give them distinct titles in the Fields step.`);
+      else seen.set(nick, f.tableName);
+    });
+
+    return problems;
+  }, [dimensions, metrics, tableList, linkDict]);
+
+  const handleTestAnalysis = () => {
+    if (analysisProblems.length === 0) {
+      notification.success({ title: 'Analysis OK', description: 'No issues found. You can save.', placement: 'topRight' });
+    } else {
+      notification.warning({
+        title: 'Analysis has issues',
+        description: <ul style={{ margin: 0, paddingLeft: 18 }}>{analysisProblems.map((p, i) => <li key={i}>{p}</li>)}</ul>,
+        placement: 'topRight',
+      });
+    }
+  };
 
   useEffect(() => {
 
@@ -121,10 +186,11 @@ const SaveAnalysis = () => {
 
     form.validateFields().then(formFields => {
 
-      const fields: FieldView[] =  getFields([...dimensions, ...metrics])
+      const allFields = ensureUniqueFieldNames([...dimensions, ...metrics])
+      const fields: FieldView[] =  getFields(allFields)
       
       const fromClause = buildFromClause(tableList)
-      const searchClause = buildSelectClause([...dimensions, ...metrics])
+      const searchClause = buildSelectClause(allFields)
       
       const links = insureLinksHasNoDuplicates()
       const whereClause = buildWhereClauseWithTables(links, tableList)
@@ -248,6 +314,15 @@ const SaveAnalysis = () => {
     )}
     <Row>
       <Col span={12} offset={6}>
+        <Alert
+          style={{ marginBottom: 16 }}
+          type={analysisProblems.length > 0 ? 'warning' : 'success'}
+          showIcon
+          title={analysisProblems.length > 0 ? 'Fix these before saving' : 'Analysis looks good to save'}
+          description={analysisProblems.length > 0
+            ? <ul style={{ margin: 0, paddingLeft: 18 }}>{analysisProblems.map((p, i) => <li key={i}>{p}</li>)}</ul>
+            : undefined}
+        />
         <Form
           className='save-analysis-form'
           form = {form}
@@ -282,16 +357,20 @@ const SaveAnalysis = () => {
             <Input onChange={debounce(onInputChange, 500)}/>
           </Form.Item>
           <Form.Item wrapperCol={{ offset: 24 }}>
-            <Button 
-              type='primary' 
-              htmlType="submit" 
-              icon={<SaveOutlined />} 
-              style={{float: 'right'}}
-              loading={isAddingAnalysis || isEditingAnalysis}
-              disabled={!tenantId}
-            >
-              Save
-            </Button>
+            <Space style={{ float: 'right' }}>
+              <Button icon={<ExperimentOutlined />} onClick={handleTestAnalysis}>
+                Test Analysis
+              </Button>
+              <Button 
+                type='primary' 
+                htmlType="submit" 
+                icon={<SaveOutlined />} 
+                loading={isAddingAnalysis || isEditingAnalysis}
+                disabled={!tenantId || analysisProblems.length > 0}
+              >
+                Save
+              </Button>
+            </Space>
           </Form.Item>
         </Form>
       </Col>
