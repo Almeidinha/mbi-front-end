@@ -33,6 +33,18 @@ const tableProps = {
   pagination: false as const,
 }
 
+// Make a field name unique across the selected fields (suffix with table).
+const makeUniqueName = (name: string, tableName: string, used: Set<string>): string => {
+  let result = name
+  if (used.has(result)) {
+    let n = 2
+    result = `${tableName}_${name}`
+    while (used.has(result)) result = `${tableName}_${name}_${n++}`
+  }
+  used.add(result)
+  return result
+}
+
 const sourceColumns: ColumnsType<DataType> = [
   {
     title: 'Available Fields',
@@ -144,9 +156,16 @@ const SelectFields: React.FC = () => {
       return;
     }
     
+    const usedNick = new Set([...dimensions, ...metrics].map((d: any) => d.nickname ?? d.name))
+    const usedTitle = new Set([...dimensions, ...metrics].map((d: any) => d.title ?? d.name))
+    const nickname = makeUniqueName(selectedRow.name, selectedRow.tableName, usedNick)
+    const title = makeUniqueName(selectedRow.name, selectedRow.tableName, usedTitle)
+
     setItem((item: any) => [...item, {
       key: fieldId,
       name: selectedRow.name,
+      nickname,
+      title,
       type: selectedRow.type,
       tableName: selectedRow.tableName,
       userDataType: getUserDataType(selectedRow.fieldType),

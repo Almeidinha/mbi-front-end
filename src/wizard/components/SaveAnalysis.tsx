@@ -14,31 +14,6 @@ import { navigate } from '@/app/api/redirect'
 import { useCurrentUserStore } from '@/lib/store/currentUserStore'
 import { buildFromClause, buildSelectClause, buildWhereClauseWithTables } from '@/lib/helpers/sql-builder'
 
-// Ensure SELECT aliases (nicknames) AND titles are unique across tables. The
-// cube reads values by column label (nickname) and keys metrics by title, so
-// two same-named columns from different tables (e.g. SalesAmount) collide.
-const ensureUniqueFieldNames = (fields: FieldType[]): FieldType[] => {
-  const usedNick = new Set<string>()
-  const usedTitle = new Set<string>()
-
-  const makeUnique = (name: string, table: string, used: Set<string>) => {
-    let result = name
-    if (used.has(result)) {
-      let n = 2
-      result = `${table}_${name}`
-      while (used.has(result)) result = `${table}_${name}_${n++}`
-    }
-    used.add(result)
-    return result
-  }
-
-  return fields.map((field) => {
-    const base = field.nickname ?? field.name
-    const nickname = makeUnique(base, field.tableName, usedNick)
-    const title = makeUnique(field.title ?? field.name, field.tableName, usedTitle)
-    return { ...field, nickname, title }
-  })
-}
 
 const datatypeMap: Record<UserDataType, string> = {
   [UserDataType.DATE]: "D",
@@ -186,11 +161,10 @@ const SaveAnalysis = () => {
 
     form.validateFields().then(formFields => {
 
-      const allFields = ensureUniqueFieldNames([...dimensions, ...metrics])
-      const fields: FieldView[] =  getFields(allFields)
+      const fields: FieldView[] =  getFields([...dimensions, ...metrics])
       
       const fromClause = buildFromClause(tableList)
-      const searchClause = buildSelectClause(allFields)
+      const searchClause = buildSelectClause([...dimensions, ...metrics])
       
       const links = insureLinksHasNoDuplicates()
       const whereClause = buildWhereClauseWithTables(links, tableList)
