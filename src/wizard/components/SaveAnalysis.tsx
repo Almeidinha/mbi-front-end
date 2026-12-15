@@ -13,6 +13,7 @@ import { FieldView, buildFieldDTO } from '@/lib/types/Field'
 import { navigate } from '@/app/api/redirect'
 import { useCurrentUserStore } from '@/lib/store/currentUserStore'
 import { buildFromClause, buildSelectClause, buildWhereClauseWithTables } from '@/lib/helpers/sql-builder'
+import { dedupeLinks } from '@/lib/helpers/links'
 
 
 const datatypeMap: Record<UserDataType, string> = {
@@ -256,13 +257,7 @@ const SaveAnalysis = () => {
   }
 
   const insureLinksHasNoDuplicates = () => {
-    const links = Object.values(linkDict) as any[];
-    return links.filter((obj: any, index: number) => {
-      return links.findIndex((item: any) => item.endpoints[0].id === obj.endpoints[0].id 
-          && item.endpoints[0].fieldId === obj.endpoints[0].fieldId) === index
-          && links.findIndex((item: any) => item.endpoints[1].id === obj.endpoints[1].id 
-          && item.endpoints[1].fieldId === obj.endpoints[1].fieldId) === index
-    })
+    return dedupeLinks(Object.values(linkDict) as any[]);
   }
 
   const searchForFieldId = (field: FieldType) => {
