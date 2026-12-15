@@ -25,7 +25,9 @@ export default async function RootLayout({
   const session = await getServerSession(authOptions);
 
   if (isNil(session) || isNil(session.authToken) ) {
-    redirect("/api/auth/signin")
+    // Include callbackUrl so NextAuth returns the user here after sign-in
+    // (otherwise the default page reloads itself).
+    redirect("/api/auth/signin?callbackUrl=/")
   }
   
 
