@@ -280,14 +280,6 @@ const AnalysisView = (params: IAnalysisView) => {
   }
 
   const handleVerticalAnalysisClick = () => {
-    if (!indicator?.multidimensional) {
-      notification.info({
-        title: 'Vertical Analysis unavailable',
-        description: 'Vertical Analysis is only available for multidimensional analyses.',
-        placement: 'topRight',
-      })
-      return;
-    }
     openModal(
       <Typography.Text type='secondary'>Vertical Analysis Configuration</Typography.Text>,
       <AnalysisTypeConfiguration
@@ -366,7 +358,7 @@ const AnalysisView = (params: IAnalysisView) => {
         <Flex onClick={handleViewSequenceClick}><Tooltip title="Change View Order"><ViewSequenceIcon className='active'/></Tooltip></Flex>
         <Flex onClick={handleOrderClick}><Tooltip title="Fields Order"><OrderIcon className='active'/></Tooltip></Flex>
         <Flex onClick={handleDrillDownSequenceClick}><Tooltip title="Drill Down Sequence"><DrillDownIcon className='active'/></Tooltip></Flex>
-        <Flex onClick={handleVerticalAnalysisClick}><Tooltip title={indicator?.multidimensional ? "Vertical Analysis" : "Vertical Analysis (multidimensional only)"}><VerticalAnalysisIcon className={indicator?.multidimensional ? 'active' : ''}/></Tooltip></Flex>
+        <Flex onClick={handleVerticalAnalysisClick}><Tooltip title="Vertical Analysis"><VerticalAnalysisIcon className='active'/></Tooltip></Flex>
         <Flex onClick={handleHorizontalAnalysisClick}><Tooltip title={indicator?.multidimensional ? "Horizontal Analysis" : "Horizontal Analysis (multidimensional only)"}><HorizontalAnalysisIcon className={indicator?.multidimensional ? 'active' : ''}/></Tooltip></Flex>        
         <Flex onClick={handleDecimalPositionsClick}><Tooltip title="Decimal Positions"><DecimalPositionsIcon className={hasNumericFields ? 'active' : ''}/></Tooltip></Flex>
         <Flex onClick={handleSequenceClick}><Tooltip title={hasVisibleDimension ? "Add Sequence" : "Add Sequence (requires a visible dimension)"}><AddSequenceIcon className='active'/></Tooltip></Flex>

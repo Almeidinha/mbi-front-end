@@ -1,6 +1,6 @@
 import enumToOptions from '@/lib/helpers/enumToOptions'
 import { FieldColumnAlignment, FieldDataTypes, FieldDefaultValues, FieldTypes } from '@/lib/types/Filter'
-import { Button, Card, Form, Input, InputNumber, Select, Space, Switch, Typography } from 'antd'
+import { Button, Card, Form, Input, InputNumber, Select, Space, Typography } from 'antd'
 import { useForm } from 'antd/es/form/Form'
 import React from 'react'
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
@@ -10,7 +10,6 @@ import { SaveOutlined } from '@ant-design/icons'
 import { useFieldsMutation } from '@/hooks/controllers/fields'
 import { convertToBIAnalysisFieldDTO } from '@/lib/helpers/converters'
 import fieldTypes from '@/ERDEngine/config/filed_typs'
-import { VerticalAnalysisTypes } from '../analysis-type-configuration/types'
 import { defaultTo } from 'lodash'
 
 interface IProps {
@@ -67,8 +66,6 @@ const EditFieldComponent = (props: IProps) => {
     columnAlignment: field.columnAlignment,
     dateMask: field.dateMask,
     delegateOrder: field.delegateOrder,
-    totalizingField: field.totalizingField,
-    verticalAnalysisType: field.verticalAnalysisType ?? 'N',
   }
 
   const handleFormSubmit = (values: any) => {    
@@ -139,23 +136,6 @@ const EditFieldComponent = (props: IProps) => {
         labelAlign="start"
       >
         <Select options={enumToOptions(FieldDefaultValues)} />
-      </Form.Item>
-      <Form.Item
-        label="Tem Totalização"
-        name="totalizingField"
-        labelAlign="start"
-        valuePropName="checked"
-        hidden={field.fieldType === FieldTypes.DIMENSION}
-      >
-        <Switch />
-      </Form.Item>
-      <Form.Item
-        label="Análise Vertical"
-        name="verticalAnalysisType"
-        labelAlign="start"
-        hidden={field.fieldType === FieldTypes.DIMENSION}
-      >
-        <Select options={enumToOptions(VerticalAnalysisTypes)} />
       </Form.Item>
       <Form.Item 
         label="Largura Coluna"
