@@ -5,7 +5,7 @@ import { getAnalysisTableFn } from '@/hooks/controllers/analysis/query'
 import * as QueryKeys from '@/lib/types/QueryKeys'
 import { useQueryClient } from '@tanstack/react-query'
 import { defaultTo, is, isDefined, sanitizeHtml } from '@/lib/helpers/safe-navigation'
-import { Card, Flex, Modal, Row, Space, Table, Tooltip, Typography, Alert, Checkbox } from 'antd'
+import { Card, Flex, Modal, Row, Space, Table, Tooltip, Typography, Alert, Checkbox, App } from 'antd'
 import { AddFilterIcon, AddSequenceIcon, AggregationIcon, DecimalPositionsIcon, DrillDownIcon, HorizontalAnalysisIcon, InsertColumnIcon, OrderIcon, RefreshIcon, VerticalAnalysisIcon, ViewSequenceIcon } from '@/lib/icons/customIcons'
 import { CloseCircleOutlined, EditOutlined } from '@ant-design/icons'
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
@@ -55,6 +55,7 @@ const AnalysisView = (params: IAnalysisView) => {
   const [pageSize, setPageSize] = useState(10)
   const queryClient = useQueryClient()
   const [reloading, setReloading] = useState(false)
+  const { notification } = App.useApp()
 
   const {
     indicatorId
@@ -199,6 +200,14 @@ const AnalysisView = (params: IAnalysisView) => {
   }
 
   const handAggregationClick = () => {
+    if (!hasNumericFields) {
+      notification.info({
+        title: 'Aggregations unavailable',
+        description: 'Aggregations are only available for analyses with numeric metrics.',
+        placement: 'topRight',
+      })
+      return
+    }
     openModal(
       <Typography.Text type='secondary'>Add Aggregation</Typography.Text>,
       <Aggregation onCancel={closeModal} onFinish={() => {
@@ -334,7 +343,7 @@ const AnalysisView = (params: IAnalysisView) => {
         <Flex onClick={handleEditInWizard}><Tooltip title="Edit in ERD"><EditOutlined className='active'/></Tooltip></Flex>
         <Flex onClick={handleAnalysisTypeChange}><Tooltip title="Change Type"><InsertColumnIcon className='active'/></Tooltip></Flex>
         <Flex onClick={handleFilterClick}><Tooltip title="Filter"><AddFilterIcon className='active'/></Tooltip></Flex>
-        <Flex onClick={handAggregationClick}><Tooltip title="Aggregations"><AggregationIcon className={hasNumericFields ? 'active' : ''}/></Tooltip></Flex>
+        <Flex onClick={handAggregationClick}><Tooltip title={hasNumericFields ? "Aggregations" : "Aggregations (requires numeric metrics)"}><AggregationIcon className={hasNumericFields ? 'active' : ''}/></Tooltip></Flex>
         <Flex onClick={handleViewSequenceClick}><Tooltip title="Change View Order"><ViewSequenceIcon className='active'/></Tooltip></Flex>
         <Flex onClick={handleOrderClick}><Tooltip title="Fields Order"><OrderIcon className='active'/></Tooltip></Flex>
         <Flex onClick={handleDrillDownSequenceClick}><Tooltip title="Drill Down Sequence"><DrillDownIcon className='active'/></Tooltip></Flex>
