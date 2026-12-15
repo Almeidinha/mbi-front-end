@@ -123,6 +123,13 @@ const SaveAnalysis = () => {
     return problems;
   }, [selectedFields, usedTables, usedLinks]);
 
+  const fanoutWarning: string | undefined = useMemo(() => {
+    const factTables = Array.from(new Set(metrics.map((m: any) => m.tableName).filter(Boolean)));
+    return factTables.length > 1
+      ? `Metrics come from ${factTables.length} tables (${factTables.join(', ')}). Joining multiple fact tables multiplies rows - prefer one fact table per analysis.`
+      : undefined;
+  }, [metrics])
+
   // Signature of the inputs that affect validation; used to reset the test.
   const [testedSignature, setTestedSignature] = useState<string | null>(null)
   const currentSignature = useMemo(() => JSON.stringify({
@@ -335,6 +342,15 @@ const SaveAnalysis = () => {
             ? <ul style={{ margin: 0, paddingLeft: 18 }}>{analysisProblems.map((p, i) => <li key={i}>{p}</li>)}</ul>
             : isTested ? undefined : 'Click "Test Analysis" to validate the analysis.'}
         />
+        {fanoutWarning && (
+          <Alert
+            style={{ marginBottom: 16 }}
+            type='warning'
+            showIcon
+            title='Possible row fan-out'
+            description={fanoutWarning}
+          />
+        )}
         <Form
           className='save-analysis-form'
           form = {form}
