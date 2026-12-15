@@ -101,6 +101,7 @@ const AnalysisView = (params: IAnalysisView) => {
 
   const table = analysisResult?.table;
   const hasNumericFields = indicator?.fields?.some(field => field.defaultField === 'S' && field.fieldType === FieldTypes.METRIC);
+  const hasVisibleDimension = indicator?.fields?.some(field => field.defaultField === 'S' && field.fieldType === FieldTypes.DIMENSION);
 
   const rows: ITableRow[] = useMemo(() => table?.rows || [], [table?.rows])
   
@@ -225,6 +226,14 @@ const AnalysisView = (params: IAnalysisView) => {
   }
 
   const handleSequenceClick = () => {
+    if (!hasVisibleDimension) {
+      notification.info({
+        title: 'Sequence unavailable',
+        description: 'Add Sequence requires at least one visible dimension.',
+        placement: 'topRight',
+      })
+      return
+    }
     toggleSequence({
       analysisId: indicatorId,
       add: !is(indicator?.usesSequence)
@@ -350,7 +359,7 @@ const AnalysisView = (params: IAnalysisView) => {
         <Flex onClick={handleVerticalAnalysisClick}><Tooltip title="Vertical Analysis"><VerticalAnalysisIcon className={indicator?.multidimensional ? 'active' : ''}/></Tooltip></Flex>
         <Flex onClick={handleHorizontalAnalysisClick}><Tooltip title="Horizontal Analysis"><HorizontalAnalysisIcon className={indicator?.multidimensional ? 'active' : ''}/></Tooltip></Flex>        
         <Flex onClick={handleDecimalPositionsClick}><Tooltip title="Decimal Positions"><DecimalPositionsIcon className={hasNumericFields ? 'active' : ''}/></Tooltip></Flex>
-        <Flex onClick={handleSequenceClick}><Tooltip title="Add Sequence"><AddSequenceIcon className='active'/></Tooltip></Flex>
+        <Flex onClick={handleSequenceClick}><Tooltip title={hasVisibleDimension ? "Add Sequence" : "Add Sequence (requires a visible dimension)"}><AddSequenceIcon className='active'/></Tooltip></Flex>
         <Flex onClick={refreshAnalysis}><Tooltip title="Reload"><RefreshIcon className='active'/></Tooltip></Flex>
       </Flex>
     </Space>
