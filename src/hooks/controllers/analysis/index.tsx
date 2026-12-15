@@ -93,7 +93,7 @@ export const useValidateAnalysisMutation = () => {
   const { notification } = App.useApp();
 
   const { mutate: validateAnalysis, isPending: isValidatingAnalysis } = useMutation({
-    mutationFn: (analysisId: number) => validateAnalysisFn(analysisId),
+    mutationFn: (payload: { fromClause: string; whereClause: string; fieldCount: number }) => validateAnalysisFn(payload),
     onError: (error) => {
       notification.error({
         title: 'Analysis invalid',

@@ -57,7 +57,7 @@ export const addSequenceFn = async (analysisId: number, toggle: boolean) => {
   return response.data;
 };
 
-export const validateAnalysisFn = async (analysisId: number) => {
-  const response = await AxiosClient.post<void>(`/analysis/${analysisId}/validate`)
+export const validateAnalysisFn = async (payload: { fromClause: string; whereClause: string; fieldCount: number }) => {
+  const response = await AxiosClient.post<void>('/analysis/validate', payload)
   return response.data;
 };

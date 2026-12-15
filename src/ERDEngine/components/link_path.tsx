@@ -38,6 +38,9 @@ const LinkPath: React.FC<IProps> = memo((props) => {
     tableDict[endpoints[1].id],
   ];
 
+  // Tables are built asynchronously; links may render a frame earlier.
+  if (!sourceTable || !targetTable) return null;
+
   const [sourceFieldIndex, targetFieldIndex] = [
     sourceTable.fields.findIndex(
       (field: Field) => field.id === endpoints[0].fieldId

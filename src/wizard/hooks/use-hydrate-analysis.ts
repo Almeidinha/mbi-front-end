@@ -113,8 +113,12 @@ export const useHydrateAnalysis = (analysisId?: number) => {
       store.setMetrics(fields.filter((f) => f.fieldType === 'M').map(toWizardField))
 
       // Include tables from the FROM clause too - a table can be part of the
-      // analysis (joined) without any of its columns being selected.
-      const fromTableNames = (analysis.biFromClause?.sqlText ?? '')
+      // analysis (joined) without any of its columns being selected. The detail
+      // DTO exposes fromClause/whereClause as strings (not biFromClause objects).
+      const fromSql: string | undefined = analysis.biFromClause?.sqlText ?? (analysis as any).fromClause
+      const whereSql: string | undefined = analysis.biWhereClause?.sqlText ?? (analysis as any).whereClause
+
+      const fromTableNames = (fromSql ?? '')
         .replace(/^\s*FROM\s+/i, '')
         .split(',')
         .map((entry) => entry.trim().split(/\s+/)[0])
@@ -134,7 +138,7 @@ export const useHydrateAnalysis = (analysisId?: number) => {
 
       if (!cancelled) {
         store.setDatabaseTableList(tables)
-        store.setLinkDict(parseLinks(analysis.biWhereClause?.sqlText, tables))
+        store.setLinkDict(parseLinks(whereSql, tables))
         setHydrated(true)
         setLoading(false)
       }

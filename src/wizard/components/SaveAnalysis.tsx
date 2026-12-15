@@ -82,22 +82,37 @@ const SaveAnalysis = () => {
   const { validateAnalysis, isValidatingAnalysis } = useValidateAnalysisMutation();
 
   // Pre-save validation (mirrors the backend cartesian-product guard).
+  const selectedFields = useMemo(() => [...dimensions, ...metrics], [dimensions, metrics]);
+
+  // Only tables that contribute selected fields take part in the query, so
+  // tables added in the ERD but with no selected fields don't cause fan-out or
+  // fail validation.
+  const usedTables = useMemo(() => {
+    const names = new Set(selectedFields.map((f) => f.tableName));
+    return tableList.filter((t: any) => names.has(t.name));
+  }, [selectedFields, tableList]);
+
+  const usedLinks = useMemo(() => {
+    const ids = new Set(usedTables.map((t: any) => t.id));
+    return (Object.values(linkDict) as any[]).filter((link) =>
+      defaultTo(link.endpoints, []).every((e: any) => ids.has(e.id)));
+  }, [usedTables, linkDict]);
+
   const analysisProblems: string[] = useMemo(() => {
     const problems: string[] = [];
-    const selected = [...dimensions, ...metrics];
-    if (isEmpty(selected)) problems.push('Select at least one field in the Fields step.');
+    if (isEmpty(selectedFields)) problems.push('Select at least one field in the Fields step.');
 
-    if (tableList.length > 1) {
+    if (usedTables.length > 1) {
       const connected = new Set<string>();
-      Object.values(linkDict).forEach((link: any) =>
+      usedLinks.forEach((link: any) =>
         defaultTo(link.endpoints, []).forEach((e: any) => e.id && connected.add(e.id)));
-      tableList.forEach((t: any) => {
+      usedTables.forEach((t: any) => {
         if (!connected.has(t.id)) problems.push(`Table "${t.name}" has no relation. Add a relation in the Relations step.`);
       });
     }
 
     const seen = new Map<string, string>();
-    selected.forEach((f) => {
+    selectedFields.forEach((f) => {
       const nick = f.nickname ?? f.name;
       const prev = seen.get(nick);
       if (prev) problems.push(`Fields from "${prev}" and "${f.tableName}" share the name "${nick}". Give them distinct titles in the Fields step.`);
@@ -105,15 +120,15 @@ const SaveAnalysis = () => {
     });
 
     return problems;
-  }, [dimensions, metrics, tableList, linkDict]);
+  }, [selectedFields, usedTables, usedLinks]);
 
   // Signature of the inputs that affect validation; used to reset the test.
   const [testedSignature, setTestedSignature] = useState<string | null>(null)
   const currentSignature = useMemo(() => JSON.stringify({
-    tables: tableList.map((t: any) => t.id).sort(),
-    links: Object.keys(linkDict).sort(),
-    fields: [...dimensions, ...metrics].map((f) => f.key).sort(),
-  }), [tableList, linkDict, dimensions, metrics])
+    tables: usedTables.map((t: any) => t.id).sort(),
+    links: usedLinks.map((l: any) => l.id).sort(),
+    fields: selectedFields.map((f) => f.key).sort(),
+  }), [usedTables, usedLinks, selectedFields])
 
   const isTested = testedSignature === currentSignature && analysisProblems.length === 0
 
@@ -132,15 +147,17 @@ const SaveAnalysis = () => {
       notification.success({ title: 'Analysis OK', description, placement: 'topRight' });
     };
 
-    if (isDefined(dbAnalysis?.code)) {
-      // Existing analysis: run the real backend validation.
-      validateAnalysis(dbAnalysis.code, {
-        onSuccess: () => markValidated('Validation passed. You can save.'),
-      });
-    } else {
-      // New analysis (no id yet): only the wizard checks can run here.
-      markValidated('Basic checks passed. Full validation runs when you save.');
-    }
+    // Validate the CURRENT wizard state on the backend (not the saved one).
+    const usedIds = new Set(usedTables.map((t: any) => t.id));
+    const links = insureLinksHasNoDuplicates().filter((l: any) => l.endpoints.every((e: any) => usedIds.has(e.id)));
+    validateAnalysis(
+      {
+        fromClause: buildFromClause(usedTables),
+        whereClause: buildWhereClauseWithTables(links, usedTables),
+        fieldCount: selectedFields.length,
+      },
+      { onSuccess: () => markValidated('Validation passed. You can save.') }
+    );
   };
 
   useEffect(() => {
@@ -186,13 +203,14 @@ const SaveAnalysis = () => {
 
     form.validateFields().then(formFields => {
 
-      const fields: FieldView[] =  getFields([...dimensions, ...metrics])
+      const fields: FieldView[] =  getFields(selectedFields)
       
-      const fromClause = buildFromClause(tableList)
-      const searchClause = buildSelectClause([...dimensions, ...metrics])
+      const fromClause = buildFromClause(usedTables)
+      const searchClause = buildSelectClause(selectedFields)
       
-      const links = insureLinksHasNoDuplicates()
-      const whereClause = buildWhereClauseWithTables(links, tableList)
+      const usedIds = new Set(usedTables.map((t: any) => t.id))
+      const links = insureLinksHasNoDuplicates().filter((l: any) => l.endpoints.every((e: any) => usedIds.has(e.id)))
+      const whereClause = buildWhereClauseWithTables(links, usedTables)
 
       const analysis: AnalysisInput = {
         code: dbAnalysis?.code,
