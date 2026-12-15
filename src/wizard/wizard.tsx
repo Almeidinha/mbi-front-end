@@ -7,9 +7,9 @@ import { TabletFilled, DatabaseFilled, SnippetsFilled } from '@ant-design/icons'
 import { SelectConnection } from "./components/SelectConnection";
 import SelectTables from "./components/SelectTables";
 import SelectFields from "./components/SelectFields";
-import { useWizardUI, useWizardTables, useWizardConnection } from "./store/wizardStore";
+import { useWizardUI, useWizardTables, useWizardConnection, useWizardStore } from "./store/wizardStore";
 import { isNil } from "lodash";
-import { isEmpty } from "@/lib/helpers/safe-navigation";
+import { isEmpty, isDefined } from "@/lib/helpers/safe-navigation";
 import Relations from "./components/Relations";
 import FieldsConfiguration from "./components/FieldsConfiguration";
 import SelectPermissions from "./components/SelectPermissions";
@@ -27,6 +27,8 @@ export const Wizard: React.FC = () => {
   const { currentStep, setCurrentStep, metrics, dimensions, permissions, setBox } = useWizardUI();
   const { tableList, databaseTableList } = useWizardTables();
   const { connection } = useWizardConnection();
+  // In edit mode every step is reachable regardless of order.
+  const isEditing = isDefined(useWizardStore((state) => state.dbAnalysis));
 
 
   useEffect(() => {
@@ -55,37 +57,37 @@ export const Wizard: React.FC = () => {
     {
       title: "Tables",
       content: <SelectTables/>,
-      disabled: isNil(connection),
+      disabled: isEditing ? false : isNil(connection),
       icon: <TabletFilled />
     },
     {
       title: "Relations",
       content: <Relations/>,
-      disabled: isEmpty(databaseTableList),
+      disabled: isEditing ? false : isEmpty(databaseTableList),
       icon: <SnippetsFilled />
     },
     {
       title: "Fields",
       content: <SelectFields/>,
-      disabled: (currentStep < 2) || isEmpty(tableList),
+      disabled: isEditing ? false : (currentStep < 2 || isEmpty(tableList)),
       icon: <SnippetsFilled />
     },
     {
       title: "Settings",
       content: <FieldsConfiguration/>,
-      disabled: (currentStep < 3) || (isEmpty(dimensions) || isEmpty(tableList)),
+      disabled: isEditing ? false : (currentStep < 3 || isEmpty(dimensions) || isEmpty(tableList)),
       icon: <SnippetsFilled />
     },
     {
       title: "Permissions",
       content: <SelectPermissions/>,
-      disabled: (currentStep < 4) || isEmpty(tableList),
+      disabled: isEditing ? false : (currentStep < 4 || isEmpty(tableList)),
       icon: <SnippetsFilled />
     },
     {
       title: "Finish",
       content: <SaveAnalysis/>,
-      disabled: isEmpty(permissions),
+      disabled: isEditing ? false : isEmpty(permissions),
       icon: <SnippetsFilled />
     }
     

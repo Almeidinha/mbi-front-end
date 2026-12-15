@@ -1,6 +1,6 @@
 import * as QueryKeys from "@/lib/types/QueryKeys";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { addAnalysisFn, addSequenceFn, deleteAnalysisFn, getAnalysisByIdFn, getAnalysisDtoListFn, getAnalysisTableFn, getIndicatorListDescription, putAnalysisFn } from "./query";
+import { addAnalysisFn, addSequenceFn, deleteAnalysisFn, getAnalysisByIdFn, getAnalysisDtoListFn, getAnalysisTableFn, getIndicatorListDescription, putAnalysisFn, validateAnalysisFn } from "./query";
 import { isDefined } from "@/lib/helpers/safe-navigation";
 import { AnalysisInput } from "@/wizard/types";
 import { handleErrorMessage } from "@/lib/helpers/errorhandling";
@@ -88,6 +88,23 @@ export const useAnalysisMutation = () => {
   }
 
 }
+
+export const useValidateAnalysisMutation = () => {
+  const { notification } = App.useApp();
+
+  const { mutate: validateAnalysis, isPending: isValidatingAnalysis } = useMutation({
+    mutationFn: (analysisId: number) => validateAnalysisFn(analysisId),
+    onError: (error) => {
+      notification.error({
+        title: 'Analysis invalid',
+        description: handleErrorMessage(error),
+        placement: 'topRight',
+      });
+    },
+  });
+
+  return { validateAnalysis, isValidatingAnalysis };
+};
 
 export const useAnalysisQuery = (props: {analysisId?: number}) => {
 

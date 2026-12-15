@@ -56,3 +56,8 @@ export const addSequenceFn = async (analysisId: number, toggle: boolean) => {
   const response = await AxiosClient.get<any>(`/indicator/${analysisId}/sequence/${toggle}`);
   return response.data;
 };
+
+export const validateAnalysisFn = async (analysisId: number) => {
+  const response = await AxiosClient.post<void>(`/analysis/${analysisId}/validate`)
+  return response.data;
+};

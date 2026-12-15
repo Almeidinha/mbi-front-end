@@ -1,8 +1,8 @@
-import { useAnalysisMutation } from '@/hooks/controllers/analysis'
+import { useAnalysisMutation, useValidateAnalysisMutation } from '@/hooks/controllers/analysis'
 import { useAreaListQuery } from '@/hooks/controllers/area'
 import { Button, Card, Col, Form, Input, Modal, Row, Select, Space, Alert, App } from 'antd'
 import { useForm } from 'antd/es/form/Form'
-import React, { useEffect, useMemo } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { useWizardStore } from '../store/wizardStore'
 import { useShallow } from 'zustand/react/shallow'
 import { ExperimentOutlined, QuestionCircleOutlined, SaveOutlined } from '@ant-design/icons'
@@ -79,6 +79,7 @@ const SaveAnalysis = () => {
 
   const [modal, contextHolder] = Modal.useModal();
   const { notification } = App.useApp();
+  const { validateAnalysis, isValidatingAnalysis } = useValidateAnalysisMutation();
 
   // Pre-save validation (mirrors the backend cartesian-product guard).
   const analysisProblems: string[] = useMemo(() => {
@@ -106,15 +107,39 @@ const SaveAnalysis = () => {
     return problems;
   }, [dimensions, metrics, tableList, linkDict]);
 
+  // Signature of the inputs that affect validation; used to reset the test.
+  const [testedSignature, setTestedSignature] = useState<string | null>(null)
+  const currentSignature = useMemo(() => JSON.stringify({
+    tables: tableList.map((t: any) => t.id).sort(),
+    links: Object.keys(linkDict).sort(),
+    fields: [...dimensions, ...metrics].map((f) => f.key).sort(),
+  }), [tableList, linkDict, dimensions, metrics])
+
+  const isTested = testedSignature === currentSignature && analysisProblems.length === 0
+
   const handleTestAnalysis = () => {
-    if (analysisProblems.length === 0) {
-      notification.success({ title: 'Analysis OK', description: 'No issues found. You can save.', placement: 'topRight' });
-    } else {
+    if (analysisProblems.length > 0) {
       notification.warning({
         title: 'Analysis has issues',
         description: <ul style={{ margin: 0, paddingLeft: 18 }}>{analysisProblems.map((p, i) => <li key={i}>{p}</li>)}</ul>,
         placement: 'topRight',
       });
+      return;
+    }
+
+    const markValidated = (description: string) => {
+      setTestedSignature(currentSignature);
+      notification.success({ title: 'Analysis OK', description, placement: 'topRight' });
+    };
+
+    if (isDefined(dbAnalysis?.code)) {
+      // Existing analysis: run the real backend validation.
+      validateAnalysis(dbAnalysis.code, {
+        onSuccess: () => markValidated('Validation passed. You can save.'),
+      });
+    } else {
+      // New analysis (no id yet): only the wizard checks can run here.
+      markValidated('Basic checks passed. Full validation runs when you save.');
     }
   };
 
@@ -290,12 +315,12 @@ const SaveAnalysis = () => {
       <Col span={12} offset={6}>
         <Alert
           style={{ marginBottom: 16 }}
-          type={analysisProblems.length > 0 ? 'warning' : 'success'}
+          type={analysisProblems.length > 0 ? 'warning' : isTested ? 'success' : 'info'}
           showIcon
-          title={analysisProblems.length > 0 ? 'Fix these before saving' : 'Analysis looks good to save'}
+          title={analysisProblems.length > 0 ? 'Fix these before saving' : isTested ? 'Analysis looks good to save' : 'Run Test Analysis before saving'}
           description={analysisProblems.length > 0
             ? <ul style={{ margin: 0, paddingLeft: 18 }}>{analysisProblems.map((p, i) => <li key={i}>{p}</li>)}</ul>
-            : undefined}
+            : isTested ? undefined : 'Click "Test Analysis" to validate the analysis.'}
         />
         <Form
           className='save-analysis-form'
@@ -332,7 +357,7 @@ const SaveAnalysis = () => {
           </Form.Item>
           <Form.Item wrapperCol={{ offset: 24 }}>
             <Space style={{ float: 'right' }}>
-              <Button icon={<ExperimentOutlined />} onClick={handleTestAnalysis}>
+              <Button icon={<ExperimentOutlined />} onClick={handleTestAnalysis} loading={isValidatingAnalysis}>
                 Test Analysis
               </Button>
               <Button 
@@ -340,7 +365,7 @@ const SaveAnalysis = () => {
                 htmlType="submit" 
                 icon={<SaveOutlined />} 
                 loading={isAddingAnalysis || isEditingAnalysis}
-                disabled={!tenantId || analysisProblems.length > 0}
+                disabled={!tenantId || analysisProblems.length > 0 || !isTested}
               >
                 Save
               </Button>
