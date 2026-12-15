@@ -112,7 +112,17 @@ export const useHydrateAnalysis = (analysisId?: number) => {
       store.setDimensions(fields.filter((f) => f.fieldType === 'D').map(toWizardField))
       store.setMetrics(fields.filter((f) => f.fieldType === 'M').map(toWizardField))
 
-      const tableNames = Array.from(new Set(fields.map((f) => f.tableNickname).filter(Boolean)))
+      // Include tables from the FROM clause too - a table can be part of the
+      // analysis (joined) without any of its columns being selected.
+      const fromTableNames = (analysis.biFromClause?.sqlText ?? '')
+        .replace(/^\s*FROM\s+/i, '')
+        .split(',')
+        .map((entry) => entry.trim().split(/\s+/)[0])
+        .filter(Boolean)
+      const tableNames = Array.from(new Set([
+        ...fields.map((f) => f.tableNickname).filter(Boolean),
+        ...fromTableNames,
+      ]))
       let tables: DatabaseTable[] = []
       if (tableNames.length > 0 && analysis.connectionId) {
         try {
