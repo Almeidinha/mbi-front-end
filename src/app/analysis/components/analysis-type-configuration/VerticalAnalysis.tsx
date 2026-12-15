@@ -31,10 +31,10 @@ const getColumns = (handleSave: (field: FieldView) => void): ColumnType<FieldVie
       align: 'center',
       width: 160,
       render: (value: boolean, record: FieldView) => <Select 
-        options={enumToOptions(VertycalTotalization)}
-        value={record.applyTotalizationExpression ? 'E' : (value ? 'S' : 'N')}
+        options={enumToOptions(VertycalTotalization).filter((option: any) => option.value !== VertycalTotalization.APPLY_EXPRESSION)}
+        value={value ? 'S' : 'N'}
         style={{width: '100%'}}
-        onChange={(value) => handleSave({...record, applyTotalizationExpression: value === 'E', totalizingField: value !== 'N'})}/>
+        onChange={(value) => handleSave({...record, applyTotalizationExpression: false, totalizingField: value !== 'N'})}/>
     },
     {
       title: 'Vertical Analysis',
