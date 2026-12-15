@@ -5,9 +5,9 @@ import { getAnalysisTableFn } from '@/hooks/controllers/analysis/query'
 import * as QueryKeys from '@/lib/types/QueryKeys'
 import { useQueryClient } from '@tanstack/react-query'
 import { defaultTo, is, isDefined, sanitizeHtml } from '@/lib/helpers/safe-navigation'
-import { Card, Flex, Modal, Row, Space, Table, Tooltip, Typography, Alert, Checkbox, App } from 'antd'
+import { Card, Flex, Modal, Row, Space, Table, Tooltip, Typography, Alert, Checkbox, App, Dropdown } from 'antd'
 import { AddFilterIcon, AddSequenceIcon, AggregationIcon, DecimalPositionsIcon, DrillDownIcon, HorizontalAnalysisIcon, InsertColumnIcon, OrderIcon, RefreshIcon, VerticalAnalysisIcon, ViewSequenceIcon } from '@/lib/icons/customIcons'
-import { CloseCircleOutlined, EditOutlined } from '@ant-design/icons'
+import { CloseCircleOutlined, EditOutlined, MoreOutlined } from '@ant-design/icons'
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import AnalysisFilter from '../components/filters/Filter'
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
@@ -55,7 +55,15 @@ const AnalysisView = (params: IAnalysisView) => {
   const [pageSize, setPageSize] = useState(10)
   const queryClient = useQueryClient()
   const [reloading, setReloading] = useState(false)
+  const [compactToolbar, setCompactToolbar] = useState(false)
   const { notification } = App.useApp()
+
+  useEffect(() => {
+    const onResize = () => setCompactToolbar(window.innerWidth < 1100)
+    onResize()
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
 
   const {
     indicatorId
@@ -135,12 +143,15 @@ const AnalysisView = (params: IAnalysisView) => {
     }
 
     return getHeaders().map((header: IHeader, index: number) => {    
+      // Use the configured column width when set; otherwise leave undefined so
+      // antd distributes the remaining space evenly.
+      const field = indicator?.fields?.find((f) => f.nickname === header.title || f.title === header.title)
       return {
         colSpan: header.title === "Seq" && is(indicator?.multidimensional) ? 0 : defaultTo(header.properties?.colspan, 1),
         title: getHeaderTitle(header, handleHeaderClick.bind(null, header)),
         key: `${header.title}-${index}`,
         dataIndex: header.title,
-        width: header.title === "Seq" ? 30 : undefined,
+        width: header.title === "Seq" ? 30 : (field?.columnWidth || undefined),
         render: (cell: ITableCell) => isDefined(cell)
           ? <div className={cell.className} dangerouslySetInnerHTML={{ __html: sanitizeHtml(cell.value ?? '') }} />
           : null,
@@ -153,7 +164,7 @@ const AnalysisView = (params: IAnalysisView) => {
         }
       }
     })
-  }, [getHeaders, indicator?.multidimensional, reloadAnalysisResult, table, openModal, closeModal])
+  }, [getHeaders, indicator?.multidimensional, indicator?.fields, reloadAnalysisResult, table, openModal, closeModal])
 
   const { data, totalRows } = useMemo(() => {
     const headers = getHeaders()
@@ -342,6 +353,21 @@ const AnalysisView = (params: IAnalysisView) => {
     router.push(`/analysis/add?edit=${indicatorId}`)
   }
 
+  const toolbarActions = [
+    { key: 'edit', title: 'Edit in ERD', icon: <EditOutlined className='active'/>, onClick: handleEditInWizard },
+    { key: 'type', title: 'Change Type', icon: <InsertColumnIcon className='active'/>, onClick: handleAnalysisTypeChange },
+    { key: 'filter', title: 'Filter', icon: <AddFilterIcon className='active'/>, onClick: handleFilterClick },
+    { key: 'agg', title: hasNumericFields ? 'Aggregations' : 'Aggregations (requires numeric metrics)', icon: <AggregationIcon className={hasNumericFields ? 'active' : ''}/>, onClick: handAggregationClick },
+    { key: 'viewSeq', title: 'Change View Order', icon: <ViewSequenceIcon className='active'/>, onClick: handleViewSequenceClick },
+    { key: 'order', title: 'Fields Order', icon: <OrderIcon className='active'/>, onClick: handleOrderClick },
+    { key: 'drill', title: 'Drill Down Sequence', icon: <DrillDownIcon className='active'/>, onClick: handleDrillDownSequenceClick },
+    { key: 'vertical', title: 'Vertical Analysis', icon: <VerticalAnalysisIcon className='active'/>, onClick: handleVerticalAnalysisClick },
+    { key: 'horizontal', title: indicator?.multidimensional ? 'Horizontal Analysis' : 'Horizontal Analysis (multidimensional only)', icon: <HorizontalAnalysisIcon className={indicator?.multidimensional ? 'active' : ''}/>, onClick: handleHorizontalAnalysisClick },
+    { key: 'decimal', title: 'Decimal Positions', icon: <DecimalPositionsIcon className={hasNumericFields ? 'active' : ''}/>, onClick: handleDecimalPositionsClick },
+    { key: 'sequence', title: hasVisibleDimension ? 'Add Sequence' : 'Add Sequence (requires a visible dimension)', icon: <AddSequenceIcon className='active'/>, onClick: handleSequenceClick },
+    { key: 'reload', title: 'Reload', icon: <RefreshIcon className='active'/>, onClick: refreshAnalysis },
+  ]
+
   const getTitle = () => {
     return <Space className='analysis-table-title' orientation='horizontal'>
       <Flex>
@@ -350,19 +376,27 @@ const AnalysisView = (params: IAnalysisView) => {
       <Flex align='center' gap={4}>
         <Checkbox checked={paginate} onChange={(e) => setPaginate(e.target.checked)}>Paginate</Checkbox>
       </Flex>
-      <Flex justify='flex-end' gap={4}>
-        <Flex onClick={handleEditInWizard}><Tooltip title="Edit in ERD"><EditOutlined className='active'/></Tooltip></Flex>
-        <Flex onClick={handleAnalysisTypeChange}><Tooltip title="Change Type"><InsertColumnIcon className='active'/></Tooltip></Flex>
-        <Flex onClick={handleFilterClick}><Tooltip title="Filter"><AddFilterIcon className='active'/></Tooltip></Flex>
-        <Flex onClick={handAggregationClick}><Tooltip title={hasNumericFields ? "Aggregations" : "Aggregations (requires numeric metrics)"}><AggregationIcon className={hasNumericFields ? 'active' : ''}/></Tooltip></Flex>
-        <Flex onClick={handleViewSequenceClick}><Tooltip title="Change View Order"><ViewSequenceIcon className='active'/></Tooltip></Flex>
-        <Flex onClick={handleOrderClick}><Tooltip title="Fields Order"><OrderIcon className='active'/></Tooltip></Flex>
-        <Flex onClick={handleDrillDownSequenceClick}><Tooltip title="Drill Down Sequence"><DrillDownIcon className='active'/></Tooltip></Flex>
-        <Flex onClick={handleVerticalAnalysisClick}><Tooltip title="Vertical Analysis"><VerticalAnalysisIcon className='active'/></Tooltip></Flex>
-        <Flex onClick={handleHorizontalAnalysisClick}><Tooltip title={indicator?.multidimensional ? "Horizontal Analysis" : "Horizontal Analysis (multidimensional only)"}><HorizontalAnalysisIcon className={indicator?.multidimensional ? 'active' : ''}/></Tooltip></Flex>        
-        <Flex onClick={handleDecimalPositionsClick}><Tooltip title="Decimal Positions"><DecimalPositionsIcon className={hasNumericFields ? 'active' : ''}/></Tooltip></Flex>
-        <Flex onClick={handleSequenceClick}><Tooltip title={hasVisibleDimension ? "Add Sequence" : "Add Sequence (requires a visible dimension)"}><AddSequenceIcon className='active'/></Tooltip></Flex>
-        <Flex onClick={refreshAnalysis}><Tooltip title="Reload"><RefreshIcon className='active'/></Tooltip></Flex>
+      <Flex justify='flex-end' gap={4} align='center'>
+        {compactToolbar ? (
+          <Dropdown
+            trigger={['click']}
+            menu={{
+              items: toolbarActions.map((action) => ({
+                key: action.key,
+                label: <Space>{action.icon}<span>{action.title}</span></Space>,
+                onClick: action.onClick,
+              })),
+            }}
+          >
+            <Flex style={{ cursor: 'pointer' }}><MoreOutlined className='active'/></Flex>
+          </Dropdown>
+        ) : (
+          toolbarActions.map((action) => (
+            <Flex key={action.key} onClick={action.onClick}>
+              <Tooltip title={action.title}>{action.icon}</Tooltip>
+            </Flex>
+          ))
+        )}
       </Flex>
     </Space>
   } 
