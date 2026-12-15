@@ -7,7 +7,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { defaultTo, is, isDefined, sanitizeHtml } from '@/lib/helpers/safe-navigation'
 import { Card, Flex, Modal, Row, Space, Table, Tooltip, Typography, Alert, Checkbox, App, Dropdown } from 'antd'
 import { AddFilterIcon, AddSequenceIcon, AggregationIcon, DecimalPositionsIcon, DrillDownIcon, HorizontalAnalysisIcon, InsertColumnIcon, OrderIcon, RefreshIcon, VerticalAnalysisIcon, ViewSequenceIcon } from '@/lib/icons/customIcons'
-import { CloseCircleOutlined, EditOutlined, MoreOutlined } from '@ant-design/icons'
+import { CloseCircleOutlined, EditOutlined, MenuOutlined } from '@ant-design/icons'
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import AnalysisFilter from '../components/filters/Filter'
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
@@ -115,10 +115,12 @@ const AnalysisView = (params: IAnalysisView) => {
   
   const getHeaders = useCallback(() => {
     const tableHeaders = defaultTo(table?.headers, []);
-    return is(indicator?.multidimensional) 
-      ? [{title: 'Seq', properties: {className: '', html: ''}}, ...tableHeaders] 
+    // Only add the Seq column when the sequence is actually displayed; the
+    // backend only emits a sequence cell in that case.
+    return is(indicator?.multidimensional) && is(indicator?.usesSequence)
+      ? [{ title: 'Seq', properties: { className: '', html: '' } }, ...tableHeaders] 
       : tableHeaders
-  }, [indicator?.multidimensional, table?.headers])
+  }, [indicator?.multidimensional, indicator?.usesSequence, table?.headers])
 
   const columns = useMemo(() => {         
     if (!table) {
@@ -150,7 +152,7 @@ const AnalysisView = (params: IAnalysisView) => {
       const fieldId = Number(extractPropValue(header.properties?.html ?? '', 'data-code-col'))
       const field = indicator?.fields?.find((f) => f.fieldId === fieldId)
       return {
-        colSpan: header.title === "Seq" && is(indicator?.multidimensional) ? 0 : defaultTo(header.properties?.colspan, 1),
+        colSpan: defaultTo(header.properties?.colspan, 1),
         title: getHeaderTitle(header, handleHeaderClick.bind(null, header)),
         key: `${header.title}-${index}`,
         dataIndex: header.title,
@@ -167,7 +169,7 @@ const AnalysisView = (params: IAnalysisView) => {
         }
       }
     })
-  }, [getHeaders, indicator?.multidimensional, indicator?.fields, reloadAnalysisResult, table, openModal, closeModal])
+  }, [getHeaders, indicator?.fields, reloadAnalysisResult, table, openModal, closeModal])
 
   const { data, totalRows } = useMemo(() => {
     const headers = getHeaders()
@@ -391,7 +393,7 @@ const AnalysisView = (params: IAnalysisView) => {
               })),
             }}
           >
-            <Flex style={{ cursor: 'pointer' }}><MoreOutlined className='active'/></Flex>
+            <Flex style={{ cursor: 'pointer' }}><MenuOutlined className='active'/></Flex>
           </Dropdown>
         ) : (
           toolbarActions.map((action) => (

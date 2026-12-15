@@ -142,7 +142,7 @@ const EditFieldComponent = (props: IProps) => {
         name="columnWidth"
         labelAlign="start"
       >
-        <InputNumber min={1} max={250} placeholder="Auto" style={{ width: '100%' }} />
+        <InputNumber min={1} max={1000} placeholder="Auto" style={{ width: '100%' }} />
       </Form.Item>
       <Form.Item 
         label="Alinhamento Coluna"
