@@ -145,7 +145,10 @@ const AnalysisView = (params: IAnalysisView) => {
     return getHeaders().map((header: IHeader, index: number) => {    
       // Use the configured column width when set; otherwise leave undefined so
       // antd distributes the remaining space evenly.
-      const field = indicator?.fields?.find((f) => f.nickname === header.title || f.title === header.title)
+      // Match the field by the id embedded in the header (data-code-col),
+      // which is reliable; nickname/title can differ from the header title.
+      const fieldId = Number(extractPropValue(header.properties?.html ?? '', 'data-code-col'))
+      const field = indicator?.fields?.find((f) => f.fieldId === fieldId)
       return {
         colSpan: header.title === "Seq" && is(indicator?.multidimensional) ? 0 : defaultTo(header.properties?.colspan, 1),
         title: getHeaderTitle(header, handleHeaderClick.bind(null, header)),
