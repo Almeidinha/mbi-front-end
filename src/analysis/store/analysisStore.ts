@@ -32,6 +32,17 @@ interface AnalysisState {
   updateMetricFilter: (link: string, operator: string, value: string) => void;
 }
 
+// Keep every value-bearing condition prop in sync. The backend regenerates the
+// filter SQL from these ("parameterValues" especially), so leaving a stale copy
+// would silently override the edit.
+const applyConditionValue = (condition: any, value: string) => {
+  const parts = String(value).split(';');
+  condition.value = value;
+  condition.parameterValues = parts;
+  condition.valuesMap = parts.reduce((acc: any, curr: any, index: number) => ({ ...acc, [index + 1]: curr }), {});
+  condition.valueCount = parts.length;
+};
+
 export const useAnalysisStore = create<AnalysisState>((set, get) => ({
   synchronized: true,
   setSynchronized: (synchronized) => set({ synchronized }),
@@ -86,13 +97,7 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
       childFilter.condition.operator.description = startCase(
         getKeyByValue(operator, OperatorTypeValues) as OperatorTypeValues
       ).toLocaleLowerCase();
-      childFilter.condition.value = value;
-      childFilter.condition.valuesMap = value
-        .split(";")
-        .reduce(
-          (acc: any, curr: any, index: number) => ({ ...acc, [index + 1]: curr }),
-          {}
-        );
+      applyConditionValue(childFilter.condition, value);
       set({ filters: next });
     }
   },
@@ -109,7 +114,7 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
       metricFilter.condition.operator.description = startCase(
         getKeyByValue(operator, OperatorTypeValues) as OperatorTypeValues
       ).toLocaleLowerCase();
-      metricFilter.condition.value = value;
+      applyConditionValue(metricFilter.condition, value);
       set({ filters: next });
     }
   },

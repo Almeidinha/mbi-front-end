@@ -83,6 +83,7 @@ describe('analysisStore filter actions', () => {
     const after = useAnalysisStore.getState().filters
     expect(after?.metricFilters[0].condition.operator.symbol).toBe('>=')
     expect(after?.metricFilters[0].condition.value).toBe('new-value')
+    expect((after?.metricFilters[0].condition as any).parameterValues).toEqual(['new-value'])
     // a new object is published so subscribers re-render
     expect(after).not.toBe(before)
   })
@@ -93,5 +94,6 @@ describe('analysisStore filter actions', () => {
     expect(dim?.condition.operator.symbol).toBe('<')
     expect(dim?.condition.value).toBe('3;4')
     expect(dim?.condition.valuesMap).toEqual({ 1: '3', 2: '4' })
+    expect((dim?.condition as any).parameterValues).toEqual(['3', '4'])
   });
 });
