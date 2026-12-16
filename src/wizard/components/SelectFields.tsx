@@ -136,8 +136,8 @@ const SelectFields: React.FC = () => {
     
     if (isNil(selectedRow)) return
 
-    // Logical field id (display key is table-scoped for uniqueness).
-    const fieldId = selectedRow.fieldId ?? selectedRow.key
+    // Identity is table-scoped: the same column name can exist in two tables.
+    const rowKey = `${selectedRow.tableName}-${selectedRow.name}`
 
     if (type === ColumnType.METRIC) {
       if ((!/^(.*INT.*|DEC.*|NUM.*|ID.*|REAL|DOUBLE|FLOAT|.*MONEY)$/.test(defaultTo(selectedRow.fieldType, '').toUpperCase()))){
@@ -146,12 +146,12 @@ const SelectFields: React.FC = () => {
       }
     }
     
-    if (dimensions.some((d: any) => d.key === fieldId)) {
+    if (dimensions.some((d: any) => d.key === rowKey)) {
       showMessage('No can do!', 'Field already added as Dimension', MessageType.ALERT)
       return;
     }
   
-    if (metrics.some((m: any) => m.key === fieldId)) {
+    if (metrics.some((m: any) => m.key === rowKey)) {
       showMessage('No can do!', 'Field already added as Metric', MessageType.ALERT)
       return;
     }
@@ -162,7 +162,7 @@ const SelectFields: React.FC = () => {
     const title = makeUniqueName(selectedRow.name, selectedRow.tableName, usedTitle)
 
     setItem((item: any) => [...item, {
-      key: fieldId,
+      key: rowKey,
       name: selectedRow.name,
       nickname,
       title,

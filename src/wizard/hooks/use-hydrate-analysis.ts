@@ -35,7 +35,7 @@ const buildPermissions = (summary: BIIndSummary | undefined): Permission[] => {
 }
 
 const toWizardField = (field: FieldDTO): FieldType => ({
-  key: String(field.fieldId),
+  key: `${field.tableNickname}-${field.name}`,
   name: field.name,
   type: field.fieldType,
   tableName: field.tableNickname,
