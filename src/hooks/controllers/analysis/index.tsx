@@ -1,5 +1,5 @@
 import * as QueryKeys from "@/lib/types/QueryKeys";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { addAnalysisFn, addSequenceFn, deleteAnalysisFn, getAnalysisByIdFn, getAnalysisDtoListFn, getAnalysisTableFn, getIndicatorListDescription, putAnalysisFn, validateAnalysisFn } from "./query";
 import { isDefined } from "@/lib/helpers/safe-navigation";
 import { AnalysisInput } from "@/wizard/types";
@@ -160,7 +160,9 @@ export const useAnalysisTableQuery = (props: {analysisId?: number, page?: number
   const { isLoading: loadingAnalysisResult, isError, error, data: analysisResult, refetch: reloadAnalysisResult, isFetching: fetchingAnalysisResult} = useQuery({
     queryKey: [QueryKeys.Keys.FETCH_ANALYSIS_TABLE, props.analysisId, props.page, props.size],
     queryFn: () => getAnalysisTableFn(props.analysisId!, props.page, props.size),
-    enabled: isDefined(props.analysisId)
+    enabled: isDefined(props.analysisId),
+    // Keep the previous page visible while the next loads (spinner in body only).
+    placeholderData: keepPreviousData,
   });
 
   return {

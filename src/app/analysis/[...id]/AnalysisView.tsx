@@ -381,7 +381,7 @@ const AnalysisView = (params: IAnalysisView) => {
       <Flex align='center' gap={4}>
         <Checkbox checked={paginate} onChange={(e) => setPaginate(e.target.checked)}>Paginate</Checkbox>
       </Flex>
-      <Flex justify='flex-end' gap={4} align='center'>
+      <Flex justify='flex-end' gap={4} align='center' style={{ pointerEvents: fetchingAnalysisResult ? 'none' : 'auto', opacity: fetchingAnalysisResult ? 0.5 : 1 }}>
         {compactToolbar ? (
           <Dropdown
             trigger={['click']}
