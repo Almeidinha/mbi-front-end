@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 
 export const getTestFn = async (id: string) => {
-  const response = await AxiosClient.get<string>(`/test/table/${id}`);
+  const response = await AxiosClient.get<string>(`/analysis/${id}/html`);
   return response.data;
 };
 
