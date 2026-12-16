@@ -60,6 +60,7 @@ interface WizardState {
 
   // Lifecycle
   resetGraph: () => void;
+  reset: () => void;
 }
 
 // Supports both direct values and React-style updater functions, since
@@ -116,6 +117,27 @@ export const useWizardStore = create<WizardState>((set) => ({
       tableDict: {} as TableDictState,
       linkDict: {} as LinkDictState,
       name: "",
+    }),
+
+  // Full reset when (re)entering the wizard, so state doesn't leak between
+  // analyses (the store is a global singleton).
+  reset: () =>
+    set({
+      connection: undefined,
+      databaseTableList: [],
+      columnList: [],
+      tableDict: {} as TableDictState,
+      linkDict: {} as LinkDictState,
+      metrics: [],
+      dimensions: [],
+      permissions: [],
+      box: { x: -70, y: -35, w: 1024, h: 780, clientW: 1024, clientH: 780 },
+      theme: "#94bfff",
+      name: "CURRENT_GRAPH",
+      areaId: undefined,
+      analysisName: "",
+      currentStep: 0,
+      dbAnalysis: undefined,
     }),
 }));
 
