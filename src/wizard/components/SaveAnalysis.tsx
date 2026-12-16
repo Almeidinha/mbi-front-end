@@ -13,7 +13,7 @@ import { FieldView, buildFieldDTO } from '@/lib/types/Field'
 import { navigate } from '@/app/api/redirect'
 import { useCurrentUserStore } from '@/lib/store/currentUserStore'
 import { buildFromClause, buildSelectClause, buildWhereClauseWithTables } from '@/lib/helpers/sql-builder'
-import { dedupeLinks } from '@/lib/helpers/links'
+import { dedupeLinks, includeBridgeTables } from '@/lib/helpers/links'
 
 
 const datatypeMap: Record<UserDataType, string> = {
@@ -85,19 +85,29 @@ const SaveAnalysis = () => {
   // Pre-save validation (mirrors the backend cartesian-product guard).
   const selectedFields = useMemo(() => [...dimensions, ...metrics], [dimensions, metrics]);
 
-  // Only tables that contribute selected fields take part in the query, so
-  // tables added in the ERD but with no selected fields don't cause fan-out or
-  // fail validation.
-  const usedTables = useMemo(() => {
+  // Tables that contribute selected fields, plus any bridge tables needed to
+  // connect them (so joins through an intermediate table aren't lost).
+  const fieldTables = useMemo(() => {
     const names = new Set(selectedFields.map((f) => f.tableName));
     return tableList.filter((t: any) => names.has(t.name));
   }, [selectedFields, tableList]);
 
-  const usedLinks = useMemo(() => {
-    const ids = new Set(usedTables.map((t: any) => t.id));
-    return (Object.values(linkDict) as any[]).filter((link) =>
-      defaultTo(link.endpoints, []).every((e: any) => ids.has(e.id)));
-  }, [usedTables, linkDict]);
+  const allLinks = useMemo(() => dedupeLinks(Object.values(linkDict) as any[]), [linkDict]);
+
+  const includedIds = useMemo(
+    () => includeBridgeTables(new Set(fieldTables.map((t: any) => t.id)), allLinks),
+    [fieldTables, allLinks]
+  );
+
+  const usedTables = useMemo(
+    () => tableList.filter((t: any) => includedIds.has(t.id)),
+    [tableList, includedIds]
+  );
+
+  const usedLinks = useMemo(
+    () => allLinks.filter((link: any) => defaultTo(link.endpoints, []).every((e: any) => includedIds.has(e.id))),
+    [allLinks, includedIds]
+  );
 
   const analysisProblems: string[] = useMemo(() => {
     const problems: string[] = [];
