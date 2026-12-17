@@ -5,7 +5,7 @@ import { getAnalysisTableFn } from '@/hooks/controllers/analysis/query'
 import * as QueryKeys from '@/lib/types/QueryKeys'
 import { useQueryClient } from '@tanstack/react-query'
 import { defaultTo, is, isDefined, sanitizeHtml } from '@/lib/helpers/safe-navigation'
-import { Card, Flex, Modal, Row, Space, Table, Tooltip, Typography, Alert, Checkbox, App, Dropdown } from 'antd'
+import { Flex, Modal, Row, Space, Spin, Table, Tooltip, Typography, Alert, Checkbox, App, Dropdown } from 'antd'
 import { AddFilterIcon, AddSequenceIcon, AggregationIcon, DecimalPositionsIcon, DrillDownIcon, HorizontalAnalysisIcon, InsertColumnIcon, OrderIcon, RefreshIcon, VerticalAnalysisIcon, ViewSequenceIcon } from '@/lib/icons/customIcons'
 import { CloseCircleOutlined, EditOutlined, MenuOutlined } from '@ant-design/icons'
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
@@ -217,22 +217,22 @@ const AnalysisView = (params: IAnalysisView) => {
   ), [totalRows, getHeaders])
 
   if (loadingAnalysisResult) {
-    return <Card type='inner' loading={loadingAnalysisResult} />
+    return <Flex justify='center' style={{ padding: 48 }}>
+      <Spin size='large' />
+    </Flex>
   }
 
   if (analysisError) {
     const hint = getReportLimitHint(analysisErrorDetail)
-    return <Card type='inner'>
-      <Alert
-        type='error'
-        showIcon
-        title='Could not load analysis'
-        description={<>
-          <div>{handleErrorMessage(analysisErrorDetail)}</div>
-          {hint && <div style={{ marginTop: 4 }}>{hint}</div>}
-        </>}
-      />
-    </Card>
+    return <Alert
+      type='error'
+      showIcon
+      title='Could not load analysis'
+      description={<>
+        <div>{handleErrorMessage(analysisErrorDetail)}</div>
+        {hint && <div style={{ marginTop: 4 }}>{hint}</div>}
+      </>}
+    />
   }
 
   const handleFilterClick = () => {
@@ -432,7 +432,7 @@ const AnalysisView = (params: IAnalysisView) => {
     </Space>
   } 
 
-  return <Card type='inner'>
+  return <>
     <Table
       title={getTitle}
       className='analysis-table'
@@ -490,7 +490,7 @@ const AnalysisView = (params: IAnalysisView) => {
     >
       {modalContent}
     </Modal>    
-  </Card>
+  </>
 
 }
 

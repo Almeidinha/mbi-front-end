@@ -52,9 +52,10 @@
   font-weight: 600;
 }
 
-/* Calculated analysis columns (AV/AH participation, accumulated, ...) */
-.analysis-table .cell-calculated {
-  background: #fafafa;
+/* Dimension value columns: subtle emphasis without the legacy colors */
+.analysis-table .cell-dimension {
+  background: #fbfbfb;
+  font-weight: 500;
 }
 
 .analysis-table .ant-table-summary > tr > td {

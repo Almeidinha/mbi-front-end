@@ -83,7 +83,8 @@ describe('getColorAlertStyle', () => {
 });
 
 describe('getCellKindClass', () => {
-  const cell = (kind?: ITableCell['kind'], calculated?: boolean): ITableCell => ({ value: '', kind, calculated });
+  const cell = (kind?: ITableCell['kind'], calculated?: boolean, fieldType?: string): ITableCell =>
+    ({ value: '', kind, calculated, fieldType });
 
   it('maps semantic kinds to classes', () => {
     expect(getCellKindClass(cell('TOTAL'))).toBe('cell-total');
@@ -92,9 +93,11 @@ describe('getCellKindClass', () => {
     expect(getCellKindClass(undefined)).toBeUndefined();
   });
 
-  it('marks calculated analysis columns', () => {
-    expect(getCellKindClass(cell('VALUE', true))).toBe('cell-calculated');
-    // The total marker wins over the calculated marker.
-    expect(getCellKindClass(cell('TOTAL', true))).toBe('cell-total');
+  it('leaves calculated participation columns with the metric style', () => {
+    expect(getCellKindClass(cell('VALUE', true, 'M'))).toBeUndefined();
+  });
+
+  it('marks dimension value cells', () => {
+    expect(getCellKindClass(cell('VALUE', false, 'D'))).toBe('cell-dimension');
   });
 });

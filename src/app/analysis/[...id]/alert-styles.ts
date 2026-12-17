@@ -50,6 +50,8 @@ export const getCellKindClass = (cell?: ITableCell): string | undefined => {
     case 'PARTIAL_TOTAL':
       return 'cell-partial-total'
     default:
-      return cell?.calculated ? 'cell-calculated' : undefined
+      // Calculated participation columns (AH %/AV %) follow the metric style,
+      // like the legacy app; only total columns get the gray treatment.
+      return cell?.fieldType === 'D' ? 'cell-dimension' : undefined
   }
 }
