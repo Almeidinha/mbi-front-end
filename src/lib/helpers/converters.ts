@@ -1,5 +1,5 @@
 import { FieldDTO, FieldView, buildFieldDTO, extractFieldView } from "../types/Field";
-import { BIAnalysisFieldDTO } from "../types/Filter";
+import { BIAnalysisFieldDTO, BIAnalysisFieldPatchDTO } from "../types/Filter";
 import { is } from "./safe-navigation";
 
 export const convertToBIAnalysisFieldDTO = (field: FieldView | FieldDTO): BIAnalysisFieldDTO => {
@@ -32,7 +32,7 @@ export const convertToBIAnalysisFieldDTO = (field: FieldView | FieldDTO): BIAnal
     fieldType: f.fieldType,
     displayLocation: f.displayLocation ?? 0,
     columnWidth: f.columnWidth,
-    columnAlignmentPosition: f.columnAlignment,
+    columnAlignment: f.columnAlignment,
     lineFieldTotalization: f.sumLine,
     accumulatedLineField: f.accumulatedLine ?? '',
     dateMask: f.dateMask ?? '',
@@ -64,6 +64,40 @@ export const convertToBIAnalysisFieldDTO = (field: FieldView | FieldDTO): BIAnal
   }
 }
 
+/**
+ * Builds a PATCH payload for the edit-field modal: only the editable
+ * properties (plus drill-down adjustments when the field type changes) are
+ * sent, instead of the whole field object.
+ */
+export const convertToBIAnalysisFieldPatchDTO = (
+  field: FieldView | FieldDTO,
+  changes: Partial<FieldView> = {}
+): BIAnalysisFieldPatchDTO => {
+  const f = extractFieldView(field as FieldDTO)
+  const merged = { ...f, ...changes }
+
+  const patch: BIAnalysisFieldPatchDTO = {
+    id: { fieldId: f.fieldId, indicatorId: f.indicatorId },
+    title: merged.title,
+    fieldType: merged.fieldType,
+    dataType: merged.dataType,
+    defaultField: merged.defaultField,
+    // Always sent: null means "auto" and must reach the backend.
+    columnWidth: merged.columnWidth ?? null,
+    columnAlignment: merged.columnAlignment,
+    dateMask: merged.dateMask,
+    delegateOrder: merged.delegateOrder ?? undefined,
+  }
+
+  // Changing the field type adjusts its drill-down role/sequence.
+  if (merged.fieldType !== f.fieldType) {
+    patch.filterSequence = merged.drillDownSequence
+    patch.drillDown = merged.drillDown
+  }
+
+  return patch
+}
+
 export const convertToFieldDTO = (field: BIAnalysisFieldDTO): FieldDTO => {
   return {
       fieldId: field.id.fieldId,
@@ -81,7 +115,7 @@ export const convertToFieldDTO = (field: BIAnalysisFieldDTO): FieldDTO => {
       dataType: field.dataType ?? '',
       fieldType: field.fieldType ?? '',
       numDecimalPositions: field.decimalPositions ?? 0,
-      columnAlignment: field.columnAlignmentPosition ?? '',
+      columnAlignment: field.columnAlignment ?? '',
       sumLine: is(field.lineFieldTotalization),
       accumulatedLine: field.accumulatedLineField ?? undefined,
       verticalAnalysisType: field.vertical ?? '',

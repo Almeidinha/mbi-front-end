@@ -81,7 +81,7 @@ export interface BIAnalysisFieldDTO {
   fieldType: string;
   displayLocation?: number;
   columnWidth: number;
-  columnAlignmentPosition?: string;
+  columnAlignment?: string;
   lineFieldTotalization?: boolean;
   accumulatedLineField?: string;
   dateMask?: string;
@@ -108,6 +108,25 @@ export interface BIAnalysisFieldDTO {
   drillUp?: boolean;
   navigable?: boolean;
   deleted?: boolean;
+}
+
+/**
+ * Partial update for an analysis field. Only the properties present are
+ * applied by the backend. `columnWidth` is always sent (null = auto).
+ */
+export interface BIAnalysisFieldPatchDTO {
+  id: BiAnalysisFieldIdDTO;
+  version?: number;
+  title?: string;
+  fieldType?: string;
+  dataType?: string;
+  defaultField?: string;
+  columnWidth?: number | null;
+  columnAlignment?: string;
+  dateMask?: string;
+  delegateOrder?: number;
+  filterSequence?: number;
+  drillDown?: boolean;
 }
 
 export interface FiltersDTO {

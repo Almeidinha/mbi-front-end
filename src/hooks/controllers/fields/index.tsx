@@ -1,7 +1,7 @@
 import * as QueryKeys from "@/lib/types/QueryKeys";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getFieldByIdFn, getFieldListFn, putFieldFn, putFieldsFn } from "./query";
-import { BIAnalysisFieldDTO } from "@/lib/types/Filter";
+import { getFieldByIdFn, getFieldListFn, patchFieldFn, putFieldFn, putFieldsFn } from "./query";
+import { BIAnalysisFieldDTO, BIAnalysisFieldPatchDTO } from "@/lib/types/Filter";
 import { isDefined } from "@/lib/helpers/safe-navigation";
 
 export const useFieldsQuery = (props: {indicatorId: number, fieldId: number}) => {
@@ -59,11 +59,24 @@ export const useFieldsMutation = () => {
     },
   });
 
+  const { mutate: patchField, isPending: isPatchingField } = useMutation({
+    mutationKey: [QueryKeys.Keys.PUT_FIELD],
+    mutationFn: (variables: {patch: BIAnalysisFieldPatchDTO, onSuccess?: () => void}) => patchFieldFn(variables.patch),
+    onSuccess: (_, variables) => {
+      variables.onSuccess?.();
+    },
+    onError: (error) => {
+      // handle error
+    },
+  });
+
   return {
     editField,
     isEditingField,
     editFields,
-    isEditingFields
+    isEditingFields,
+    patchField,
+    isPatchingField,
   }
 
 }

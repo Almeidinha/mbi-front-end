@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { FieldDTO, buildFieldDTO } from '@/lib/types/Field';
-import { convertToBIAnalysisFieldDTO, convertToFieldDTO } from '@/lib/helpers/converters';
+import { convertToBIAnalysisFieldDTO, convertToBIAnalysisFieldPatchDTO, convertToFieldDTO } from '@/lib/helpers/converters';
 
 const makeDto = (overrides: Partial<FieldDTO> = {}): FieldDTO =>
   ({ ...buildFieldDTO({ fieldId: 1, indicatorId: 10 }), ...overrides } as FieldDTO);
@@ -34,7 +34,7 @@ describe('convertToBIAnalysisFieldDTO', () => {
     expect(bi.vertical).toBe('V');
     expect(bi.horizontal).toBe('H');
     expect(bi.fieldTotalization).toBe('S');
-    expect(bi.columnAlignmentPosition).toBe('E');
+    expect(bi.columnAlignment).toBe('E');
     expect(bi.decimalPositions).toBe(4);
     expect(bi.isNavigableUpwards).toBe(true);
   });
@@ -45,6 +45,48 @@ describe('convertToBIAnalysisFieldDTO', () => {
 
     const none = convertToBIAnalysisFieldDTO(makeDto({ applyTotalizationExpression: false, totalizingField: false }));
     expect(none.fieldTotalization).toBe('N');
+  });
+});
+
+describe('convertToBIAnalysisFieldPatchDTO', () => {
+  it('sends only the editable properties plus the field id', () => {
+    const dto = makeDto({ fieldId: 5, indicatorId: 7, columnAlignment: 'C', columnWidth: 120 });
+
+    const patch = convertToBIAnalysisFieldPatchDTO(dto, {
+      title: 'New title',
+      columnAlignment: 'E',
+      columnWidth: 80,
+      dateMask: 'dd/MM/yyyy',
+    });
+
+    expect(patch).toEqual({
+      id: { fieldId: 5, indicatorId: 7 },
+      title: 'New title',
+      fieldType: dto.fieldType,
+      dataType: dto.dataType,
+      defaultField: dto.defaultField,
+      columnWidth: 80,
+      columnAlignment: 'E',
+      dateMask: 'dd/MM/yyyy',
+      delegateOrder: undefined,
+    });
+  });
+
+  it('sends an explicit null width so "auto" can be applied', () => {
+    const patch = convertToBIAnalysisFieldPatchDTO(makeDto({ columnWidth: 100 }), { columnWidth: undefined });
+    expect(patch.columnWidth).toBeNull();
+  });
+
+  it('adds drill-down adjustments only when the field type changes', () => {
+    const dto = makeDto({ fieldType: 'M', drillDown: false, drillDownSequence: 0 });
+
+    const sameType = convertToBIAnalysisFieldPatchDTO(dto, { fieldType: 'M' });
+    expect(sameType.filterSequence).toBeUndefined();
+    expect(sameType.drillDown).toBeUndefined();
+
+    const changed = convertToBIAnalysisFieldPatchDTO(dto, { fieldType: 'D', drillDown: true, drillDownSequence: 3 });
+    expect(changed.filterSequence).toBe(3);
+    expect(changed.drillDown).toBe(true);
   });
 });
 

@@ -8,7 +8,7 @@ import { FieldView, toFieldViews } from '@/lib/types/Field'
 import { is, isNil } from '@/lib/helpers/safe-navigation'
 import { SaveOutlined } from '@ant-design/icons'
 import { useFieldsMutation } from '@/hooks/controllers/fields'
-import { convertToBIAnalysisFieldDTO } from '@/lib/helpers/converters'
+import { convertToBIAnalysisFieldPatchDTO } from '@/lib/helpers/converters'
 import fieldTypes from '@/ERDEngine/config/filed_typs'
 import { defaultTo } from 'lodash'
 
@@ -27,8 +27,8 @@ const EditFieldComponent = (props: IProps) => {
   } = useAnalysisIndicator()
 
   const {
-    editField,
-    isEditingField,
+    patchField,
+    isPatchingField,
   } = useFieldsMutation()
 
   const field: FieldView | undefined = toFieldViews(indicator?.fields).find((field) => field.fieldId === Number(props.fieldId))
@@ -68,12 +68,11 @@ const EditFieldComponent = (props: IProps) => {
     delegateOrder: field.delegateOrder,
   }
 
-  const handleFormSubmit = (values: any) => {    
+  const handleFormSubmit = () => {    
     form.validateFields().then(formFields => {
       const typeChanges = handleFieldTypeChange(formFields)
-      const analysisField =  convertToBIAnalysisFieldDTO({...field, ...formFields, ...typeChanges})
-      editField({
-        field: analysisField,
+      patchField({
+        patch: convertToBIAnalysisFieldPatchDTO(field, {...formFields, ...typeChanges}),
         onSuccess: () => props.onFinish?.()
       })
     })
@@ -174,7 +173,7 @@ const EditFieldComponent = (props: IProps) => {
           <Button type='default' onClick={props.onCancel}>Cancel</Button>   
           <Button
             type="primary"
-            loading={isEditingField}
+            loading={isPatchingField}
             icon={<SaveOutlined />}
             htmlType="submit"
           >

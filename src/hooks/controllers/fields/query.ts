@@ -1,9 +1,14 @@
-import { BIAnalysisFieldDTO } from "@/lib/types/Filter";
+import { BIAnalysisFieldDTO, BIAnalysisFieldPatchDTO } from "@/lib/types/Filter";
 import { FieldListDTO } from "@/lib/types/Field";
 import  AxiosClient  from "@/services/axios";
 
 export const putFieldFn = async (field: Partial<BIAnalysisFieldDTO>) => {
   const response = await AxiosClient.put<BIAnalysisFieldDTO>('/field', field)
+  return response.data;
+};
+
+export const patchFieldFn = async (patch: BIAnalysisFieldPatchDTO) => {
+  const response = await AxiosClient.patch<BIAnalysisFieldDTO>('/field', patch)
   return response.data;
 };
 
