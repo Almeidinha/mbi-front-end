@@ -66,7 +66,7 @@ export const MainLayout: React.FC<MainLayoutProps> = (props) => {
           placement="left"
           open={drawerOpen}
           onClose={() => setDrawerOpen(false)}
-          width={240}
+          size={240}
           styles={{ body: { padding: 0 } }}
           title={<span style={{ color: '#1677ff', fontWeight: 700 }}>MBI</span>}
         >
