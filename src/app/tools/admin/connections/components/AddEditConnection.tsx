@@ -337,8 +337,8 @@ const AddEditConnection = (props: IAddEditConnection) => {
     <Typography>
         <pre>url: {url}</pre>
       </Typography>
-    <Form.Item wrapperCol={{ offset: 16 }}>
-      <Space>
+    <Form.Item wrapperCol={{ span: 24 }}>
+      <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
         <Button
           onClick={handleTestConnection}
           loading={isTestingConnection}
