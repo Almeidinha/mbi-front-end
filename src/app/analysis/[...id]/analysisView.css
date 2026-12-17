@@ -52,8 +52,12 @@
   font-weight: 600;
 }
 
+/* Calculated analysis columns (AV/AH participation, accumulated, ...) */
+.analysis-table .cell-calculated {
+  background: #fafafa;
+}
+
 .analysis-table .ant-table-summary > tr > td {
-  border-top: 2px solid #e6e6e6!important;
   background: #fafafa;
   font-weight: 600;
 }

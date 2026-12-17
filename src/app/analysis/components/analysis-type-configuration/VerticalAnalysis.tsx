@@ -34,7 +34,13 @@ const getColumns = (handleSave: (field: FieldView) => void): ColumnType<FieldVie
         options={enumToOptions(VertycalTotalization).filter((option: any) => option.value !== VertycalTotalization.APPLY_EXPRESSION)}
         value={value ? 'S' : 'N'}
         style={{width: '100%'}}
-        onChange={(value) => handleSave({...record, applyTotalizationExpression: false, totalizingField: value !== 'N'})}/>
+        onChange={(value) => handleSave({
+          ...record,
+          applyTotalizationExpression: false,
+          totalizingField: value !== 'N',
+          // Vertical analysis depends on totalization: reset it when totalization is off.
+          ...(value === 'N' ? { verticalAnalysis: false, verticalAnalysisType: VerticalAnalysisTypes.DONT_APPLY } : {}),
+        })}/>
     },
     {
       title: 'Vertical Analysis',
@@ -46,7 +52,13 @@ const getColumns = (handleSave: (field: FieldView) => void): ColumnType<FieldVie
         options={enumToOptions(VerticalAnalysisTypes)}
         value={value}
         style={{width: '100%'}}
-        onChange={(value) => handleSave({...record, verticalAnalysis: value !== 'N', verticalAnalysisType: value})}/>
+        onChange={(value) => handleSave({
+          ...record,
+          verticalAnalysis: value !== 'N',
+          verticalAnalysisType: value,
+          // Totalization depends on vertical analysis: no analysis, no totalization.
+          ...(value === 'N' ? { totalizingField: false, applyTotalizationExpression: false } : {}),
+        })}/>
     },
     {
       title: 'Accumulated Participation',

@@ -49,6 +49,10 @@ export interface ITableCell {
   dataType?: string
   /** Semantic cell kind, independent of any visual style. */
   kind?: TableCellKind
+  /** True when the cell was produced by a calculated analysis metric (AV/AH...). */
+  calculated?: boolean
+  /** Backend metric function that produced the cell (e.g. "analiseVertical"). */
+  function?: string
   /** Sequence of the color alert matched by the backend, if any. */
   alert?: number
 }

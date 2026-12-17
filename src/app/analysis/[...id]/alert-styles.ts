@@ -50,6 +50,6 @@ export const getCellKindClass = (cell?: ITableCell): string | undefined => {
     case 'PARTIAL_TOTAL':
       return 'cell-partial-total'
     default:
-      return undefined
+      return cell?.calculated ? 'cell-calculated' : undefined
   }
 }

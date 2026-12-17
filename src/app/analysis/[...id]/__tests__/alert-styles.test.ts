@@ -83,12 +83,18 @@ describe('getColorAlertStyle', () => {
 });
 
 describe('getCellKindClass', () => {
-  const cell = (kind?: ITableCell['kind']): ITableCell => ({ value: '', kind });
+  const cell = (kind?: ITableCell['kind'], calculated?: boolean): ITableCell => ({ value: '', kind, calculated });
 
   it('maps semantic kinds to classes', () => {
     expect(getCellKindClass(cell('TOTAL'))).toBe('cell-total');
     expect(getCellKindClass(cell('PARTIAL_TOTAL'))).toBe('cell-partial-total');
     expect(getCellKindClass(cell('VALUE'))).toBeUndefined();
     expect(getCellKindClass(undefined)).toBeUndefined();
+  });
+
+  it('marks calculated analysis columns', () => {
+    expect(getCellKindClass(cell('VALUE', true))).toBe('cell-calculated');
+    // The total marker wins over the calculated marker.
+    expect(getCellKindClass(cell('TOTAL', true))).toBe('cell-total');
   });
 });

@@ -207,6 +207,15 @@ const AnalysisView = (params: IAnalysisView) => {
     }
   }, [rows, getHeaders, analysisResult?.totals])
 
+  // The backend always emits a grand-total line; when nothing is totalized it
+  // has no visible values and would render as an empty gray strip.
+  const visibleTotalRows = useMemo(() => totalRows.filter((record) =>
+    getHeaders().some((header) => {
+      const cell = record[header.title] as ITableCell | undefined
+      return isDefined(cell) && cell.value != null && String(cell.value).trim() !== ''
+    })
+  ), [totalRows, getHeaders])
+
   if (loadingAnalysisResult) {
     return <Card type='inner' loading={loadingAnalysisResult} />
   }
@@ -433,18 +442,25 @@ const AnalysisView = (params: IAnalysisView) => {
       size='small'
       dataSource={data}
       columns={columns}
-      summary={() => totalRows.map((record, ri) => (
+      summary={visibleTotalRows.length > 0 ? () => visibleTotalRows.map((record, ri) => (
         <Table.Summary.Row key={ri}>
           {getHeaders().map((header: IHeader, ci: number) => {
             const cell = record[header.title]
-            return <Table.Summary.Cell key={ci} index={ci} colSpan={cell?.colspan} rowSpan={cell?.rowspan} className={getCellKindClass(cell)}>
+            return <Table.Summary.Cell
+              key={ci}
+              index={ci}
+              colSpan={cell?.colspan}
+              rowSpan={cell?.rowspan}
+              align={columns[ci]?.align}
+              className={getCellKindClass(cell)}
+            >
               {isDefined(cell) && cell.value != null
                 ? <span style={getColorAlertStyle(colorAlerts, cell.alert)} dangerouslySetInnerHTML={{ __html: sanitizeHtml(String(cell.value)) }} />
                 : null}
             </Table.Summary.Cell>
           })}
         </Table.Summary.Row>
-      ))}
+      )) : undefined}
       pagination={paginate ? {
         current: page + 1,
         pageSize,
