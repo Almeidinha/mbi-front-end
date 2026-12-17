@@ -28,24 +28,21 @@ const AppHeader: React.FC = () => {
       key: 'home',
     },
     {
-      label: <Space><LogoutOutlined style={{color: 'red'}} />log out</Space>,
+      label: <Space><LogoutOutlined style={{ color: 'red' }} />log out</Space>,
       key: 'log_out',
     },
   ];
 
   return (
-    <>
-    <Title style={{margin: '18px 24px'}} level={4} type="secondary">Administrative Dashboard </Title>
-    <Dropdown menu={{ items, onClick }} >
-      <a onClick={(e) => e.preventDefault()} style={{justifySelf: 'end', alignSelf: 'center', position: 'fixed'}}>
-          <Avatar
-            style={{ backgroundColor: '#87d068' }}
-            src={<ImageWithFallback src={defaultTo(session?.user?.image, '/user.svg')} alt="avatar" width={50} height={50}/>}
-          />
-
-      </a>
-    </Dropdown>
-    </>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+      <Title style={{ margin: 0 }} level={4} type="secondary">MBI · Business Intelligence</Title>
+      <Dropdown menu={{ items, onClick }}>
+        <Avatar
+          style={{ backgroundColor: '#87d068', cursor: 'pointer' }}
+          src={<ImageWithFallback src={defaultTo(session?.user?.image, '/user.svg')} alt="avatar" width={50} height={50} />}
+        />
+      </Dropdown>
+    </div>
   );
 };
 
