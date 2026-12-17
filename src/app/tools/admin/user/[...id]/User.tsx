@@ -1,7 +1,7 @@
 "use client"
 
 import { useUserQuery } from "@/hooks/controllers/user"
-import { Button, Card, Col, Form, Input, Modal, Row } from "antd"
+import { Button, Card, Col, Form, Input, Modal, Row, Spin } from "antd"
 import { useEffect, useState } from "react"
 import { CloseCircleOutlined } from '@ant-design/icons';
 import AddEditUser from "../components/AddEditUser";
@@ -26,7 +26,8 @@ const UserData = (props: IProps) => {
     form.setFieldsValue(user)
    }, [form, user])
 
-  return <Card title="User Info" loading={loadingUser}>
+  return <Card title="User Info">
+    <Spin spinning={loadingUser}>
     <Row>
       <Col span={12} offset={6}>
         <Form
@@ -81,8 +82,9 @@ const UserData = (props: IProps) => {
         </Form>
       </Col>
     </Row>
+    </Spin>
     <Modal
-      title="Edit USer"
+      title="Edit User"
       open={userModalOpen}
       onCancel={() => setUserModalOpen(false)}
       footer={null}
