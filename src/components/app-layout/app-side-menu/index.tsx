@@ -2,7 +2,7 @@
 import { Menu, MenuProps } from "antd"
 import { usePathname } from "next/navigation"
 import { useRouter } from 'next-nprogress-bar';
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { uniq } from "lodash";
 import { HomeOutlined, FundProjectionScreenOutlined, FolderOpenOutlined, DashboardOutlined, MailOutlined, SettingOutlined, BugOutlined } from '@ant-design/icons';
 
@@ -95,6 +95,16 @@ export const AppSideMenu: React.FC = () => {
 
   const [openKeys, setOpenKeys] = useState<string[]>(rootMenuKeys.filter((key) => pathname.includes(key)));
 
+  // Selection follows the current route (most specific matching menu path), so a
+  // detail page like /analysis/2 highlights the section instead of leaving a
+  // leaf ("All") stuck selected.
+  const selectedKeys = useMemo(() => {
+    const match = menus
+      .filter((menu) => pathname === menu || pathname.startsWith(menu + '/'))
+      .sort((a, b) => b.length - a.length)[0];
+    return match ? [match] : [];
+  }, [pathname]);
+
   const onOpenChange: MenuProps['onOpenChange'] = (keys) => {
     const latestOpenKey = keys.find((key) => openKeys.indexOf(key) === -1);
     if (latestOpenKey && rootMenuKeys.indexOf(latestOpenKey!) === -1) {
@@ -117,7 +127,7 @@ export const AppSideMenu: React.FC = () => {
       mode="inline"
       inlineIndent={15}
       openKeys={openKeys}
-      defaultSelectedKeys={pathname ? menus.filter((menu) => pathname.includes(menu)) : []}
+      selectedKeys={selectedKeys}
       onSelect={onSelect}
       onOpenChange={onOpenChange}
       items={menuItems}
