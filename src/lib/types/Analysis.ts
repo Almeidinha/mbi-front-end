@@ -20,16 +20,9 @@ export interface IAnalysisResult {
 export interface ITableResult {
   headers: IHeader[];
   rows: ITableRow[];
-  styles: ITableStyles[];
   title: {
     drillup: any[],
     style: IStyle;
-  };
-}
-
-export interface ITableStyles {
-  [className: string]: {
-    [property: string]: string;
   };
 }
 
@@ -37,11 +30,27 @@ export interface IStyle {
   [property: string]: string | boolean | Number | undefined;
 }
 
+export type TableCellKind = 'VALUE' | 'TOTAL' | 'PARTIAL_TOTAL' | 'SEQUENCE' | 'HEADER'
+
 export interface ITableCell {
   colspan?: number
   rowspan?: number
-  className: string
+  /** Legacy semantic markers (e.g. "totGrl"); being phased out in favor of `kind`. */
+  className?: string
+  /** Display value. May contain link HTML produced by the backend. */
   value: string
+  /** Unformatted value (number or text), used for frontend comparisons/alerts. */
+  rawValue?: number | string
+  /** Analysis field that produced the cell. */
+  fieldId?: number
+  /** "M" metric, "D" dimension. */
+  fieldType?: string
+  /** Backend data type code (S=text, N=number, D=date, I=integer, H=hour). */
+  dataType?: string
+  /** Semantic cell kind, independent of any visual style. */
+  kind?: TableCellKind
+  /** Sequence of the color alert matched by the backend, if any. */
+  alert?: number
 }
 
 export type ITableRow = ITableCell[]
@@ -52,7 +61,7 @@ export interface IHeader {
 }
 
 export interface IProperties {
-  className: string;
+  className?: string;
   colspan?: number;
   rowspan?: number;
   html: string;
@@ -117,10 +126,10 @@ export interface MetricDimensionRestrictionDTO {
   dimensionIds: number[];
 }
 
-interface ColorsAlertDTO {
+export interface ColorsAlertDTO {
   colorAlertList: ColorAlertDTO[];
 }
-interface ColorAlertDTO {
+export interface ColorAlertDTO {
   sequence: number;
   firstField: FieldDTO;
   firstFieldFunction: string;
@@ -135,7 +144,7 @@ interface ColorAlertDTO {
   compareToAnotherField: boolean;
 }
 
-interface AlertPropertyDTO {
+export interface AlertPropertyDTO {
   fontName: string;
   fontSize: number;
   fontStyle: string;

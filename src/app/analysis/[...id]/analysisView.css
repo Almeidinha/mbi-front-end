@@ -9,15 +9,54 @@
 }
 
 .analysis-table .ant-table-cell {
-  border-color: #3377cc!important;
-  border-inline-end-color: #3377cc!important;
-  border-inline-start-color: #3377cc!important;  
+  border-color: #f0f0f0!important;
+  border-inline-end-color: transparent!important;
+  border-inline-start-color: transparent!important;
 }
 
 .analysis-table .ant-table-container {
-  border-inline-start-color: #3377cc!important;
-  border-top-color: #3377cc!important;
-} 
+  border-inline-start-color: #f0f0f0!important;
+  border-top-color: #f0f0f0!important;
+}
+
+.analysis-table .ant-table-thead > tr > th {
+  background: #fafafa!important;
+  color: #595959;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border-bottom: 1px solid #f0f0f0!important;
+}
+
+.analysis-table .ant-table-tbody > tr > td {
+  border-bottom: 1px solid #f5f5f5!important;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.analysis-table .ant-table-tbody > tr:hover > td {
+  background: #f5faff!important;
+}
+
+/* Grand-total rows/cells (structured cell kind TOTAL) */
+.analysis-table .cell-total {
+  background: #fafafa;
+  font-weight: 600;
+  color: #262626;
+}
+
+/* Partial-total cells (structured cell kind PARTIAL_TOTAL) */
+.analysis-table .cell-partial-total {
+  background: #fafafa;
+  font-weight: 600;
+}
+
+.analysis-table .ant-table-summary > tr > td {
+  border-top: 2px solid #e6e6e6!important;
+  background: #fafafa;
+  font-weight: 600;
+}
 
 .analysis-table .header {
   display: flex;
@@ -26,21 +65,22 @@
 }
 
 .analysis-table td.ant-table-cell > div {
-  padding: 8px 8px; 
+  padding: 10px 12px; 
   height: 100%;
   width: 100%;
   min-width: 100%;
 }
 
 .analysis-table .ant-pagination { 
-  border: 1px solid #3377cc;
+  border: 1px solid #f0f0f0;
   border-top: 0;
   margin: 0 !important;
   padding: 16px 8px;
 }
 
 .analysis-table .ant-table-title {
-  border-color: #3377cc!important;
+  border-color: #f0f0f0!important;
+  padding: 12px 16px!important;
 }
 
 .analysis-table-title, .analysis-table-title .ant-space-item {

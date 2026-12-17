@@ -11,9 +11,8 @@ import { CloseCircleOutlined, EditOutlined, MenuOutlined } from '@ant-design/ico
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import AnalysisFilter from '../components/filters/Filter'
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
-import { convertToStyleTag, extractPropValue } from '@/lib/helpers/doomHelper'
+import { extractPropValue } from '@/lib/helpers/doomHelper'
 import EditFieldComponent from '../components/field/EditField'
-import DangerousElement from '@/lib/helpers/DangerousElement'
 import { IHeader, ITableCell, ITableRow } from '@/lib/types/Analysis'
 import ManageAnalysis from '../components/manage-analysis-type/ManageAnalysis'
 import ViewSequence from '../components/viewSequence/ViewSequence'
@@ -29,6 +28,7 @@ import { useModalManager } from '@/lib/hooks/use-modal-manager'
 import { useRouter } from 'next/navigation'
 import { handleErrorMessage, getReportLimitHint } from '@/lib/helpers/errorhandling'
 import { isTotalRow } from '@/lib/helpers/table-rows'
+import { getCellKindClass, getColorAlertStyle } from './alert-styles'
 
 interface IAnalysisView {
   indicatorId: number
@@ -112,7 +112,11 @@ const AnalysisView = (params: IAnalysisView) => {
   const hasVisibleDimension = indicator?.fields?.some(field => field.defaultField === 'S' && field.fieldType === FieldTypes.DIMENSION);
 
   const rows: ITableRow[] = useMemo(() => table?.rows || [], [table?.rows])
-  
+
+  // Alert configuration travels with the indicator; the backend only reports
+  // which alert sequence matched a cell, the frontend owns the visual style.
+  const colorAlerts = indicator?.colorAlerts?.colorAlertList
+
   const getHeaders = useCallback(() => {
     const tableHeaders = defaultTo(table?.headers, []);
     // Only add the Seq column when the sequence is actually displayed; the
@@ -151,14 +155,27 @@ const AnalysisView = (params: IAnalysisView) => {
       // which is reliable; nickname/title can differ from the header title.
       const fieldId = Number(extractPropValue(header.properties?.html ?? '', 'data-code-col'))
       const field = indicator?.fields?.find((f) => f.fieldId === fieldId)
+      // Alignment is a frontend concern: honor the field's configured
+      // alignment (E=left, D=right, C=center) and fall back to type-based
+      // alignment (metrics right, everything else left).
+      const align: 'left' | 'right' | 'center' =
+        field?.columnAlignment === 'E' ? 'left'
+        : field?.columnAlignment === 'C' ? 'center'
+        : field?.columnAlignment === 'D' ? 'right'
+        : field?.fieldType === FieldTypes.METRIC ? 'right' : 'left'
       return {
         colSpan: defaultTo(header.properties?.colspan, 1),
         title: getHeaderTitle(header, handleHeaderClick.bind(null, header)),
         key: `${header.title}-${index}`,
         dataIndex: header.title,
+        align,
         width: header.title === "Seq" ? 30 : (field?.columnWidth || undefined),
         render: (cell: ITableCell) => isDefined(cell)
-          ? <div className={cell.className} dangerouslySetInnerHTML={{ __html: sanitizeHtml(cell.value ?? '') }} />
+          ? <div
+              className={getCellKindClass(cell)}
+              style={getColorAlertStyle(colorAlerts, cell.alert)}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(cell.value ?? '') }}
+            />
           : null,
         onCell: (row: any) => {
           const cell = row?.[header.title] as ITableCell | undefined
@@ -169,7 +186,7 @@ const AnalysisView = (params: IAnalysisView) => {
         }
       }
     })
-  }, [getHeaders, indicator?.fields, reloadAnalysisResult, table, openModal, closeModal])
+  }, [getHeaders, indicator?.fields, reloadAnalysisResult, table, openModal, closeModal, colorAlerts])
 
   const { data, totalRows } = useMemo(() => {
     const headers = getHeaders()
@@ -407,7 +424,6 @@ const AnalysisView = (params: IAnalysisView) => {
   } 
 
   return <Card type='inner'>
-    <DangerousElement markup={convertToStyleTag(defaultTo(table?.styles, []))}/>    
     <Table
       title={getTitle}
       className='analysis-table'
@@ -421,9 +437,9 @@ const AnalysisView = (params: IAnalysisView) => {
         <Table.Summary.Row key={ri}>
           {getHeaders().map((header: IHeader, ci: number) => {
             const cell = record[header.title]
-            return <Table.Summary.Cell key={ci} index={ci} colSpan={cell?.colspan} rowSpan={cell?.rowspan} className={cell?.className}>
+            return <Table.Summary.Cell key={ci} index={ci} colSpan={cell?.colspan} rowSpan={cell?.rowspan} className={getCellKindClass(cell)}>
               {isDefined(cell) && cell.value != null
-                ? <span dangerouslySetInnerHTML={{ __html: sanitizeHtml(String(cell.value)) }} />
+                ? <span style={getColorAlertStyle(colorAlerts, cell.alert)} dangerouslySetInnerHTML={{ __html: sanitizeHtml(String(cell.value)) }} />
                 : null}
             </Table.Summary.Cell>
           })}
