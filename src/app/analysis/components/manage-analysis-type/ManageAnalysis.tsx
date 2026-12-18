@@ -11,6 +11,7 @@ import MetricRestrictions from './MetricRestrictions'
 
 interface IProps {
   onFinish?: () => void
+  onPaginateSaved?: (paginate: boolean) => void
 }
 
 const ManageAnalysis = (props: IProps) => {
@@ -55,6 +56,7 @@ const ManageAnalysis = (props: IProps) => {
         paginate,
       }
     })
+    props.onPaginateSaved?.(paginate)
     props.onFinish?.()
   }
 

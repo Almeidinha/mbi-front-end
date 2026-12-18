@@ -10,10 +10,10 @@ import { AddFilterIcon, AddSequenceIcon, AggregationIcon, DecimalPositionsIcon, 
 import { CloseCircleOutlined, EditOutlined, MenuOutlined } from '@ant-design/icons'
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import AnalysisFilter from '../components/filters/Filter'
-import { useAnalysisIndicator, useAnalysisStore } from '@/analysis/store/analysisStore';
+import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { extractPropValue } from '@/lib/helpers/doomHelper'
 import EditFieldComponent from '../components/field/EditField'
-import { IHeader, ITableCell, ITableRow } from '@/lib/types/Analysis'
+      import { IHeader, ITableCell, ITableRow } from '@/lib/types/Analysis'
 import ManageAnalysis from '../components/manage-analysis-type/ManageAnalysis'
 import ViewSequence from '../components/viewSequence/ViewSequence'
 import DecimalPositions from '../components/decimal-positions/DecimalPositions'
@@ -29,7 +29,6 @@ import { useRouter } from 'next/navigation'
 import { handleErrorMessage, getReportLimitHint } from '@/lib/helpers/errorhandling'
 import { isTotalRow } from '@/lib/helpers/table-rows'
 import { getCellKindClass, getColorAlertStyle } from './alert-styles'
-import { resolvePaginate } from './pagination'
 
 interface IAnalysisView {
   indicatorId: number
@@ -53,6 +52,9 @@ const AnalysisView = (params: IAnalysisView) => {
   const router = useRouter()
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(10)
+  // Pagination is analysis-level config, managed in the Analysis Type modal.
+  // It also feeds this query's key, so only a FRESH server value is adopted.
+  const [paginate, setPaginate] = useState(false)
   const queryClient = useQueryClient()
   const [reloading, setReloading] = useState(false)
   const [compactToolbar, setCompactToolbar] = useState(false)
@@ -74,14 +76,13 @@ const AnalysisView = (params: IAnalysisView) => {
     setIndicator
   } = useAnalysisIndicator()
 
-  // Pagination is an analysis-level setting, configured in the Analysis Type modal.
-  const paginate = is(indicator?.paginate)
-
   const {
     analysisResult,
     loadingAnalysisResult,
     reloadAnalysisResult, 
     fetchingAnalysisResult,
+    isStale,
+    isPlaceholderData,
     isError: analysisError,
     error: analysisErrorDetail,
   } = useAnalysisTableQuery({
@@ -105,14 +106,15 @@ const AnalysisView = (params: IAnalysisView) => {
   } = useModalManager()
   
   useEffect(() => {
-    if (isDefined(analysisResult?.indicator)) {
-      const stored = useAnalysisStore.getState().indicator
-      setIndicator({
-        ...analysisResult.indicator,
-        paginate: resolvePaginate(stored, analysisResult.indicator),
-      });
-    }    
-  }, [analysisResult, setIndicator])
+    const response = analysisResult?.indicator
+    if (!isDefined(response)) return
+    setIndicator(response)
+    if (isStale || isPlaceholderData) return
+    // Adopt only a confirmed server value: stale/placeholder data must never
+    // feed the pagination key, or the key and the response oscillate.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPaginate(is(response.paginate))
+  }, [analysisResult, isStale, isPlaceholderData, setIndicator])
 
   const table = analysisResult?.table;
   const hasNumericFields = indicator?.fields?.some(field => field.defaultField === 'S' && field.fieldType === FieldTypes.METRIC);
@@ -124,14 +126,7 @@ const AnalysisView = (params: IAnalysisView) => {
   // which alert sequence matched a cell, the frontend owns the visual style.
   const colorAlerts = indicator?.colorAlerts?.colorAlertList
 
-  const getHeaders = useCallback(() => {
-    const tableHeaders = defaultTo(table?.headers, []);
-    // Only add the Seq column when the sequence is actually displayed; the
-    // backend only emits a sequence cell in that case.
-    return is(indicator?.multidimensional) && is(indicator?.usesSequence)
-      ? [{ title: 'Seq', properties: { className: '', html: '' } }, ...tableHeaders] 
-      : tableHeaders
-  }, [indicator?.multidimensional, indicator?.usesSequence, table?.headers])
+  const getHeaders = useCallback(() => defaultTo(table?.headers, []), [table?.headers])
 
   const columns = useMemo(() => {         
     if (!table) {
@@ -176,7 +171,11 @@ const AnalysisView = (params: IAnalysisView) => {
         key: `${header.title}-${index}`,
         dataIndex: header.title,
         align,
-        width: header.title === "Seq" ? 30 : (field?.columnWidth || undefined),
+        // The Seq column keeps a hard 45px. antd's auto layout stretches every
+        // column proportionally to its width hint, so the other columns only
+        // carry their configured width as a minimum instead of a width.
+        width: header.title === "Seq" ? 45 : undefined,
+        minWidth: header.title === "Seq" ? 45 : (field?.columnWidth || undefined),
         render: (cell: ITableCell) => isDefined(cell)
           ? <div
               className={getCellKindClass(cell, is(indicator?.multidimensional))}
@@ -270,7 +269,7 @@ const AnalysisView = (params: IAnalysisView) => {
   const handleAnalysisTypeChange = () => {
     openModal(
       <div style={{height: '20px'}}/>,
-      <ManageAnalysis onFinish={closeModal} />
+      <ManageAnalysis onFinish={closeModal} onPaginateSaved={setPaginate} />
     )
   }
 

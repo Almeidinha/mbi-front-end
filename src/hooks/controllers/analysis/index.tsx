@@ -157,10 +157,13 @@ export const useBIIndSummaryQuery = () => {
 
 export const useAnalysisTableQuery = (props: {analysisId?: number, page?: number, size?: number}) => {
 
-  const { isLoading: loadingAnalysisResult, isError, error, data: analysisResult, refetch: reloadAnalysisResult, isFetching: fetchingAnalysisResult} = useQuery({
+  const { isLoading: loadingAnalysisResult, isError, error, data: analysisResult, refetch: reloadAnalysisResult, isFetching: fetchingAnalysisResult, isStale, isPlaceholderData } = useQuery({
     queryKey: [QueryKeys.Keys.FETCH_ANALYSIS_TABLE, props.analysisId, props.page, props.size],
     queryFn: () => getAnalysisTableFn(props.analysisId!, props.page, props.size),
     enabled: isDefined(props.analysisId),
+    // The table is invalidated by edits elsewhere (ERD, modals); the global
+    // default is refetchOnMount:false, which would leave this page stale.
+    refetchOnMount: true,
     // Keep the previous page visible while the next loads (spinner in body only).
     placeholderData: keepPreviousData,
   });
@@ -172,6 +175,8 @@ export const useAnalysisTableQuery = (props: {analysisId?: number, page?: number
     reloadAnalysisResult,
     fetchingAnalysisResult,
     loadingAnalysisResult,
+    isStale,
+    isPlaceholderData,
   }
 
 }
