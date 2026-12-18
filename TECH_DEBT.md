@@ -90,20 +90,57 @@ Analysis view.
 
 **Where:** `AnalysisServiceImpl` (`tableCache`).
 
-**Problem:** The computed table is cached in a `ConcurrentHashMap` keyed by
-`(indicatorId, editSequence)` with a TTL, local to one JVM instance.
+**Problem:** The computed table is cached in a `ConcurrentHashMap` keyed only
+by `indicatorId` (validated against `editSequence`) with a 5-minute TTL and a
+32-entry cap, local to one JVM instance. It is shared by every user of that
+instance, and the key contains no user/permission fingerprint.
 
 **Impact:** Doesn't share across instances; memory grows with distinct analyses
-(bounded by TTL/size).
+(bounded by TTL/size). If per-user/group restrictions can change the generated
+rows for the same analysis, one user's table could be served to another - the
+key should include a permission fingerprint before this cache is relied on
+more.
 
 **Proposed fix:** Move to a shared cache (Redis) with explicit eviction on
-analysis/filter/field mutations if deployed multi-instance.
+analysis/filter/field mutations if deployed multi-instance; include the
+relevant permission fingerprint in the key.
 
 **Effort/risk:** Medium (infra).
 
 ---
 
-## 6. React Query defaults & invalidation conventions
+## 6. Layout-only changes re-execute the whole analysis
+
+**Where:** `AnalysisServiceImpl` (`tableCache`), `ReportExecutor`,
+`BIAnalysisFieldServiceImpl`.
+
+**Problem:** The cache stores only the rendered table JSON, so anything that
+changes the layout (view sequence, field order) invalidates the report and
+re-runs SQL + cube. Width/alignment and pagination are already cache-preserving
+(they are not embedded in the payload, or are applied after the cache read),
+but the remaining layout changes are not.
+
+**Impact:** Slow feedback on trivial reorderings - a single reorder re-runs the
+full query and cube processing (measured: ~28s for an 18k-row analysis vs
+~0.1s from cache).
+
+**Proposed fix:** Cache the raw row buffer (e.g. a `CachedRowSet` captured
+while streaming) alongside the rendered JSON, mark the entry "layout dirty" on
+layout-only field changes, and re-render the cube from the buffer without SQL;
+fall back to a full re-run when the buffer was not kept. Do NOT patch the
+rendered JSON directly (column permutation / row re-sorting) - it duplicates
+layout logic and is fragile with the multidimensional hierarchy's
+colspans/rowspans.
+
+**Risks:** memory (rows + JSON per entry; needs a size cap), replay fidelity
+(column metadata, budget checks on replay), atomic replacement of the entry,
+and the cache-key concerns from item 5.
+
+**Effort/risk:** Medium-large.
+
+---
+
+## 7. React Query defaults & invalidation conventions
 
 **Where:** `src/app/providers.tsx`, various `hooks/controllers/*`.
 
@@ -122,7 +159,7 @@ filters). Document the convention.
 
 ---
 
-## 7. Test coverage gaps
+## 8. Test coverage gaps
 
 **Where:** whole app.
 
@@ -142,7 +179,7 @@ backend integration tests for the new endpoints.
 
 ---
 
-## 8. Wire `FieldDTO` / `BIAnalysisFieldDTO` still large
+## 9. Wire `FieldDTO` / `BIAnalysisFieldDTO` still large
 
 **Where:** `src/lib/types/Field.ts`, `src/lib/types/Filter.ts`.
 

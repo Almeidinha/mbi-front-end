@@ -43,6 +43,15 @@ export const putAnalysisFn = async (analysis: Partial<AnalysisInput>) => {
   return response.data;
 };
 
+/**
+ * Partial update for analysis-level settings that do not change the generated
+ * table (e.g. pagination): the backend keeps its cached report.
+ */
+export const patchAnalysisFn = async (id: number, patch: { paginate?: boolean }) => {
+  const response = await AxiosClient.patch<IAnalysisResult['indicator']>(`/analysis/${id}`, patch)
+  return response.data;
+};
+
 export const getAnalysisTableFn = async (analysisId: number, page?: number, size?: number, refresh?: boolean) => {
   const params = {
     ...(page != null && size != null ? { page, size } : {}),

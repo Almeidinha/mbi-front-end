@@ -53,8 +53,11 @@ const AnalysisView = (params: IAnalysisView) => {
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   // Pagination is analysis-level config, managed in the Analysis Type modal.
-  // It also feeds this query's key, so only a FRESH server value is adopted.
+  // It also feeds this query's key, so only a FRESH server value is adopted,
+  // and a locally saved value wins until a response confirms it (a table
+  // request can be in flight while the save is still being committed).
   const [paginate, setPaginate] = useState(false)
+  const [paginateOverride, setPaginateOverride] = useState<boolean>()
   const queryClient = useQueryClient()
   const [reloading, setReloading] = useState(false)
   const [compactToolbar, setCompactToolbar] = useState(false)
@@ -111,10 +114,14 @@ const AnalysisView = (params: IAnalysisView) => {
     setIndicator(response)
     if (isStale || isPlaceholderData) return
     // Adopt only a confirmed server value: stale/placeholder data must never
-    // feed the pagination key, or the key and the response oscillate.
+    // feed the pagination key, or the key and the response oscillate. While a
+    // local save is unconfirmed, keep it.
+    const serverPaginate = is(response.paginate)
+    if (paginateOverride != null && serverPaginate !== paginateOverride) return
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPaginate(is(response.paginate))
-  }, [analysisResult, isStale, isPlaceholderData, setIndicator])
+    setPaginate(serverPaginate)
+    setPaginateOverride(undefined)
+  }, [analysisResult, isStale, isPlaceholderData, setIndicator, paginateOverride])
 
   const table = analysisResult?.table;
   const hasNumericFields = indicator?.fields?.some(field => field.defaultField === 'S' && field.fieldType === FieldTypes.METRIC);
@@ -141,9 +148,24 @@ const AnalysisView = (params: IAnalysisView) => {
           <Typography.Text type='secondary'>Edit Field Properties</Typography.Text>,
           <EditFieldComponent 
             fieldId={fieldId} 
-            onFinish={() => {
-              closeModal() 
-              reloadAnalysisResult()
+            onFinish={(result) => {
+              closeModal()
+              if (result?.visualOnly && indicator) {
+                // Width/alignment are presentation-only: update the store
+                // instead of re-fetching the whole table.
+                setIndicator({
+                  ...indicator,
+                  fields: indicator.fields.map((f) => f.fieldId === Number(fieldId)
+                    ? {
+                        ...f,
+                        columnWidth: (result.columnWidth ?? 0) as number,
+                        columnAlignment: result.columnAlignment ?? f.columnAlignment,
+                      }
+                    : f),
+                })
+              } else {
+                reloadAnalysisResult()
+              }
             }} 
             onCancel={closeModal}/>
         )
@@ -192,7 +214,7 @@ const AnalysisView = (params: IAnalysisView) => {
         }
       }
     })
-  }, [getHeaders, indicator?.fields, indicator?.multidimensional, reloadAnalysisResult, table, openModal, closeModal, colorAlerts])
+  }, [getHeaders, indicator, reloadAnalysisResult, table, openModal, closeModal, colorAlerts, setIndicator])
 
   const { data, totalRows } = useMemo(() => {
     const headers = getHeaders()
@@ -269,7 +291,7 @@ const AnalysisView = (params: IAnalysisView) => {
   const handleAnalysisTypeChange = () => {
     openModal(
       <div style={{height: '20px'}}/>,
-      <ManageAnalysis onFinish={closeModal} onPaginateSaved={setPaginate} />
+      <ManageAnalysis onFinish={closeModal} onPaginateSaved={(value) => { setPaginate(value); setPaginateOverride(value) }} />
     )
   }
 

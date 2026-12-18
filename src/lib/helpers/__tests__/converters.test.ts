@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { FieldDTO, buildFieldDTO } from '@/lib/types/Field';
-import { convertToBIAnalysisFieldDTO, convertToBIAnalysisFieldPatchDTO, convertToFieldDTO } from '@/lib/helpers/converters';
+import { convertToBIAnalysisFieldDTO, convertToBIAnalysisFieldPatchDTO, convertToFieldDTO, fieldLayoutSignature, isVisualOnlyFieldPatch } from '@/lib/helpers/converters';
+import { toFieldViews } from '@/lib/types/Field';
 
 const makeDto = (overrides: Partial<FieldDTO> = {}): FieldDTO =>
   ({ ...buildFieldDTO({ fieldId: 1, indicatorId: 10 }), ...overrides } as FieldDTO);
@@ -90,8 +91,38 @@ describe('convertToBIAnalysisFieldPatchDTO', () => {
   });
 });
 
-describe('convertToFieldDTO', () => {
-  it('maps the BIAnalysisFieldDTO back to FieldDTO', () => {
+describe('fieldLayoutSignature', () => {
+  it('is stable regardless of field order', () => {
+    const a = { fieldId: 1, displayLocation: 2, defaultField: 'S', visualizationSequence: 1 };
+    const b = { fieldId: 2, displayLocation: 1, defaultField: 'S', visualizationSequence: 2 };
+    expect(fieldLayoutSignature([a, b])).toBe(fieldLayoutSignature([b, a]));
+  });
+
+  it('changes when placement, visibility or order changes', () => {
+    const base = { fieldId: 1, displayLocation: 2, defaultField: 'S', visualizationSequence: 1 };
+    expect(fieldLayoutSignature([base])).not.toBe(fieldLayoutSignature([{ ...base, displayLocation: 1 }]));
+    expect(fieldLayoutSignature([base])).not.toBe(fieldLayoutSignature([{ ...base, defaultField: 'N' }]));
+    expect(fieldLayoutSignature([base])).not.toBe(fieldLayoutSignature([{ ...base, visualizationSequence: 2 }]));
+  });
+});
+
+describe('isVisualOnlyFieldPatch', () => {
+  const original = { ...toFieldViews([makeDto({ fieldId: 1, indicatorId: 2, title: 'Sales', dateMask: 'dd/MM/yyyy', delegateOrder: 5 })])[0] };
+
+  it('is visual only when just width/alignment change', () => {
+    expect(isVisualOnlyFieldPatch(original, { columnWidth: 200, columnAlignment: 'C' })).toBe(true);
+  });
+
+  it('is not visual only when structural properties change', () => {
+    expect(isVisualOnlyFieldPatch(original, { title: 'Renamed' })).toBe(false);
+    expect(isVisualOnlyFieldPatch(original, { fieldType: 'M' })).toBe(false);
+    expect(isVisualOnlyFieldPatch(original, { defaultField: 'S' })).toBe(false);
+    expect(isVisualOnlyFieldPatch(original, { dateMask: '' })).toBe(false);
+    expect(isVisualOnlyFieldPatch(original, { delegateOrder: 9 })).toBe(false);
+  });
+});
+
+describe('convertToFieldDTO', () => {  it('maps the BIAnalysisFieldDTO back to FieldDTO', () => {
     const dto = makeDto({ fieldId: 8, indicatorId: 3, drillDownSequence: 1, orderDirection: 'ASC', sumLine: true });
     const bi = convertToBIAnalysisFieldDTO(dto);
     const back = convertToFieldDTO(bi);

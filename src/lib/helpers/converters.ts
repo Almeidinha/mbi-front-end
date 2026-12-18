@@ -98,6 +98,39 @@ export const convertToBIAnalysisFieldPatchDTO = (
   return patch
 }
 
+/**
+ * Layout fingerprint of a field list (id, placement, visibility and order).
+ * Used to decide whether the Analysis Type modal actually changed the fields.
+ */
+export const fieldLayoutSignature = (
+  fields?: { fieldId?: number; displayLocation?: number; defaultField?: string; visualizationSequence?: number }[]
+): string =>
+  (fields ?? [])
+    .map((f) => `${f.fieldId}:${f.displayLocation}:${f.defaultField}:${f.visualizationSequence}`)
+    .sort()
+    .join('|')
+
+/**
+ * True when a field edit only touches presentation properties (width and
+ * alignment), which do not change the generated table and therefore do not
+ * need to invalidate the cached report.
+ */
+export const isVisualOnlyFieldPatch = (original: FieldView, changes: Partial<FieldView>): boolean => {
+  const title = changes.title ?? original.title
+  const fieldType = changes.fieldType ?? original.fieldType
+  const dataType = changes.dataType ?? original.dataType
+  const defaultField = changes.defaultField ?? original.defaultField
+  const dateMask = changes.dateMask
+  const delegateOrder = changes.delegateOrder
+
+  return title === original.title
+    && fieldType === original.fieldType
+    && dataType === original.dataType
+    && defaultField === original.defaultField
+    && (dateMask == null || dateMask === (original.dateMask ?? ''))
+    && (delegateOrder == null || delegateOrder === original.delegateOrder)
+}
+
 export const convertToFieldDTO = (field: BIAnalysisFieldDTO): FieldDTO => {
   return {
       fieldId: field.id.fieldId,

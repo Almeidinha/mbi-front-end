@@ -8,13 +8,13 @@ import { FieldView, toFieldViews } from '@/lib/types/Field'
 import { is, isNil } from '@/lib/helpers/safe-navigation'
 import { SaveOutlined } from '@ant-design/icons'
 import { useFieldsMutation } from '@/hooks/controllers/fields'
-import { convertToBIAnalysisFieldPatchDTO } from '@/lib/helpers/converters'
+import { convertToBIAnalysisFieldPatchDTO, isVisualOnlyFieldPatch } from '@/lib/helpers/converters'
 import fieldTypes from '@/ERDEngine/config/filed_typs'
 import { defaultTo } from 'lodash'
 
 interface IProps {
   fieldId: string
-  onFinish?: () => void
+  onFinish?: (result?: { visualOnly: boolean; columnWidth: number | null; columnAlignment?: string }) => void
   onCancel?: () => void
 }
 
@@ -71,9 +71,15 @@ const EditFieldComponent = (props: IProps) => {
   const handleFormSubmit = () => {    
     form.validateFields().then(formFields => {
       const typeChanges = handleFieldTypeChange(formFields)
+      const changes = {...formFields, ...typeChanges}
+      const visualOnly = isVisualOnlyFieldPatch(field, changes)
       patchField({
-        patch: convertToBIAnalysisFieldPatchDTO(field, {...formFields, ...typeChanges}),
-        onSuccess: () => props.onFinish?.()
+        patch: convertToBIAnalysisFieldPatchDTO(field, changes),
+        onSuccess: () => props.onFinish?.({
+          visualOnly,
+          columnWidth: formFields.columnWidth ?? null,
+          columnAlignment: formFields.columnAlignment,
+        })
       })
     })
   }

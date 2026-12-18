@@ -5,6 +5,7 @@ import MultiDimensionalAnalysisTransfer from './MultiDimensionalAnalysisTransfer
 import DefaultAnalysisTransfer from './DefaultAnalysisTransfer'
 import { is, isNil } from '@/lib/helpers/safe-navigation'
 import { FieldView, buildFieldDTO } from '@/lib/types/Field'
+import { fieldLayoutSignature } from '@/lib/helpers/converters'
 import { useAnalysisMutation } from '@/hooks/controllers/analysis'
 import { CloseCircleOutlined } from '@ant-design/icons'
 import MetricRestrictions from './MetricRestrictions'
@@ -23,6 +24,7 @@ const ManageAnalysis = (props: IProps) => {
 
   const {
     editAnalysis,
+    patchAnalysis,
     isEditingAnalysis
   } = useAnalysisMutation()
 
@@ -42,21 +44,30 @@ const ManageAnalysis = (props: IProps) => {
 
   const handleOkClick = (fields: FieldView[]) => {
     const fieldDTOs = fields.map(buildFieldDTO)
+    const tableType = multidimensional ? 2 : 1
+    const fieldsChanged = fieldLayoutSignature(fieldDTOs) !== fieldLayoutSignature(indicator.fields)
+
     setIndicator({
       ...indicator,
-      tableType: multidimensional ? 2 : 1,
+      tableType,
       paginate,
-      fields: fieldDTOs
-    })
-    editAnalysis({
-      analysis: {
-        code: indicator.code,
-        fields: fieldDTOs,
-        tableType: multidimensional ? 2 : 1,
-        paginate,
-      }
+      fields: fieldsChanged ? fieldDTOs : indicator.fields,
     })
     props.onPaginateSaved?.(paginate)
+
+    if (fieldsChanged || tableType !== indicator.tableType) {
+      editAnalysis({
+        analysis: {
+          code: indicator.code,
+          fields: fieldDTOs,
+          tableType,
+          paginate,
+        }
+      })
+    } else {
+      // Only analysis-level settings changed: keep the cached report.
+      patchAnalysis({ code: indicator.code!, paginate })
+    }
     props.onFinish?.()
   }
 

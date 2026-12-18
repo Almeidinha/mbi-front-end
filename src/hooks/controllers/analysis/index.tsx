@@ -1,6 +1,6 @@
 import * as QueryKeys from "@/lib/types/QueryKeys";
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
-import { addAnalysisFn, addSequenceFn, deleteAnalysisFn, getAnalysisByIdFn, getAnalysisDtoListFn, getAnalysisTableFn, getIndicatorListDescription, putAnalysisFn, validateAnalysisFn } from "./query";
+import { addAnalysisFn, addSequenceFn, deleteAnalysisFn, getAnalysisByIdFn, getAnalysisDtoListFn, getAnalysisTableFn, getIndicatorListDescription, patchAnalysisFn, putAnalysisFn, validateAnalysisFn } from "./query";
 import { isDefined } from "@/lib/helpers/safe-navigation";
 import { AnalysisInput } from "@/wizard/types";
 import { handleErrorMessage } from "@/lib/helpers/errorhandling";
@@ -46,6 +46,21 @@ export const useAnalysisMutation = () => {
     },
   });
 
+  const { mutate: patchAnalysis, isPending: isPatchingAnalysis } = useMutation({
+    mutationKey: [QueryKeys.Keys.PUT_ANALYSIS],
+    mutationFn: (variables: {code: number, paginate: boolean, onSuccess?: () => void}) =>
+      patchAnalysisFn(variables.code, { paginate: variables.paginate }),
+    onSuccess: async (_, variables) => {
+      // Deliberately NOT invalidating the table: the backend serves it from
+      // its cache because this change does not affect the report.
+      await queryClient.invalidateQueries({queryKey: [QueryKeys.Keys.FETCH_ANALYSIS, variables.code]});
+      variables.onSuccess?.();
+    },
+    onError: (error) => {
+      showError(notification, error);
+    },
+  });
+
   const { mutate: deleteAnalysis, isPending: isDeletingAnalysis } = useMutation({
     mutationKey: [QueryKeys.Keys.DELETE_ANALYSIS],
     mutationFn: (variables: {analysisId: number}) => deleteAnalysisFn(variables.analysisId),
@@ -73,6 +88,8 @@ export const useAnalysisMutation = () => {
   return {
     editAnalysis,
     isEditingAnalysis,
+    patchAnalysis,
+    isPatchingAnalysis,
     indicatorCreated,
     updatedIndicator,
     indicatorUpdated,
