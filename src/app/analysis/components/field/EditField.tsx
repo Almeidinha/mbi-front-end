@@ -1,16 +1,15 @@
 import enumToOptions from '@/lib/helpers/enumToOptions'
 import { FieldColumnAlignment, FieldDataTypes, FieldDefaultValues, FieldTypes } from '@/lib/types/Filter'
-import { Button, Card, Form, Input, InputNumber, Select, Space, Typography } from 'antd'
+import { Button, Col, Form, Input, InputNumber, Row, Select, Space, Typography } from 'antd'
 import { useForm } from 'antd/es/form/Form'
-import React from 'react'
+import React, { useMemo } from 'react'
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { FieldView, toFieldViews } from '@/lib/types/Field'
 import { is, isNil } from '@/lib/helpers/safe-navigation'
 import { SaveOutlined } from '@ant-design/icons'
 import { useFieldsMutation } from '@/hooks/controllers/fields'
 import { convertToBIAnalysisFieldPatchDTO, isVisualOnlyFieldPatch } from '@/lib/helpers/converters'
-import fieldTypes from '@/ERDEngine/config/filed_typs'
-import { defaultTo } from 'lodash'
+import ModalShell from '@/components/custom/modal-shell/ModalShell'
 
 interface IProps {
   fieldId: string
@@ -31,17 +30,20 @@ const EditFieldComponent = (props: IProps) => {
     isPatchingField,
   } = useFieldsMutation()
 
-  const field: FieldView | undefined = toFieldViews(indicator?.fields).find((field) => field.fieldId === Number(props.fieldId))
+  const dataType = Form.useWatch('dataType', form)
+
+  const field: FieldView | undefined = useMemo(
+    () => toFieldViews(indicator?.fields).find((field) => field.fieldId === Number(props.fieldId)),
+    [indicator?.fields, props.fieldId]
+  )
 
   if (isNil(field)) {
     return <Typography.Text type="warning">Could not find Field with ID {props.fieldId}</Typography.Text>
   }
 
   const getDrillDownNextSequence = () => {
-    const fields = defaultTo(indicator?.fields, [])
-    return fields.reduce(
-      (highestOrder, currentItem) =>  Math.max(highestOrder, currentItem.drillDownSequence), fields[0].drillDownSequence
-    )
+    const fields = indicator?.fields ?? []
+    return fields.reduce((highestOrder, currentItem) => Math.max(highestOrder, currentItem.drillDownSequence), 0)
   }
 
   const handleFieldTypeChange = (formField: FieldView): Partial<FieldView> => {
@@ -62,24 +64,22 @@ const EditFieldComponent = (props: IProps) => {
     fieldType: field.fieldType,
     dataType: field.dataType,
     defaultField: field.defaultField,
-    columnWidth: field.columnWidth,
+    columnWidth: field.columnWidth || undefined,
     columnAlignment: field.columnAlignment,
     dateMask: field.dateMask,
     delegateOrder: field.delegateOrder,
   }
 
-  const handleFormSubmit = () => {    
-    form.validateFields().then(formFields => {
-      const typeChanges = handleFieldTypeChange(formFields)
-      const changes = {...formFields, ...typeChanges}
-      const visualOnly = isVisualOnlyFieldPatch(field, changes)
-      patchField({
-        patch: convertToBIAnalysisFieldPatchDTO(field, changes),
-        onSuccess: () => props.onFinish?.({
-          visualOnly,
-          columnWidth: formFields.columnWidth ?? null,
-          columnAlignment: formFields.columnAlignment,
-        })
+  const handleFormSubmit = (formFields: FieldView) => {
+    const typeChanges = handleFieldTypeChange(formFields)
+    const changes = {...formFields, ...typeChanges}
+    const visualOnly = isVisualOnlyFieldPatch(field, changes)
+    patchField({
+      patch: convertToBIAnalysisFieldPatchDTO(field, changes),
+      onSuccess: () => props.onFinish?.({
+        visualOnly,
+        columnWidth: formFields.columnWidth ?? null,
+        columnAlignment: formFields.columnAlignment,
       })
     })
   }
@@ -94,102 +94,95 @@ const EditFieldComponent = (props: IProps) => {
 
   const handleTypeChange = (value: string) => {
     if (value !== 'N') {
-      form.setFieldsValue({fieldType: 'D'})
+      form.setFieldsValue({ fieldType: FieldTypes.DIMENSION })
     }
   }
 
-  return <Card type='inner'>    
+  return <ModalShell
+    title='Edit field properties'
+    footer={<Space>
+      <Button onClick={props.onCancel}>Cancel</Button>
+      <Button
+        type="primary"
+        loading={isPatchingField}
+        icon={<SaveOutlined />}
+        htmlType="submit"
+        form="edit-field-form"
+      >
+        Ok
+      </Button>
+    </Space>}
+  >
     <Form
-      form = {form}
+      id="edit-field-form"
+      form={form}
       preserve={false}
-      name = "EditFieldForm"
+      name="EditFieldForm"
       autoComplete="off"
       onFinish={handleFormSubmit}
       initialValues={initialValues}
-      labelCol={{ span: 10 }}
-      wrapperCol={{ span: 14 }}
+      labelCol={{ span: 9 }}
+      wrapperCol={{ span: 15 }}
     >
-      <Form.Item 
-        label="Título"
-        name="title"
-        labelAlign="start"
-        rules={[{ required: true, message: 'Digite um título' }]}
-      >
-        <Input type="text" allowClear />          
-      </Form.Item>
-      <Form.Item dependencies={['dataType']} noStyle>
-      {({getFieldValue}) => (
-        <Form.Item 
-          label="Tipo do Campo"
-          name="fieldType"
-          labelAlign="start"
-        >
-          <Select options={enumToOptions(FieldTypes)} disabled={getFieldValue('dataType') !== 'N' } />
-        </Form.Item>
-      )}
-      </Form.Item>
-      <Form.Item 
-        label="Tipo Dado"
-        name="dataType"
-        labelAlign="start"
-      >
-        <Select options={enumToOptions(FieldDataTypes)} onChange={handleTypeChange} />
-      </Form.Item>
-      <Form.Item 
-        label="Mostrar"
-        name="defaultField"
-        labelAlign="start"
-      >
-        <Select options={enumToOptions(FieldDefaultValues)} />
-      </Form.Item>
-      <Form.Item 
-        label="Largura Coluna"
-        name="columnWidth"
-        labelAlign="start"
-      >
-        <InputNumber min={1} max={1000} placeholder="Auto" style={{ width: '100%' }} />
-      </Form.Item>
-      <Form.Item 
-        label="Alinhamento Coluna"
-        name="columnAlignment"
-        labelAlign="start"
-      >
-        <Select options={enumToOptions(FieldColumnAlignment)} />
-      </Form.Item>
-      <Form.Item 
-        label="Mascara Data"
-        name="dateMask"
-        labelAlign="start"
-        >
-          <Input type="text" allowClear />
-      </Form.Item>
-      {
-        is(indicator?.multidimensional) ? (
-        <Form.Item 
-          label="Aggregate and Order by"
-          name="delegateOrder"
-          labelAlign="start"
-        >
-          <Select options={getDelegateOrderFields()} placeholder="Sem configuraçao" allowClear />
-        </Form.Item>
-        ) : null
-      }
-      <Form.Item wrapperCol={{ offset: 16 }}>
-        <Space orientation='horizontal'>
-          <Button type='default' onClick={props.onCancel}>Cancel</Button>   
-          <Button
-            type="primary"
-            loading={isPatchingField}
-            icon={<SaveOutlined />}
-            htmlType="submit"
+      <Row gutter={12}>
+        <Col span={12}>
+          <Form.Item
+            label="Title"
+            name="title"
+            rules={[{ required: true, message: 'Enter a title' }]}
           >
-            Ok
-          </Button>
-        </Space>
-      </Form.Item>
+            <Input type="text" allowClear />
+          </Form.Item>
+        </Col>
+        <Col span={12}>
+          <Form.Item label="Show" name="defaultField">
+            <Select options={enumToOptions(FieldDefaultValues)} />
+          </Form.Item>
+        </Col>
+      </Row>
+
+      <Row gutter={12}>
+        <Col span={12}>
+          <Form.Item label="Data type" name="dataType">
+            <Select options={enumToOptions(FieldDataTypes)} onChange={handleTypeChange} />
+          </Form.Item>
+        </Col>
+        <Col span={12}>
+          <Form.Item
+            label="Field type"
+            name="fieldType"
+            extra={dataType !== 'N' ? 'Only numeric fields can be metrics.' : undefined}
+          >
+            <Select options={enumToOptions(FieldTypes)} disabled={dataType !== 'N'} />
+          </Form.Item>
+        </Col>
+      </Row>
+
+      <Row gutter={12}>
+        <Col span={12}>
+          <Form.Item label="Column width" name="columnWidth">
+            <InputNumber min={1} max={1000} placeholder="Auto" style={{ width: '100%' }} />
+          </Form.Item>
+        </Col>
+        <Col span={12}>
+          <Form.Item label="Column alignment" name="columnAlignment">
+            <Select options={enumToOptions(FieldColumnAlignment)} />
+          </Form.Item>
+        </Col>
+      </Row>
+
+      {dataType === 'D' && <Form.Item label="Date mask" name="dateMask">
+        <Input type="text" allowClear placeholder="e.g. dd/MM/yyyy" />
+      </Form.Item>}
+
+      {is(indicator?.multidimensional) && <Form.Item
+        label="Aggregate and order by"
+        name="delegateOrder"
+      >
+        <Select options={getDelegateOrderFields()} placeholder="No configuration" allowClear />
+      </Form.Item>}
     </Form>
-    
-  </Card>
+  </ModalShell>
 }
 
 export default EditFieldComponent

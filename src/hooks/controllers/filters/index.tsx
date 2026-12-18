@@ -1,6 +1,6 @@
 import * as QueryKeys from "@/lib/types/QueryKeys";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { buildFilters, getAnalysisFilterFromDto, getAnalysisFilters, removeFilter, updateFilter } from "./query";
+import { buildFilters, getAnalysisFilterFromDto, getAnalysisFilters, getFieldValuesFn, removeFilter, updateFilter } from "./query";
 import { IndicatorDTO } from "@/lib/types/Analysis";
 import { isDefined } from "@/lib/helpers/safe-navigation";
 import { FilterBuilderInput, FiltersDTO } from "@/lib/types/Filter";
@@ -24,6 +24,22 @@ export const useIndFiltersQuery = (props: {indicatorId: number}) => {
     inFiltersError,
   };
 
+}
+
+/** Distinct values of a field, used to suggest filter values. */
+export const useFieldValuesQuery = (props: { indicatorId?: number; fieldId?: number; search?: string }) => {
+
+  const { data: fieldValues, isLoading: loadingFieldValues } = useQuery({
+    queryKey: [QueryKeys.Keys.FETCH_FIELD_VALUES, props.indicatorId, props.fieldId, props.search],
+    queryFn: () => getFieldValuesFn(props.indicatorId!, props.fieldId!, props.search),
+    enabled: isDefined(props.indicatorId) && isDefined(props.fieldId),
+    staleTime: 60_000,
+  });
+
+  return {
+    fieldValues,
+    loadingFieldValues,
+  };
 }
 
 export const useIndFiltersMutation = () => {

@@ -146,7 +146,7 @@ const AnalysisView = (params: IAnalysisView) => {
       
       if (isDefined(fieldId)) {
         openModal(
-          <Typography.Text type='secondary'>Edit Field Properties</Typography.Text>,
+          <div style={{height: '20px'}}/>,
           <EditFieldComponent 
             fieldId={fieldId} 
             onFinish={(result) => {
@@ -266,7 +266,7 @@ const AnalysisView = (params: IAnalysisView) => {
 
   const handleFilterClick = () => {
     openModal(
-      <Typography.Text type='secondary'>Add Filter</Typography.Text>,
+      <div style={{height: '20px'}}/>,
       <AnalysisFilter indicatorId={indicatorId} onFinish={closeModal} />
     )
   }

@@ -130,9 +130,26 @@ export interface BIAnalysisFieldPatchDTO {
 }
 
 export interface FiltersDTO {
+  version?: number;
   dimensionFilter: DimensionFilterDTO;
   metricFilters: MetricFiltersDTO;
   metricSqlFilter: MetricSqlFiltersDTO;
+  filtersFunction?: FiltersFunctionDTO;
+}
+
+/** Sequence (ranking) and accumulated filters applied to calculated values. */
+export interface FiltersFunctionDTO {
+  filters: FilterFunctionDTO[];
+}
+
+export interface FilterFunctionDTO {
+  operator?: OperatorDTO;
+  value?: string;
+  /** 1 = sequence filter, 2 = accumulated filter. */
+  type: number;
+  field?: FieldDTO;
+  amount?: number;
+  ranking?: boolean;
 }
 
 

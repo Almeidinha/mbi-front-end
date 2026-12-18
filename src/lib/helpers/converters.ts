@@ -86,7 +86,7 @@ export const convertToBIAnalysisFieldPatchDTO = (
     columnWidth: merged.columnWidth ?? null,
     columnAlignment: merged.columnAlignment,
     dateMask: merged.dateMask,
-    delegateOrder: merged.delegateOrder ?? undefined,
+    delegateOrder: merged.delegateOrder ?? 0,
   }
 
   // Changing the field type adjusts its drill-down role/sequence.

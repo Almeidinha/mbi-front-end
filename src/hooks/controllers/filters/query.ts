@@ -7,6 +7,13 @@ export const getAnalysisFilters = async (indicatorId: number) => {
   return response.data;
 };
 
+export const getFieldValuesFn = async (indicatorId: number, fieldId: number, search?: string) => {
+  const response = await AxiosClient.get<string[]>(`/analysis/${indicatorId}/field/${fieldId}/values`, {
+    params: { ...(search?.trim() ? { search: search.trim() } : {}) },
+  });
+  return response.data;
+};
+
 export const getAnalysisFilterFromDto = async (dto: IndicatorDTO) => {
   const response = await AxiosClient.post<FiltersDTO>(`/filters/${dto.code}`, dto)
   return response.data;

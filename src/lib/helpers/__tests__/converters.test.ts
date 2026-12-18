@@ -69,7 +69,7 @@ describe('convertToBIAnalysisFieldPatchDTO', () => {
       columnWidth: 80,
       columnAlignment: 'E',
       dateMask: 'dd/MM/yyyy',
-      delegateOrder: undefined,
+      delegateOrder: 0,
     });
   });
 
