@@ -15,8 +15,7 @@
 }
 
 .analysis-table .ant-table-container {
-  border-inline-start-color: #f0f0f0!important;
-  border-top-color: #f0f0f0!important;
+  border: 1px solid #f0f0f0;
 }
 
 .analysis-table .ant-table-thead > tr > th {
