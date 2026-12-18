@@ -1,5 +1,5 @@
-import { Button, Card, Col, Divider, Modal, Row, Space, Table, Typography } from 'antd'
-import React, { useState } from 'react'
+import { Button, Col, Divider, Modal, Row, Space, Table, Typography } from 'antd'
+import React, { ReactNode, useMemo, useState } from 'react'
 
 import { ExclamationCircleOutlined, MenuOutlined, StepBackwardOutlined, StepForwardOutlined } from '@ant-design/icons'
 import { FieldView, cloneFieldsAsViews } from '@/lib/types/Field';
@@ -12,6 +12,8 @@ import { CubeStackIcon, SetSquareIcon } from '@/lib/icons/customIcons';
 import ActionButtons from './ActionButtons';
 import { isDefined, isNil } from '@/lib/helpers/safe-navigation';
 import { mapOrder } from '@/lib/helpers/arrays';
+import { toggleSelection } from './selection'
+import ModalShell from '@/components/custom/modal-shell/ModalShell'
 import './manage-analysis.type.css'
 
 const tableProps = {
@@ -22,11 +24,15 @@ const tableProps = {
 };
 
 interface DefaultAnalysisTransferProps {
+  title?: string
+  headerExtra?: ReactNode
   onTypeChange?: () => void
   onMetricClick: () => void
   onOk?: (fields: FieldView[]) => void
   onCancel?: () => void
 }
+
+const ICON_COLOR = '#1677ff'
 
 const sourceColumns: ColumnsType<FieldView> = [
   {
@@ -50,10 +56,10 @@ const destineColumns: ColumnsType<FieldView> = [
     dataIndex: 'name',
     render: (text, record) => record.fieldType === FieldTypes.DIMENSION 
       ? <Space orientation='horizontal' size={4}>
-          <CubeStackIcon style={{color:'#3377cc'}}/><Typography.Text type={record.defaultField === 'T' ? 'danger': undefined}>{text}</Typography.Text>
+          <CubeStackIcon style={{color: ICON_COLOR}}/><Typography.Text type={record.defaultField === 'T' ? 'danger': undefined}>{text}</Typography.Text>
         </Space> 
       : <Space orientation='horizontal' size={4}>
-          <SetSquareIcon style={{color:'#3377cc'}}/><Typography.Text type={record.defaultField === 'T' ? 'danger': undefined}>{text}</Typography.Text>
+          <SetSquareIcon style={{color: ICON_COLOR}}/><Typography.Text type={record.defaultField === 'T' ? 'danger': undefined}>{text}</Typography.Text>
         </Space>
   },
 ]
@@ -82,6 +88,18 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
     }
   }
 
+  const dimensionFields = useMemo(() => (fields ?? [])
+    .filter((field) => field.defaultField === 'N' && field.fieldType === FieldTypes.DIMENSION && field.fieldId !== undefined)
+    .map((field) => ({...field, key: field.fieldId})), [fields])
+
+  const metricFields = useMemo(() => (fields ?? [])
+    .filter((field) => field.defaultField === 'N' && field.fieldType === FieldTypes.METRIC && field.fieldId !== undefined)
+    .map((field) => ({...field, key: field.fieldId})), [fields])
+
+  const selectedFields = useMemo(() => (fields ?? [])
+    .filter((field) => ['S', 'T'].includes(field.defaultField))
+    .map((field) => ({...field, key: field.fieldId})), [fields])
+
   if (isNil(fields)) {
     return <span>No indicator found...</span>
   }
@@ -95,63 +113,17 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
     }
   }
 
-  const onDimensionRowClick = (data: Partial<FieldView>, index?: number) => {
-    return {
-      onClick:  () => {
-      
-        const hasKey = dimensionKeys.includes(data.fieldId!)
-        if (hasKey) {
-          setDimensionKeys((oldData) => oldData.filter((key) => key !== data.fieldId!))
-        } else {
-          setDimensionKeys((oldData) => [...oldData, data.fieldId!])
-        }
-      } 
-    }
-  }
-
-  const onMetricRowClick = (data: FieldView, index?: number) => {
-    return {
-      onClick:  () => {
-        const hasKey = metricKeys.includes(data.fieldId!)
-        if (hasKey) {
-          setMetricKeys((oldData) => oldData.filter((key) => key !== data.fieldId!))
-        } else {
-          setMetricKeys((oldData) => [...oldData, data.fieldId!])
-        }
-      } 
-    }
-  }
-
-  const onSelectedFieldsRowClick = (data: FieldView, index?: number) => {
-    return {
-      onClick:  () => {
-      
-        const hasKey = selectedFieldKeys.includes(data.fieldId!)
-        if (hasKey) {
-          setSelectedFieldKeys((oldData) => oldData.filter((key) => key !== data.fieldId!))
-        } else {
-          setSelectedFieldKeys((oldData) => [...oldData, data.fieldId!])
-        }
-      } 
-    }
-  }
-
   const moveFieldIn = () => {
-    const data = [...fields];
-    data.forEach((field) => {
-      if([...dimensionKeys, ...metricKeys].includes(field.fieldId!)) {
-        field.defaultField = 'S';
-      }
-    })
+    const selected = [...dimensionKeys, ...metricKeys]
+    setFields((old) => (old ?? []).map((field) => selected.includes(field.fieldId!)
+      ? { ...field, defaultField: 'S' }
+      : field))
     setDimensionKeys([])
     setMetricKeys([])
-    setFields(data);
   }
 
   const moveFieldOut = () => {
-    const data = [...fields];
-
-    const invalidMetrics = data
+    const invalidMetrics = fields
       .filter((field) => selectedFieldKeys.includes(field.fieldId!))
       .some((field) => field.fieldType === FieldTypes.METRIC && field.defaultField === 'T')
 
@@ -159,20 +131,20 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
       modal.warning({
         title: "Not allowed!",
         icon: <ExclamationCircleOutlined />,
-        content: "Uma métrica 'somente cálculo' não pode ser removida da visualização."
+        content: "A calculated-only metric cannot be removed from the view."
       })
     }
 
-    data.forEach((field) => {
+    setFields((old) => (old ?? []).map((field) => {
       if (field.fieldType === FieldTypes.METRIC && field.defaultField === 'T') {
-        return
+        return field
       }
-      if(selectedFieldKeys.includes(field.fieldId!)) {
-        field.defaultField = 'N';
+      if (!selectedFieldKeys.includes(field.fieldId!)) {
+        return field
       }
-    })
+      return { ...field, defaultField: 'N' }
+    }))
     setSelectedFieldKeys([])
-    setFields(data);
   }
 
   const dragProps = {
@@ -186,20 +158,28 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
     handleSelector: "svg",
   };
 
-  return <Space orientation='vertical' style={{width: '100%'}}>
-    <Card type="inner">
-      <Col span={24}>
-        <Row>
+  return <ModalShell
+    title={props.title}
+    extra={props.headerExtra}
+    footer={<ActionButtons 
+      onOk={handleOk} 
+      onCancel={props.onCancel} 
+      onMetricClick={props.onMetricClick} 
+      onTypeChange={props.onTypeChange} 
+      typeChangeTitle='MultiDimensional'
+      hasMetrics={fields.filter((field) => field.fieldType === FieldTypes.METRIC).length > 0}
+    />}
+  >
+    <Row>
           <Col span={11}>
             <CustomTableHeader title='Dimensions'>
               <Table
                 {...tableProps}
                 style={{width: '100%', overflow: 'auto'}}
                 rootClassName='default-source-table dimension-table'
-                onRow={onDimensionRowClick}
+                onRow={toggleSelection(setDimensionKeys)}
                 columns={sourceColumns}
-                dataSource={fields.filter((field) => field.defaultField === 'N' && field.fieldType === FieldTypes.DIMENSION && field.fieldId !== undefined)
-                .map((field) => ({...field, key: field.fieldId})) || []}
+                dataSource={dimensionFields}
                 rowSelection={{
                   type: 'checkbox',
                   selectedRowKeys: dimensionKeys
@@ -211,10 +191,9 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
                 {...tableProps}
                 style={{width: '100%', overflow: 'auto'}}
                 rootClassName='default-source-table metric-table'
-                onRow={onMetricRowClick}
+                onRow={toggleSelection(setMetricKeys)}
                 columns={sourceColumns}
-                dataSource={fields.filter((field) => field.defaultField === 'N' && field.fieldType === FieldTypes.METRIC && field.fieldId !== undefined)
-                .map((field) => ({...field, key: field.fieldId})) || []}
+                dataSource={metricFields}
                 rowSelection={{
                   type: 'checkbox',
                   selectedRowKeys: metricKeys
@@ -224,8 +203,8 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
           </Col>
           <Col span={2} style={{textAlign: 'center'}}>
             <Space separator={<Divider orientation="horizontal" />} orientation='vertical' align='center' style={{height: '100%', justifyContent: 'center'}}>
-              <Button onClick={moveFieldIn} type='text' shape="round" icon={<StepForwardOutlined color='#1677ff' />}/>              
-              <Button onClick={moveFieldOut} type='text' shape="round" icon={<StepBackwardOutlined color='#1677ff' />}/>          
+              <Button aria-label="Add selected fields" title="Add selected fields" onClick={moveFieldIn} type='text' shape="round" icon={<StepForwardOutlined color='#1677ff' />}/>              
+              <Button aria-label="Remove selected fields" title="Remove selected fields" onClick={moveFieldOut} type='text' shape="round" icon={<StepBackwardOutlined color='#1677ff' />}/>          
             </Space>
           </Col>
           <Col span={11}>
@@ -234,10 +213,9 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
                 <Table
                   {...tableProps}
                   rootClassName='analysis-type-selected-fields-table'
-                  onRow={onSelectedFieldsRowClick}
+                  onRow={toggleSelection(setSelectedFieldKeys)}
                   columns={destineColumns}
-                  dataSource={fields.filter((field) => ['S', 'T'].includes(field.defaultField))
-                    .map((field) => ({...field, key: field.fieldId})) || []}
+                  dataSource={selectedFields}
                   rowSelection={{
                     type: 'checkbox',
                     selectedRowKeys: selectedFieldKeys
@@ -247,18 +225,8 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
             </CustomTableHeader>
           </Col>
         </Row>
-      </Col>
       {modalContext}
-    </Card>
-    <ActionButtons 
-      onOk={handleOk} 
-      onCancel={props.onCancel} 
-      onMetricClick={props.onMetricClick} 
-      onTypeChange={props.onTypeChange} 
-      typeChangeTitle='MultiDimensional'
-      hasMetrics={fields.filter((field) => field.fieldType === FieldTypes.METRIC).length > 0}
-    />
-  </Space>
+  </ModalShell>
 }
 
 export default DefaultAnalysisTransfer

@@ -1,4 +1,4 @@
-import { Card, Checkbox, Modal, Typography } from 'antd'
+import { Modal, Space, Spin, Switch, Typography } from 'antd'
 import React, { useState } from 'react'
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import MultiDimensionalAnalysisTransfer from './MultiDimensionalAnalysisTransfer'
@@ -25,7 +25,8 @@ const ManageAnalysis = (props: IProps) => {
   const {
     editAnalysis,
     patchAnalysis,
-    isEditingAnalysis
+    isEditingAnalysis,
+    isPatchingAnalysis
   } = useAnalysisMutation()
 
   const [multidimensional, setMultidimensional] = useState<boolean>(is(indicator?.multidimensional)) 
@@ -76,18 +77,27 @@ const ManageAnalysis = (props: IProps) => {
   }
 
   return <React.Fragment>
-    <Card 
-      title={`Analysis ${title}`} 
-      extra={<Checkbox checked={paginate} onChange={(e) => setPaginate(e.target.checked)}>Paginate</Checkbox>}
-      style={{ width: '750px' }}
-      loading={isEditingAnalysis}
-      >
+    <Spin spinning={isEditingAnalysis || isPatchingAnalysis}>
+      <div style={{ width: '750px' }}>
         {
-          multidimensional 
-            ? <MultiDimensionalAnalysisTransfer onOk={handleOkClick} onMetricClick={onMetricClick} onTypeChange={handleTypeChange} onCancel={props.onFinish}/> 
-            : <DefaultAnalysisTransfer onOk={handleOkClick} onMetricClick={onMetricClick} onTypeChange={handleTypeChange} onCancel={props.onFinish}/>
-        }      
-    </Card>
+          multidimensional
+            ? <MultiDimensionalAnalysisTransfer
+                title={`Analysis ${title}`}
+                headerExtra={<Space size={8}>
+                  <Typography.Text>Paginate</Typography.Text>
+                  <Switch size='small' checked={paginate} onChange={setPaginate} />
+                </Space>}
+                onOk={handleOkClick} onMetricClick={onMetricClick} onTypeChange={handleTypeChange} onCancel={props.onFinish}/>
+            : <DefaultAnalysisTransfer
+                title={`Analysis ${title}`}
+                headerExtra={<Space size={8}>
+                  <Typography.Text>Paginate</Typography.Text>
+                  <Switch size='small' checked={paginate} onChange={setPaginate} />
+                </Space>}
+                onOk={handleOkClick} onMetricClick={onMetricClick} onTypeChange={handleTypeChange} onCancel={props.onFinish}/>
+        }
+      </div>
+    </Spin>
     <Modal
       width="auto"
       mask={{ closable: false }}

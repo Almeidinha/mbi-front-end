@@ -1,5 +1,5 @@
-import { Button, Card, Col, Divider, Modal, Row, Space, Table, Typography } from 'antd'
-import React, { useState } from 'react'
+import { Button, Col, Divider, Modal, Row, Space, Table, Typography } from 'antd'
+import React, { ReactNode, useMemo, useState } from 'react'
 import ActionButtons from './ActionButtons'
 import { ExclamationCircleOutlined, MenuOutlined, StepBackwardOutlined, StepForwardOutlined } from '@ant-design/icons'
 import CustomTableHeader from '@/components/custom/custom-table-header'
@@ -14,8 +14,12 @@ import { isDefined, isNil } from '@/lib/helpers/safe-navigation'
 import './manage-analysis.type.css'
 import { DisplayLocation } from './types'
 import { mapOrder } from '@/lib/helpers/arrays'
+import { toggleSelection } from './selection'
+import ModalShell from '@/components/custom/modal-shell/ModalShell'
 
 interface MultiDimensionalAnalysisTransferProps {
+  title?: string
+  headerExtra?: ReactNode
   onTypeChange?: () => void
   onMetricClick: () => void
   onOk?: (fields: FieldView[]) => void
@@ -29,14 +33,16 @@ const tableProps = {
   pagination: false as const,
 };
 
+const ICON_COLOR = '#1677ff'
+
 const sourceColumns: ColumnsType<FieldView> = [
   {
     title: 'Available Fields',
     key: 'name',
     dataIndex: 'name',
     render: (text, record) => record.fieldType === FieldTypes.DIMENSION 
-      ? <><CubeStackIcon style={{color:'#3377cc'}}/> {text}</> 
-      : <><SetSquareIcon style={{color:'#3377cc'}}/> {text}</>
+      ? <><CubeStackIcon style={{color: ICON_COLOR}}/> {text}</> 
+      : <><SetSquareIcon style={{color: ICON_COLOR}}/> {text}</>
   },
 ]
 
@@ -44,7 +50,7 @@ const destineColumns: ColumnsType<FieldView> = [
   {
     key: "operate",
     width: 15,
-    render: (text, record, index) =>
+    render: () =>
     <MenuOutlined className="drag-handle"/>
   },
   {
@@ -52,10 +58,10 @@ const destineColumns: ColumnsType<FieldView> = [
     dataIndex: 'name',
     render: (text, record) => record.fieldType === FieldTypes.DIMENSION 
       ? <Space orientation='horizontal' size={4}>
-          <CubeStackIcon style={{color:'#3377cc'}}/><Typography.Text type={record.defaultField === 'T' ? 'danger': undefined}>{text}</Typography.Text>
+          <CubeStackIcon style={{color: ICON_COLOR}}/><Typography.Text type={record.defaultField === 'T' ? 'danger': undefined}>{text}</Typography.Text>
         </Space> 
       : <Space orientation='horizontal' size={4}>
-          <SetSquareIcon style={{color:'#3377cc'}}/><Typography.Text type={record.defaultField === 'T' ? 'danger': undefined}>{text}</Typography.Text>
+          <SetSquareIcon style={{color: ICON_COLOR}}/><Typography.Text type={record.defaultField === 'T' ? 'danger': undefined}>{text}</Typography.Text>
         </Space>
   },
 ]
@@ -97,105 +103,73 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
     }
   }
 
+  const availableFields = useMemo(() => (fields ?? [])
+    .filter((field) => field.defaultField === 'N')
+    .map((field) => ({...field, key: field.fieldId})), [fields])
+
+  const lineFields = useMemo(() => (fields ?? [])
+    .filter((field) => field.defaultField !== 'N' && field.displayLocation === DisplayLocation.COLUMN)
+    .map((field) => ({...field, key: field.fieldId})), [fields])
+
+  const columnFields = useMemo(() => (fields ?? [])
+    .filter((field) => field.defaultField !== 'N' && field.displayLocation === DisplayLocation.LINE)
+    .map((field) => ({...field, key: field.fieldId})), [fields])
+
   if (isNil(fields)) {
     return <span>No indicator found...</span>
   }
 
-  const onSourceFieldsRowClick = (data: Partial<FieldView>, index?: number) => {
-    return {
-      onClick:  () => {
-      
-        const hasKey = sourceFieldKeys.includes(data.fieldId!)
-        if (hasKey) {
-          setSourceFieldKeys((oldData) => oldData.filter((key) => key !== data.fieldId!))
-        } else {
-          setSourceFieldKeys((oldData) => [...oldData, data.fieldId!])
-        }
-      } 
-    }
-  }
-
-  const onLineRowClick = (data: Partial<FieldView>, index?: number) => {
-    return {
-      onClick:  () => {
-      
-        const hasKey = lineKeys.includes(data.fieldId!)
-        if (hasKey) {
-          setLineKeys((oldData) => oldData.filter((key) => key !== data.fieldId!))
-        } else {
-          setLineKeys((oldData) => [...oldData, data.fieldId!])
-        }
-      } 
-    }
-  }
-
-  const onColumnRowClick = (data: Partial<FieldView>, index?: number) => {
-    return {
-      onClick:  () => {
-      
-        const hasKey = columnsKeys.includes(data.fieldId!)
-        if (hasKey) {
-          setColumnsKeys((oldData) => oldData.filter((key) => key !== data.fieldId!))
-        } else {
-          setColumnsKeys((oldData) => [...oldData, data.fieldId!])
-        }
-      } 
-    }
-  }
-
   const moveFieldIn = (displayLocation: DisplayLocation) => {
-    const data = [...fields];
-    
-    const hasInvalidMetrics = data
-      .filter((field) => sourceFieldKeys.includes(field.fieldId!))
+    const selected = sourceFieldKeys
+    const hasInvalidMetrics = fields
+      .filter((field) => selected.includes(field.fieldId!))
       .some((field) => displayLocation === DisplayLocation.COLUMN && field.fieldType === FieldTypes.METRIC)
-    
+
     if (hasInvalidMetrics) {
       modal.warning({
         title: "Not allowed!",
         icon: <ExclamationCircleOutlined />,
-        content: "Metrics cannot be in Lines!"
+        content: "Metrics cannot be placed as Lines."
       })
     }
 
-    data.forEach((field) => {
+    setFields((old) => (old ?? []).map((field) => {
       if (displayLocation === DisplayLocation.COLUMN && field.fieldType === FieldTypes.METRIC) {
-        return
+        return field
       }
-      if(sourceFieldKeys.includes(field.fieldId!)) {
-        field.displayLocation = displayLocation;
-        field.defaultField = 'S'
+      if (!selected.includes(field.fieldId!)) {
+        return field
       }
-    })
+      return { ...field, displayLocation, defaultField: 'S' }
+    }))
     setSourceFieldKeys([])
-    setFields(data);
   }
 
   const moveFieldOut = (displayLocation: DisplayLocation) => {
-    const data = [...fields];
     const keys = displayLocation === DisplayLocation.LINE ? lineKeys : columnsKeys
 
-    const invalidMetrics = data.filter((field) => keys.includes(field.fieldId!)).some((field) => field.fieldType === FieldTypes.METRIC && field.defaultField === 'T')
+    const invalidMetrics = fields
+      .filter((field) => keys.includes(field.fieldId!))
+      .some((field) => field.fieldType === FieldTypes.METRIC && field.defaultField === 'T')
 
     if (invalidMetrics) {
       modal.warning({
         title: "Not allowed!",
         icon: <ExclamationCircleOutlined />,
-        content: "Uma métrica 'somente cálculo' não pode ser removida da visualização."
+        content: "A calculated-only metric cannot be removed from the view."
       })
     }
 
-    data.forEach((field) => {
+    setFields((old) => (old ?? []).map((field) => {
       if (field.fieldType === FieldTypes.METRIC && field.defaultField === 'T') {
-        return
+        return field
       }
-      if([...keys].includes(field.fieldId!)) {
-        field.displayLocation = DisplayLocation.NONE;
-        field.defaultField = 'N'
+      if (!keys.includes(field.fieldId!)) {
+        return field
       }
-    })
+      return { ...field, displayLocation: DisplayLocation.NONE, defaultField: 'N' }
+    }))
     displayLocation === DisplayLocation.LINE ? setLineKeys([]) : setColumnsKeys([])
-    setFields(data);
   }
 
   const lineDragProps = {
@@ -223,19 +197,27 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
     handleSelector: "svg",
   };
 
-  return <Space orientation='vertical' style={{width: '100%'}}>
-    <Card type="inner">
-      <Col span={24}>
-        <Row>
+  return <ModalShell
+    title={props.title}
+    extra={props.headerExtra}
+    footer={<ActionButtons 
+      onOk={handleOk} 
+      onCancel={props.onCancel} 
+      onMetricClick={props.onMetricClick} 
+      onTypeChange={props.onTypeChange} 
+      typeChangeTitle='Padrão'
+      hasMetrics={fields.filter((field) => field.fieldType === FieldTypes.METRIC).length > 0}
+    />}
+  >
+    <Row>
           <Col span={11}>
             <CustomTableHeader title='Available Fields'>
                 <Table
                   {...tableProps}
                   rootClassName='available-fields-table'
-                  onRow={onSourceFieldsRowClick}
+                  onRow={toggleSelection(setSourceFieldKeys)}
                   columns={sourceColumns}
-                  dataSource={fields.filter((field) => field.defaultField === 'N')
-                    .map((field) => ({...field, key: field.fieldId})) || []}
+                  dataSource={availableFields}
                   rowSelection={{
                     type: 'checkbox',
                     selectedRowKeys: sourceFieldKeys
@@ -246,12 +228,12 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
           <Col span={2} style={{textAlign: 'center'}}>
             <Space separator={<Divider orientation="horizontal" />} orientation='vertical' align='center' style={{height: '100%', justifyContent: 'center'}}>
               <Space separator={<Divider orientation="horizontal" />} orientation='vertical' align='center' style={{height: '100%', justifyContent: 'center'}}>
-                <Button onClick={() => moveFieldIn(DisplayLocation.COLUMN)} type='text' shape="round" icon={<StepForwardOutlined color='#1677ff' />}/>              
-                <Button onClick={() => moveFieldOut(DisplayLocation.LINE)} type='text' shape="round" icon={<StepBackwardOutlined color='#1677ff' />}/>          
+                <Button aria-label="Move selected to Lines" title="Move selected to Lines" onClick={() => moveFieldIn(DisplayLocation.COLUMN)} type='text' shape="round" icon={<StepForwardOutlined color='#1677ff' />}/>              
+                <Button aria-label="Remove selected from Columns" title="Remove selected from Columns" onClick={() => moveFieldOut(DisplayLocation.LINE)} type='text' shape="round" icon={<StepBackwardOutlined color='#1677ff' />}/>          
               </Space>
               <Space separator={<Divider orientation="horizontal" />} orientation='vertical' align='center' style={{height: '100%', justifyContent: 'center'}}>
-                <Button onClick={() => moveFieldIn(DisplayLocation.LINE)} type='text' shape="round" icon={<StepForwardOutlined color='#1677ff' />}/>              
-                <Button onClick={() => moveFieldOut(DisplayLocation.COLUMN)} type='text' shape="round" icon={<StepBackwardOutlined color='#1677ff' />}/>          
+                <Button aria-label="Move selected to Columns" title="Move selected to Columns" onClick={() => moveFieldIn(DisplayLocation.LINE)} type='text' shape="round" icon={<StepForwardOutlined color='#1677ff' />}/>              
+                <Button aria-label="Remove selected from Lines" title="Remove selected from Lines" onClick={() => moveFieldOut(DisplayLocation.COLUMN)} type='text' shape="round" icon={<StepBackwardOutlined color='#1677ff' />}/>          
               </Space>
             </Space>
           </Col>
@@ -262,10 +244,9 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
                   {...tableProps}
                   style={{width: '100%', overflow: 'auto'}}
                   rootClassName='destine-table lines-table'
-                  onRow={onLineRowClick}
+                  onRow={toggleSelection(setLineKeys)}
                   columns={destineColumns}
-                  dataSource={fields.filter((field) => field.defaultField !== 'N' && field.displayLocation === DisplayLocation.COLUMN)
-                    .map((field) => ({...field, key: field.fieldId})) || []}
+                  dataSource={lineFields}
                   rowSelection={{
                     type: 'checkbox',
                     selectedRowKeys: lineKeys
@@ -279,10 +260,9 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
                   {...tableProps}
                   style={{width: '100%', overflow: 'auto'}}
                   rootClassName='destine-table columns-table'
-                  onRow={onColumnRowClick}
+                  onRow={toggleSelection(setColumnsKeys)}
                   columns={destineColumns}
-                  dataSource={fields.filter((field) => field.defaultField !== 'N' && field.displayLocation === DisplayLocation.LINE)
-                    .map((field) => ({...field, key: field.fieldId})) || []}
+                  dataSource={columnFields}
                   rowSelection={{
                     type: 'checkbox',
                     selectedRowKeys: columnsKeys
@@ -292,18 +272,8 @@ const MultiDimensionalAnalysisTransfer = (props: MultiDimensionalAnalysisTransfe
             </CustomTableHeader>
           </Col>
         </Row>
-      </Col>
       {modalContext}
-    </Card>
-    <ActionButtons 
-      onOk={handleOk} 
-      onCancel={props.onCancel} 
-      onMetricClick={props.onMetricClick} 
-      onTypeChange={props.onTypeChange} 
-      typeChangeTitle='Padrão'
-      hasMetrics={fields.filter((field) => field.fieldType === FieldTypes.METRIC).length > 0}
-    />
-  </Space>
+  </ModalShell>
 }
 
 export default MultiDimensionalAnalysisTransfer

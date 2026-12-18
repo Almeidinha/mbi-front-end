@@ -13,9 +13,9 @@ interface ActionButtonsProps {
 const ActionButtons = (props: ActionButtonsProps) => {
   return  <Space style={{width: '100%', flexDirection: 'row-reverse'}}>              
     <Button onClick={props.onOk} type='primary'>ok</Button>          
-    <Button onClick={props.onMetricClick} type='primary' disabled={!props.hasMetrics}>Metrics</Button>
-    <Button type='primary' onClick={props.onTypeChange} disabled={!props.hasMetrics}>{props.typeChangeTitle}</Button>
-    <Button type='default' onClick={props.onCancel}>Cancel</Button>
+    <Button onClick={props.onMetricClick} disabled={!props.hasMetrics} title="Manage metric restrictions">Metrics</Button>
+    <Button onClick={props.onTypeChange} disabled={!props.hasMetrics} title={`Switch to ${props.typeChangeTitle}`}>{props.typeChangeTitle}</Button>
+    <Button onClick={props.onCancel}>Cancel</Button>
   </Space>
 }
 

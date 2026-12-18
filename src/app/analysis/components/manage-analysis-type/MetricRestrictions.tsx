@@ -1,6 +1,6 @@
 import { FieldView } from '@/lib/types/Field';
 import { MetricDimensionRestrictionDTO } from '@/lib/types/Analysis';
-import { Button, Card, Col, Row, Space, Table } from 'antd'
+import { Button, Col, Row, Space, Table } from 'antd'
 import { ColumnsType } from 'antd/es/table';
 import React, { useMemo, useState } from 'react'
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
@@ -8,6 +8,7 @@ import { defaultTo } from '@/lib/helpers/safe-navigation';
 import { useMetricRestrictionsActionsMutation } from '@/hooks/controllers/metricRestrictions';
 import { FieldTypes } from '@/lib/types/Filter';
 import CustomTableHeader from '@/components/custom/custom-table-header';
+import ModalShell from '@/components/custom/modal-shell/ModalShell';
 import './metric-restrictions.css'
 
 const tableProps = {
@@ -19,7 +20,7 @@ const tableProps = {
 
 const columns: ColumnsType<FieldView> = [
   {
-    title: 'Visible Dimentions',
+    title: 'Visible Dimensions',
     key: 'name',
     dataIndex: 'name',
   },
@@ -47,7 +48,7 @@ const MetricRestrictions = (props: MetricRestrictionsProps) => {
   const metrics = defaultTo(indicator?.fields.filter((field) => field.fieldType === FieldTypes.METRIC), [])
   
   const [restrictions, setRestrictions] = useState<MetricDimensionRestrictionDTO[]>(defaultTo(indicator?.metricDimensionRestrictions, []))
-  const [metricKey, setMetricKey] = useState<React.Key>(metrics[0].fieldId!)
+  const [metricKey, setMetricKey] = useState<React.Key>(metrics[0]?.fieldId ?? 0)
 
   // Derived: visible dimensions for the selected metric (not restricted).
   const dimensionKeys = useMemo(() =>
@@ -110,10 +111,13 @@ const MetricRestrictions = (props: MetricRestrictionsProps) => {
 
 
 
-  return <Space orientation='vertical' style={{width: '100%'}}>
-    <Card type='inner'>
-      <Col span={24}>
-        <Row>
+  return <ModalShell
+    footer={<Space>
+      <Button onClick={handleRestrictionsChange} type='primary' loading={savingRestrictions || removingAllRestriction}>ok</Button>
+      <Button type='default' onClick={props.onCancel}>Cancel</Button>
+    </Space>}
+  >
+    <Row>
           <Col span={11}>
             <CustomTableHeader title='Metrics'>
               <Table
@@ -146,13 +150,7 @@ const MetricRestrictions = (props: MetricRestrictionsProps) => {
             />
           </Col>
         </Row>
-      </Col>
-    </Card>
-    <Space style={{width: '100%', flexDirection: 'row-reverse'}}>
-      <Button onClick={handleRestrictionsChange} type='primary' loading={savingRestrictions || removingAllRestriction}>ok</Button>
-      <Button type='default' onClick={props.onCancel}>Cancel</Button>      
-    </Space>
-  </Space>
+  </ModalShell>
 }
 
 export default MetricRestrictions
