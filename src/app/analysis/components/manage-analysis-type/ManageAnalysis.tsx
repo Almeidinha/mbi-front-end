@@ -1,4 +1,4 @@
-import { Card, Modal, Typography } from 'antd'
+import { Card, Checkbox, Modal, Typography } from 'antd'
 import React, { useState } from 'react'
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import MultiDimensionalAnalysisTransfer from './MultiDimensionalAnalysisTransfer'
@@ -26,6 +26,7 @@ const ManageAnalysis = (props: IProps) => {
   } = useAnalysisMutation()
 
   const [multidimensional, setMultidimensional] = useState<boolean>(is(indicator?.multidimensional)) 
+  const [paginate, setPaginate] = useState<boolean>(is(indicator?.paginate))
   const [modalOpen, setModalOpen] = useState<boolean>(false);
 
   const title = multidimensional ? 'MultiDimensional' : 'Padrão'
@@ -43,6 +44,7 @@ const ManageAnalysis = (props: IProps) => {
     setIndicator({
       ...indicator,
       tableType: multidimensional ? 2 : 1,
+      paginate,
       fields: fieldDTOs
     })
     editAnalysis({
@@ -50,6 +52,7 @@ const ManageAnalysis = (props: IProps) => {
         code: indicator.code,
         fields: fieldDTOs,
         tableType: multidimensional ? 2 : 1,
+        paginate,
       }
     })
     props.onFinish?.()
@@ -62,6 +65,7 @@ const ManageAnalysis = (props: IProps) => {
   return <React.Fragment>
     <Card 
       title={`Analysis ${title}`} 
+      extra={<Checkbox checked={paginate} onChange={(e) => setPaginate(e.target.checked)}>Paginate</Checkbox>}
       style={{ width: '750px' }}
       loading={isEditingAnalysis}
       >

@@ -5,12 +5,12 @@ import { getAnalysisTableFn } from '@/hooks/controllers/analysis/query'
 import * as QueryKeys from '@/lib/types/QueryKeys'
 import { useQueryClient } from '@tanstack/react-query'
 import { defaultTo, is, isDefined, sanitizeHtml } from '@/lib/helpers/safe-navigation'
-import { Flex, Modal, Row, Space, Spin, Table, Tooltip, Typography, Alert, Checkbox, App, Dropdown } from 'antd'
+import { Flex, Modal, Row, Space, Spin, Table, Tooltip, Typography, Alert, App, Dropdown } from 'antd'
 import { AddFilterIcon, AddSequenceIcon, AggregationIcon, DecimalPositionsIcon, DrillDownIcon, HorizontalAnalysisIcon, InsertColumnIcon, OrderIcon, RefreshIcon, VerticalAnalysisIcon, ViewSequenceIcon } from '@/lib/icons/customIcons'
 import { CloseCircleOutlined, EditOutlined, MenuOutlined } from '@ant-design/icons'
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import AnalysisFilter from '../components/filters/Filter'
-import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
+import { useAnalysisIndicator, useAnalysisStore } from '@/analysis/store/analysisStore';
 import { extractPropValue } from '@/lib/helpers/doomHelper'
 import EditFieldComponent from '../components/field/EditField'
 import { IHeader, ITableCell, ITableRow } from '@/lib/types/Analysis'
@@ -29,6 +29,7 @@ import { useRouter } from 'next/navigation'
 import { handleErrorMessage, getReportLimitHint } from '@/lib/helpers/errorhandling'
 import { isTotalRow } from '@/lib/helpers/table-rows'
 import { getCellKindClass, getColorAlertStyle } from './alert-styles'
+import { resolvePaginate } from './pagination'
 
 interface IAnalysisView {
   indicatorId: number
@@ -50,7 +51,6 @@ const getHeaderTitle = (header: IHeader, clickAction: () => void) => {
 const AnalysisView = (params: IAnalysisView) => {
 
   const router = useRouter()
-  const [paginate, setPaginate] = useState(true)
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = useState(10)
   const queryClient = useQueryClient()
@@ -68,6 +68,14 @@ const AnalysisView = (params: IAnalysisView) => {
   const {
     indicatorId
   } = params
+
+  const {
+    indicator,
+    setIndicator
+  } = useAnalysisIndicator()
+
+  // Pagination is an analysis-level setting, configured in the Analysis Type modal.
+  const paginate = is(indicator?.paginate)
 
   const {
     analysisResult,
@@ -88,11 +96,6 @@ const AnalysisView = (params: IAnalysisView) => {
   } = useAnalysisMutation()
 
   const {
-    indicator,
-    setIndicator
-  } = useAnalysisIndicator()
-
-  const {
     modalTitle,
     modalOpen,
     modalContent,
@@ -103,7 +106,11 @@ const AnalysisView = (params: IAnalysisView) => {
   
   useEffect(() => {
     if (isDefined(analysisResult?.indicator)) {
-      setIndicator(analysisResult?.indicator);
+      const stored = useAnalysisStore.getState().indicator
+      setIndicator({
+        ...analysisResult.indicator,
+        paginate: resolvePaginate(stored, analysisResult.indicator),
+      });
     }    
   }, [analysisResult, setIndicator])
 
@@ -172,7 +179,7 @@ const AnalysisView = (params: IAnalysisView) => {
         width: header.title === "Seq" ? 30 : (field?.columnWidth || undefined),
         render: (cell: ITableCell) => isDefined(cell)
           ? <div
-              className={getCellKindClass(cell)}
+              className={getCellKindClass(cell, is(indicator?.multidimensional))}
               style={getColorAlertStyle(colorAlerts, cell.alert)}
               dangerouslySetInnerHTML={{ __html: sanitizeHtml(cell.value ?? '') }}
             />
@@ -186,7 +193,7 @@ const AnalysisView = (params: IAnalysisView) => {
         }
       }
     })
-  }, [getHeaders, indicator?.fields, reloadAnalysisResult, table, openModal, closeModal, colorAlerts])
+  }, [getHeaders, indicator?.fields, indicator?.multidimensional, reloadAnalysisResult, table, openModal, closeModal, colorAlerts])
 
   const { data, totalRows } = useMemo(() => {
     const headers = getHeaders()
@@ -404,9 +411,6 @@ const AnalysisView = (params: IAnalysisView) => {
       <Flex>
         <Typography.Text type='secondary' strong>{indicator?.name ?? 'Indicator'}</Typography.Text>
       </Flex>
-      <Flex align='center' gap={4}>
-        <Checkbox checked={paginate} onChange={(e) => setPaginate(e.target.checked)}>Paginate</Checkbox>
-      </Flex>
       <Flex justify='flex-end' gap={4} align='center' style={{ pointerEvents: fetchingAnalysisResult ? 'none' : 'auto', opacity: fetchingAnalysisResult ? 0.5 : 1 }}>
         {compactToolbar ? (
           <Dropdown
@@ -452,7 +456,7 @@ const AnalysisView = (params: IAnalysisView) => {
               colSpan={cell?.colspan}
               rowSpan={cell?.rowspan}
               align={columns[ci]?.align}
-              className={getCellKindClass(cell)}
+              className={getCellKindClass(cell, is(indicator?.multidimensional))}
             >
               {isDefined(cell) && cell.value != null
                 ? <span style={getColorAlertStyle(colorAlerts, cell.alert)} dangerouslySetInnerHTML={{ __html: sanitizeHtml(String(cell.value)) }} />

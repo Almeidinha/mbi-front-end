@@ -1,6 +1,6 @@
 import { useAnalysisMutation, useValidateAnalysisMutation } from '@/hooks/controllers/analysis'
 import { useAreaListQuery } from '@/hooks/controllers/area'
-import { Button, Card, Col, Form, Input, Modal, Row, Select, Space, Alert, App } from 'antd'
+import { Button, Card, Checkbox, Col, Form, Input, Modal, Row, Select, Space, Alert, App } from 'antd'
 import { useForm } from 'antd/es/form/Form'
 import React, { useEffect, useMemo, useState } from 'react'
 import { useWizardStore } from '../store/wizardStore'
@@ -222,13 +222,17 @@ const SaveAnalysis = () => {
     form.validateFields().then(formFields => {
 
       const fields: FieldView[] =  getFields(selectedFields)
-      
-      const fromClause = buildFromClause(usedTables)
-      const searchClause = buildSelectClause(selectedFields)
-      
+
+      // If the ERD state has no tables (e.g. hydration finished after the user
+      // jumped straight to this step), keep the saved SQL instead of
+      // generating an empty FROM/WHERE and corrupting the analysis.
+      const hasTables = usedTables.length > 0
       const usedIds = new Set(usedTables.map((t: any) => t.id))
       const links = insureLinksHasNoDuplicates().filter((l: any) => l.endpoints.every((e: any) => usedIds.has(e.id)))
-      const whereClause = buildWhereClauseWithTables(links, usedTables)
+
+      const fromClause = hasTables ? buildFromClause(usedTables) : (dbAnalysis?.biFromClause?.sqlText ?? '')
+      const searchClause = selectedFields.length > 0 ? buildSelectClause(selectedFields) : (dbAnalysis?.biSearchClause?.sqlText ?? '')
+      const whereClause = hasTables ? buildWhereClauseWithTables(links, usedTables) : (dbAnalysis?.biWhereClause?.sqlText ?? '')
 
       const analysis: AnalysisInput = {
         code: dbAnalysis?.code,
@@ -237,9 +241,10 @@ const SaveAnalysis = () => {
           id: formFields.areaId
         },
         userId: user?.id ?? 0,
-        tableType: 1,
+        tableType: dbAnalysis?.tableType ?? 1,
         connectionId: tenantId,
         name: formFields.analysisName,
+        paginate: formFields.paginate ?? false,
         fields: fields.map(f => buildFieldDTO(f)),
         biFromClause: {
           ...dbAnalysis?.biFromClause,
@@ -332,7 +337,8 @@ const SaveAnalysis = () => {
 
   const initialValues = {
     areaId: areaId,
-    analysisName: analysisName
+    analysisName: analysisName,
+    paginate: dbAnalysis?.paginate ?? false,
   }
 
   return <Card type="inner">
@@ -393,6 +399,14 @@ const SaveAnalysis = () => {
             rules={[{ required: true, message: 'Please input analysis name!' }]}
           >
             <Input onChange={debounce(onInputChange, 500)}/>
+          </Form.Item>
+          <Form.Item
+            label="Paginate"
+            name="paginate"
+            valuePropName="checked"
+            labelAlign="start"
+          >
+            <Checkbox />
           </Form.Item>
           <Form.Item wrapperCol={{ offset: 24 }}>
             <Space style={{ float: 'right' }}>

@@ -5,7 +5,7 @@ import { nanoid } from 'nanoid'
 import { useAnalysisQuery, useBIIndSummaryQuery } from '@/hooks/controllers/analysis'
 import { postTablesFullInfoFn } from '@/hooks/controllers/databaseInfo/queries'
 import { useWizardStore } from '../store/wizardStore'
-import { getTableId } from '@/ERDEngine/hooks/table-model'
+import { buildTableDict, getTableId } from '@/ERDEngine/hooks/table-model'
 import { AnalyticType, FieldType, LinkDictState } from '@/ERDEngine/types'
 import { BIIndSummary, DatabaseTable, Permission, PermissionLevel, PermissionType } from '../types'
 import { FieldDTO } from '@/lib/types/Field'
@@ -139,6 +139,10 @@ export const useHydrateAnalysis = (analysisId?: number) => {
       if (!cancelled) {
         store.setDatabaseTableList(tables)
         store.setLinkDict(parseLinks(whereSql, tables))
+        // Hydrate the ERD table dict too, so steps that need it (Finish, save)
+        // work without visiting the Relations graph first.
+        const { box, theme } = useWizardStore.getState()
+        store.setTableDict((prev) => buildTableDict(tables, box, theme, prev))
         setHydrated(true)
         setLoading(false)
       }

@@ -87,7 +87,9 @@ export const Wizard: React.FC = () => {
     {
       title: "Finish",
       content: <SaveAnalysis/>,
-      disabled: isEditing ? false : isEmpty(permissions),
+      // In edit mode the ERD state may be empty until the Tables graph has
+      // mounted; saving from here would regenerate the SQL from nothing.
+      disabled: isEditing ? isEmpty(tableList) : isEmpty(permissions),
       icon: <SnippetsFilled />
     }
     

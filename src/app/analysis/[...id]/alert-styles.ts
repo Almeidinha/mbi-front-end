@@ -42,8 +42,11 @@ export const getColorAlertStyle = (
   return style
 }
 
-/** Semantic class for a cell, derived from the structured payload. */
-export const getCellKindClass = (cell?: ITableCell): string | undefined => {
+/**
+ * Semantic class for a cell, derived from the structured payload.
+ * The dimension/line emphasis only applies to multidimensional analyses.
+ */
+export const getCellKindClass = (cell?: ITableCell, multidimensional = false): string | undefined => {
   switch (cell?.kind) {
     case 'TOTAL':
       return 'cell-total'
@@ -52,6 +55,6 @@ export const getCellKindClass = (cell?: ITableCell): string | undefined => {
     default:
       // Calculated participation columns (AH %/AV %) follow the metric style,
       // like the legacy app; only total columns get the gray treatment.
-      return cell?.fieldType === 'D' ? 'cell-dimension' : undefined
+      return multidimensional && cell?.fieldType === 'D' ? 'cell-dimension' : undefined
   }
 }

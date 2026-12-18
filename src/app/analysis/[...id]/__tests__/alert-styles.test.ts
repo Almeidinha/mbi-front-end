@@ -97,7 +97,8 @@ describe('getCellKindClass', () => {
     expect(getCellKindClass(cell('VALUE', true, 'M'))).toBeUndefined();
   });
 
-  it('marks dimension value cells', () => {
-    expect(getCellKindClass(cell('VALUE', false, 'D'))).toBe('cell-dimension');
+  it('marks dimension value cells only for multidimensional analyses', () => {
+    expect(getCellKindClass(cell('VALUE', false, 'D'), true)).toBe('cell-dimension');
+    expect(getCellKindClass(cell('VALUE', false, 'D'), false)).toBeUndefined();
   });
 });

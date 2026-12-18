@@ -10,7 +10,9 @@ import {
 
 import { useWizardStore } from "@/wizard/store/wizardStore";
 import { useShallow } from "zustand/react/shallow";
-import { TableDict } from "../types";
+import { Fk, Field, TableDict, TableDictState } from "../types";
+import { DatabaseTable } from "@/wizard/types";
+import { defaultTo } from "lodash";
 
 type TableModel = {
   addTable: (table: TableDict) => void;
@@ -47,6 +49,50 @@ export { calcTableXY };
 /** Stable table id: the backend uid when present, otherwise the table name. */
 export const getTableId = (table: { uid?: string; tableName: string }): string =>
   table.uid ?? table.tableName;
+
+/**
+ * Builds ERD table entries from the database tables, keeping existing ones
+ * (and their positions). Used to hydrate the wizard when editing an analysis,
+ * so every step has its data even if the Relations graph was never mounted.
+ */
+export const buildTableDict = (
+  databaseTableList: DatabaseTable[],
+  box: { x: number; y: number },
+  theme: string,
+  existing: TableDictState = {} as TableDictState
+): TableDictState => {
+  const result: TableDictState = { ...existing };
+  const tables = Object.values(result) as TableDict[];
+
+  defaultTo(databaseTableList, []).forEach((table) => {
+    const id = getTableId(table);
+    if (result[id]) return;
+
+    const [x, y] = calcTableXY(box, tables, 0);
+    const fields = defaultTo(table.columns, []).map((field) => ({
+      id: field.uid ?? field.columnName,
+      name: field.columnName,
+      pk: !!table.primaryKeys?.find((key) => key.columnName === field.columnName),
+      fk: !!table.foreignKeys?.find((key) => key.fkColumnName === field.columnName),
+      type: field.originalDataType,
+    }));
+
+    const entry = {
+      id,
+      x,
+      y,
+      theme,
+      name: table.tableName,
+      fks: table.foreignKeys,
+      fields,
+    } as TableDict;
+
+    result[id] = entry;
+    tables.push(entry);
+  });
+
+  return result;
+};
 
 const useTableModel: () => TableModel = () => {
   const { tableDict, setTableDict, setLinkDict, box } = useWizardStore(useShallow((state: any) => ({

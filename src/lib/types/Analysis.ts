@@ -114,6 +114,7 @@ export interface IndicatorDTO {
   partialTotalizations: PartialTotalizationsDTO;
   usesSequence: boolean;
   tableType: number;
+  paginate: boolean;
   metricDimensionRestrictions: MetricDimensionRestrictionDTO[]; 
   colorAlerts: ColorsAlertDTO;
   panelIndex: number;

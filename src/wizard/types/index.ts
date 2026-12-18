@@ -69,6 +69,7 @@ export type AnalysisInput = {
   connectionId: string,
   name: string,
   usesSequence?: boolean,
+  paginate?: boolean,
   defaultDisplay?: string,
   fields: FieldDTO[]
   tableType: number,
