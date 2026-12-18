@@ -1,5 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { colorEvent, toDTO, toFormValues } from '@/app/analysis/components/color-alerts/helpers';
+import {
+  DATE_OPERATORS,
+  FIELD_OPERATORS,
+  NUMBER_OPERATORS,
+  TEXT_OPERATORS,
+  colorEvent,
+  getAlertWarnings,
+  getOperatorOptions,
+  toDTO,
+  toFormValues,
+} from '@/app/analysis/components/color-alerts/helpers';
 import { ColorAlertDTO } from '@/lib/types/Analysis';
 
 const alert: ColorAlertDTO = {
@@ -25,7 +35,9 @@ const alert: ColorAlertDTO = {
 
 describe('color alert form converters', () => {
   it('round-trips a DTO through the form values', () => {
-    const dto = toDTO(toFormValues(alert));
+    const named = { ...alert, name: 'Critical sales' };
+    const dto = toDTO(toFormValues(named));
+    expect(dto.name).toBe('Critical sales');
     expect(dto.firstField?.fieldId).toBe(2);
     expect(dto.operator?.symbol).toBe('>=');
     expect(dto.firstValue).toBe('10');
@@ -62,5 +74,33 @@ describe('color alert form converters', () => {
     expect(colorEvent('#ff000480')).toBe('#ff0004');
     expect(colorEvent({ toHexString: () => '#00ff00' })).toBe('#00ff00');
     expect(colorEvent(null)).toBeUndefined();
+  });
+});
+
+describe('getOperatorOptions', () => {
+  it('only offers operators that can match the field', () => {
+    expect(getOperatorOptions({ fieldType: 'D', dataType: 'S' }).map((o) => o.value)).toEqual(TEXT_OPERATORS);
+    expect(getOperatorOptions({ fieldType: 'D', dataType: 'D' }).map((o) => o.value)).toEqual(DATE_OPERATORS);
+    expect(getOperatorOptions({ fieldType: 'M', dataType: 'N' }).map((o) => o.value)).toEqual(NUMBER_OPERATORS);
+    expect(getOperatorOptions({ fieldType: 'D', dataType: 'S' }, true).map((o) => o.value)).toEqual(FIELD_OPERATORS);
+  });
+});
+
+describe('getAlertWarnings', () => {
+  const dimension = { fieldType: 'D', defaultField: 'S' };
+
+  it('warns about dimension alerts outside multidimensional analyses', () => {
+    expect(getAlertWarnings(dimension, {}, false)).toContain('Dimension alerts only apply to multidimensional analyses.');
+    expect(getAlertWarnings(dimension, {}, true)).toEqual([]);
+  });
+
+  it('warns about fields that are not displayed', () => {
+    expect(getAlertWarnings({ fieldType: 'M', defaultField: 'N' }, {}, true)).toHaveLength(1);
+  });
+
+  it('warns when the function has no matching column', () => {
+    const field = { fieldType: 'M', defaultField: 'S', verticalAnalysis: false };
+    expect(getAlertWarnings(field, { firstFieldFunction: 'analiseVertical' }, true)).toHaveLength(1);
+    expect(getAlertWarnings({ ...field, verticalAnalysis: true }, { firstFieldFunction: 'analiseVertical' }, true)).toEqual([]);
   });
 });

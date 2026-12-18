@@ -1,12 +1,13 @@
 import React, { useState } from 'react'
-import { Button, Card, Checkbox, ColorPicker, Col, Form, Input, InputNumber, Popconfirm, Radio, Row, Select, Space, Switch, Table, Tooltip, Typography } from 'antd'
-import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
+import { Alert, Button, Card, Checkbox, ColorPicker, Col, Form, Input, InputNumber, Popconfirm, Radio, Row, Select, Space, Switch, Table, Tooltip, Typography } from 'antd'
+import { DeleteOutlined, EditOutlined, InfoCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { useForm } from 'antd/es/form/Form'
 import { ColorAlertDTO } from '@/lib/types/Analysis'
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore'
 import { useColorAlertMutations, useColorAlertsQuery } from '@/hooks/controllers/color-alerts'
 import { normalizeAlertColor } from '../../[...id]/alert-styles'
-import { AlertFormValues, colorEvent, toDTO, toFormValues } from './helpers'
+import { AlertFormValues, colorEvent, getAlertWarnings, getOperatorOptions, toDTO, toFormValues } from './helpers'
+import ColorAlertsHelp from './ColorAlertsHelp'
 
 // Metric functions an alert can be bound to (legacy AlertasCores vocabulary).
 const FUNCTION_OPTIONS = [
@@ -24,11 +25,6 @@ const FUNCTION_OPTIONS = [
   { value: 'participacaoAcumulada', label: 'Accumulated participation (%)' },
   { value: 'acumuladoVertical', label: 'Vertical accumulated' },
 ]
-
-const toOperatorOptions = (operators: string[]) => operators.map((symbol) => ({ value: symbol, label: symbol }))
-
-const VALUE_OPERATORS = toOperatorOptions(['=', '>', '>=', '<', '<=', '<>', 'like', 'notlike', 'like%', 'between'])
-const FIELD_OPERATORS = toOperatorOptions(['=', '>', '>=', '<', '<=', '<>'])
 
 const ACTION_OPTIONS = [
   { value: 'celula', label: 'Cell' },
@@ -51,14 +47,22 @@ const ColorAlerts = () => {
   const [form] = useForm<AlertFormValues>()
   const [editing, setEditing] = useState<ColorAlertDTO | undefined>(undefined)
   const [formOpen, setFormOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
 
+  const firstFieldId = Form.useWatch('firstFieldId', form)
   const compareToAnotherField = Form.useWatch('compareToAnotherField', form)
   const operator = Form.useWatch('operator', form)
+  const firstFieldFunction = Form.useWatch('firstFieldFunction', form)
   const fontColor = Form.useWatch('fontColor', form)
   const backgroundColor = Form.useWatch('backgroundColor', form)
   const fontSize = Form.useWatch('fontSize', form)
   const bold = Form.useWatch('bold', form)
   const italic = Form.useWatch('italic', form)
+
+  const selectedField = indicator?.fields?.find((f) => f.fieldId === firstFieldId)
+  const isDimension = selectedField?.fieldType === 'D'
+  const operatorOptions = getOperatorOptions(selectedField, compareToAnotherField)
+  const warnings = getAlertWarnings(selectedField, { firstFieldFunction }, !!indicator?.multidimensional)
 
   const fieldOptions = (indicator?.fields ?? []).map((f) => ({ value: f.fieldId, label: f.title }))
   const fieldTitle = (fieldId?: number) =>
@@ -85,6 +89,13 @@ const ColorAlerts = () => {
 
   const columns = [
     { title: '#', dataIndex: 'sequence', width: 50 },
+    {
+      title: 'Name',
+      dataIndex: 'name',
+      width: 180,
+      render: (name: string | undefined, alert: ColorAlertDTO) =>
+        name || <Typography.Text type='secondary'>Alert {alert.sequence}</Typography.Text>,
+    },
     {
       title: 'Field',
       key: 'field',
@@ -140,7 +151,13 @@ const ColorAlerts = () => {
     },
   ]
 
-  return <Card type='inner' title='Color alerts' style={{ width: '900px' }}>
+  return <>
+    <Card
+      type='inner'
+      title='Color alerts'
+      style={{ width: '900px' }}
+      extra={<Tooltip title="How color alerts work"><Button type='text' icon={<InfoCircleOutlined />} onClick={() => setHelpOpen(true)} /></Tooltip>}
+    >
     <Space orientation='vertical' style={{ width: '100%' }}>
       <Button type='primary' icon={<PlusOutlined />} onClick={() => openForm()}>New alert</Button>
 
@@ -166,20 +183,48 @@ const ColorAlerts = () => {
           initialValues={toFormValues(editing)}
           preserve={false}
         >
+          {warnings.length > 0 && <Alert
+            type='warning'
+            showIcon
+            style={{ marginBottom: 12 }}
+            description={<ul style={{ margin: 0, paddingLeft: 18 }}>{warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>}
+          />}
+          <Row gutter={12}>
+            <Col span={12}>
+              <Form.Item label="Name" name="name">
+                <Input placeholder="e.g. High sales" maxLength={100} allowClear />
+              </Form.Item>
+            </Col>
+          </Row>
           <Row gutter={12}>
             <Col span={8}>
               <Form.Item label="Field" name="firstFieldId" rules={[{ required: true, message: 'Select a field' }]}>
-                <Select options={fieldOptions} showSearch optionFilterProp="label" />
+                <Select
+                  options={fieldOptions}
+                  showSearch
+                  optionFilterProp="label"
+                  onChange={(fieldId) => {
+                    const field = indicator?.fields?.find((f) => f.fieldId === fieldId)
+                    const allowed = getOperatorOptions(field, form.getFieldValue('compareToAnotherField'))
+                    if (!allowed.some((o) => o.value === form.getFieldValue('operator'))) {
+                      form.setFieldValue('operator', '=')
+                    }
+                  }}
+                />
               </Form.Item>
             </Col>
             <Col span={8}>
-              <Form.Item label="Function" name="firstFieldFunction">
-                <Select options={FUNCTION_OPTIONS} />
+              <Form.Item
+                label="Function"
+                name="firstFieldFunction"
+                extra={isDimension ? 'Functions do not apply to dimensions.' : undefined}
+              >
+                <Select options={FUNCTION_OPTIONS} disabled={isDimension} />
               </Form.Item>
             </Col>
             <Col span={8}>
               <Form.Item label="Operator" name="operator">
-                <Select options={compareToAnotherField ? FIELD_OPERATORS : VALUE_OPERATORS} />
+                <Select options={operatorOptions} />
               </Form.Item>
             </Col>
           </Row>
@@ -202,8 +247,18 @@ const ColorAlerts = () => {
             </Col>
           </Row>
 
-          <Form.Item label="Compare to another field" name="compareToAnotherField" valuePropName="checked">
-            <Switch onChange={(checked) => { if (checked) form.setFieldValue('operator', '=') }} />
+          <Form.Item
+            label="Compare to another field"
+            name="compareToAnotherField"
+            valuePropName="checked"
+            extra={isDimension ? 'Only metrics can be compared with another field.' : undefined}
+          >
+            <Switch
+              disabled={isDimension}
+              onChange={(checked) => {
+                if (checked) form.setFieldValue('operator', '=')
+              }}
+            />
           </Form.Item>
 
           {compareToAnotherField && <Row gutter={12}>
@@ -278,7 +333,9 @@ const ColorAlerts = () => {
         </Form>
       </Card>}
     </Space>
-  </Card>
+    </Card>
+    <ColorAlertsHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
+  </>
 }
 
 export default ColorAlerts

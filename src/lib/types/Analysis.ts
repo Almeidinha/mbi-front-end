@@ -136,6 +136,7 @@ export interface ColorsAlertDTO {
 }
 export interface ColorAlertDTO {
   sequence: number;
+  name?: string;
   firstField: FieldDTO;
   firstFieldFunction: string;
   operator: OperatorDTO;
