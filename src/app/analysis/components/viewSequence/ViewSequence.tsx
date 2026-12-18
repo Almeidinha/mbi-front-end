@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { FieldView, cloneFieldsAsViews } from '@/lib/types/Field';
-import { Button, Card, Space, Table, Typography } from 'antd'
+import { Button, Space, Table, Typography } from 'antd'
 import { ColumnsType } from 'antd/es/table';
 import ReactDragListView from 'react-drag-listview';
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
@@ -12,6 +12,7 @@ import { mapOrder } from '@/lib/helpers/arrays';
 import { MenuOutlined } from '@ant-design/icons';
 import { useFieldsMutation } from '@/hooks/controllers/fields';
 import { convertToBIAnalysisFieldDTO } from '@/lib/helpers/converters';
+import ModalShell from '@/components/custom/modal-shell/ModalShell';
 import './view-sequence.css';
 
 const tableProps = {
@@ -20,6 +21,8 @@ const tableProps = {
   showHeader: false as const,
   pagination: false as const,
 };
+
+const ICON_COLOR = '#1677ff'
 
 interface IProps {
   onFinish?: () => void
@@ -30,7 +33,7 @@ const sourceColumns: ColumnsType<FieldView> = [
   {
     key: "operate",
     width: 15,
-    render: (text, record, index) =>
+    render: () =>
     <MenuOutlined className="drag-handle"/>
   },
   {
@@ -39,10 +42,10 @@ const sourceColumns: ColumnsType<FieldView> = [
     dataIndex: 'name',
     render: (text, record) => record.fieldType === FieldTypes.DIMENSION 
     ? <Space orientation='horizontal' size={6}>
-        <CubeStackIcon style={{color:'#3377cc'}}/><Typography.Text>{text}</Typography.Text>
+        <CubeStackIcon style={{color: ICON_COLOR}}/><Typography.Text>{text}</Typography.Text>
       </Space> 
     : <Space orientation='horizontal' size={6}>
-        <SetSquareIcon style={{color:'#3377cc'}}/><Typography.Text>{text}</Typography.Text>
+        <SetSquareIcon style={{color: ICON_COLOR}}/><Typography.Text>{text}</Typography.Text>
       </Space>
   },
 ]
@@ -77,26 +80,29 @@ const ViewSequence = (props: IProps) => {
     }
   }
 
+  // Only visible fields are listed (and draggable), so indexes always match.
+  const visibleFields = fields.filter((field) => field.defaultField === 'S')
+
   const handleOk = () => {
-    if (isDefined(fields)) {
-      fields.filter((field) => field.defaultField !== 'N').forEach((field, index) => {
-        field.visualizationSequence =  index+1
-      })
-      editFields({
-        fields: fields.map((field) => convertToBIAnalysisFieldDTO(field)),
-        onSuccess: () => props.onFinish?.()
-      })
-    }
+    let sequence = 0
+    const renumbered = fields.map((field) => field.defaultField === 'S'
+      ? { ...field, visualizationSequence: ++sequence }
+      : field)
+    editFields({
+      fields: renumbered.map((field) => convertToBIAnalysisFieldDTO(field)),
+      onSuccess: () => props.onFinish?.()
+    })
   }
 
   const dragProps = {
     onDragEnd(fromIndex: number, toIndex: number) {
-      const data = [...fields.filter((field) => ['S', 'T'].includes(field.defaultField))];
+      const data = visibleFields.map((field) => ({...field}));
       const item = data.splice(fromIndex, 1)[0];
       data.splice(toIndex, 0, item);
       const ordered = mapOrder(fields, data.map((d) => d.fieldId), "fieldId")
       
       if (is(indicator?.multidimensional)) {
+        // Dimensions must stay before metrics in the cube hierarchy.
         const dimensions = ordered.filter(field => field.fieldType === FieldTypes.DIMENSION)
         const metrics = ordered.filter(field => field.fieldType === FieldTypes.METRIC)
         setFields([...dimensions, ...metrics])
@@ -108,25 +114,25 @@ const ViewSequence = (props: IProps) => {
     handleSelector: "svg",
   };
 
-  return <Space orientation='vertical' style={{width: '100%'}}>
-    <Card type='inner' loading={isEditingFields}>
-      <CustomTableHeader title='Available Fields'>
-        <ReactDragListView {...dragProps}>
-          <Table
-            {...tableProps}
-            style={{width: '100%', overflow: 'auto'}}
-            rootClassName='view-sequence-table'
-            columns={sourceColumns}
-            dataSource={fields.filter(field => field.defaultField === 'S').map(field => ({...field, key: field.fieldId}))}
-          />
-        </ReactDragListView>
-      </CustomTableHeader>
-    </Card>
-    <Space style={{width: '100%', flexDirection: 'row-reverse'}}>              
-      <Button onClick={handleOk} type='primary' loading={isEditingFields}>ok</Button>
-      <Button type='default' onClick={props.onCancel}>Cancel</Button>
-    </Space>
-  </Space>
+  return <ModalShell
+    title='View order'
+    footer={<Space>
+      <Button onClick={props.onCancel}>Cancel</Button>
+      <Button onClick={handleOk} type='primary' loading={isEditingFields}>Ok</Button>
+    </Space>}
+  >
+    <CustomTableHeader title='Available Fields'>
+      <ReactDragListView {...dragProps}>
+        <Table
+          {...tableProps}
+          rootClassName='view-sequence-table'
+          columns={sourceColumns}
+          dataSource={visibleFields.map(field => ({...field, key: field.fieldId}))}
+          locale={{ emptyText: 'No visible fields' }}
+        />
+      </ReactDragListView>
+    </CustomTableHeader>
+  </ModalShell>
 }
 
 export default ViewSequence

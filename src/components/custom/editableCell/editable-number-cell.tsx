@@ -74,13 +74,13 @@ export const EditableNumberCell = <T,>(props: EditableNumberCellProps<T>) => {
                 return Promise.reject(`Field is required.`);
               }
               if (isNaN(value)) {
-                return Promise.reject(`Field is required.`);
+                return Promise.reject(`Enter a number.`);
               }
               if (value < 0) {
-                return Promise.reject(`Field Cant be negative`);
+                return Promise.reject(`Decimals can't be negative`);
               }
-              if (value > 11) {
-                return Promise.reject(`Field Cant be Greater than 10`);
+              if (value > 10) {
+                return Promise.reject(`Decimals can't be greater than 10`);
               }
               return Promise.resolve();
             },

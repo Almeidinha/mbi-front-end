@@ -1,13 +1,13 @@
-import React from 'react'
+import React, { useCallback, useMemo } from 'react'
 
-import { FieldView } from '@/lib/types/Field'
-import { Button, Card, Select, Space, Switch, Table } from 'antd'
-import { analysisTypeTableProps } from './constants'
+import { Button, Select, Space, Switch, Table } from 'antd'
 import { ColumnType } from 'antd/es/table'
+import { FieldView } from '@/lib/types/Field'
 import enumToOptions from '@/lib/helpers/enumToOptions'
 import { VerticalAnalysisTypes, VertycalTotalization } from './types'
+import { analysisTypeTableProps } from './constants'
+import ModalShell from '@/components/custom/modal-shell/ModalShell'
 import './pages.css'
-import { is } from '@/lib/helpers/safe-navigation'
 
 
 interface IProps {
@@ -16,6 +16,11 @@ interface IProps {
   fields: FieldView[]
   setFields: React.Dispatch<React.SetStateAction<FieldView[]>>
 }
+
+const TOTALIZATION_OPTIONS = enumToOptions(VertycalTotalization)
+  .filter((option: any) => option.value !== VertycalTotalization.APPLY_EXPRESSION)
+
+const VERTICAL_ANALYSIS_OPTIONS = enumToOptions(VerticalAnalysisTypes)
 
 const getColumns = (handleSave: (field: FieldView) => void): ColumnType<FieldView>[] => {
   return [
@@ -31,7 +36,7 @@ const getColumns = (handleSave: (field: FieldView) => void): ColumnType<FieldVie
       align: 'center',
       width: 160,
       render: (value: boolean, record: FieldView) => <Select 
-        options={enumToOptions(VertycalTotalization).filter((option: any) => option.value !== VertycalTotalization.APPLY_EXPRESSION)}
+        options={TOTALIZATION_OPTIONS}
         value={value ? 'S' : 'N'}
         style={{width: '100%'}}
         onChange={(value) => handleSave({
@@ -49,9 +54,10 @@ const getColumns = (handleSave: (field: FieldView) => void): ColumnType<FieldVie
       align: 'center',
       width: 160,
       render: (value: string, record: FieldView) => <Select 
-        options={enumToOptions(VerticalAnalysisTypes)}
+        options={VERTICAL_ANALYSIS_OPTIONS}
         value={value}
         style={{width: '100%'}}
+        disabled={!record.totalizingField}
         onChange={(value) => handleSave({
           ...record,
           verticalAnalysis: value !== 'N',
@@ -85,32 +91,31 @@ const getColumns = (handleSave: (field: FieldView) => void): ColumnType<FieldVie
 
 const VerticalAnalysis = (props: IProps) => {
 
+  const { setFields } = props
 
-  const handleSave = (row: FieldView) => {
-    const updatedFields = props.fields.map(field => {
-      if (field.fieldId === row.fieldId) {
-        return { ...field, ...row };
-      }
-      return field;
-    });
-    props.setFields(updatedFields);
-  };
+  const handleSave = useCallback((row: FieldView) => {
+    setFields((prev) => prev.map(field => field.fieldId === row.fieldId ? { ...field, ...row } : field))
+  }, [setFields])
 
-  return <Space orientation='vertical' style={{width: '100%'}}>
-    <Card type='inner'>
-      <Table
-        {...analysisTypeTableProps}
-        rootClassName='vertical-analysis-table'
-        rowClassName={() => 'editable-row'}
-        columns={getColumns(handleSave)}
-        dataSource={props.fields}
-      />
-    </Card>
-    <Space style={{width: '100%', flexDirection: 'row-reverse'}}>              
-      <Button onClick={props.onFinish} type='primary'>ok</Button>
-      <Button type='default' onClick={props.onCancel}>Cancel</Button>
-    </Space>
-  </Space>
+  const columns = useMemo(() => getColumns(handleSave), [handleSave])
+
+  return <ModalShell
+    title='Vertical analysis'
+    footer={<Space>
+      <Button onClick={props.onCancel}>Cancel</Button>
+      <Button onClick={props.onFinish} type='primary'>Ok</Button>
+    </Space>}
+  >
+    <Table
+      {...analysisTypeTableProps}
+      rootClassName='vertical-analysis-table'
+      rowClassName={() => 'editable-row'}
+      rowKey='fieldId'
+      columns={columns}
+      dataSource={props.fields}
+      locale={{ emptyText: 'No visible metrics' }}
+    />
+  </ModalShell>
 }
 
 export default VerticalAnalysis

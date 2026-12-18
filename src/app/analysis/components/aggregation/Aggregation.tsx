@@ -1,13 +1,15 @@
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 
 import { FieldView, cloneFieldsAsViews } from '@/lib/types/Field';
-import Table, { ColumnType } from 'antd/es/table';
-import { Button, Card, Select, Space } from 'antd';
+import { Button, Select, Space, Table } from 'antd';
+import { ColumnType } from 'antd/es/table';
 import { AggregationType } from '@/ERDEngine/types';
 import enumToOptions from '@/lib/helpers/enumToOptions';
 import { useFieldsMutation } from '@/hooks/controllers/fields';
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
 import { convertToBIAnalysisFieldDTO } from '@/lib/helpers/converters';
+import { FieldTypes } from '@/lib/types/Filter';
+import ModalShell from '@/components/custom/modal-shell/ModalShell';
 import './aggregation.css'
 
 const tableProps = {
@@ -51,44 +53,44 @@ const Aggregation = (props: IProps) => {
     indicator,
   } = useAnalysisIndicator()
 
+  // Aggregation only applies to metrics.
   const [fields, setFields] = useState<FieldView[]>(
-    cloneFieldsAsViews(indicator?.fields).filter((field) => field.dataType === 'N')
+    cloneFieldsAsViews(indicator?.fields)
+      .filter((field) => field.fieldType === FieldTypes.METRIC)
       .sort((a, b) => a.visualizationSequence - b.visualizationSequence)
   )
 
   const handleSave = (row: FieldView) => {
-    const updatedFields = fields.map(field => {
-      if (field.fieldId === row.fieldId) {
-        return { ...field, ...row };
-      }
-      return field;
-    });
-    setFields(updatedFields);
+    setFields((old) => old.map(field => field.fieldId === row.fieldId ? { ...field, ...row } : field))
   };
 
   const handleOk = () => {
-    
+    if (fields.length === 0) return
     editFields({
       fields: fields.map((field) => convertToBIAnalysisFieldDTO(field)),
       onSuccess: () => props.onFinish?.()
     })
   }
 
-  return <Space orientation='vertical' style={{width: '100%'}}>
-    <Card type='inner'>
-      <Table
-        {...tableProps}
-        rootClassName='aggregation-table'
-        rowClassName={() => 'editable-row'}
-        columns={getColumns(handleSave)}
-        dataSource={fields}
-      />
-    </Card>
-    <Space style={{width: '100%', flexDirection: 'row-reverse'}}>              
-      <Button onClick={handleOk} type='primary' loading={isEditingFields}>ok</Button>
-      <Button type='default' onClick={props.onCancel}>Cancel</Button>
-    </Space>
-  </Space>
+  const columns = useMemo(() => getColumns(handleSave), [])
+
+  return <ModalShell
+    title='Aggregations'
+    footer={<Space>
+      <Button onClick={props.onCancel}>Cancel</Button>
+      <Button onClick={handleOk} type='primary' loading={isEditingFields} disabled={fields.length === 0}>Ok</Button>
+    </Space>}
+  >
+    <Table
+      {...tableProps}
+      rootClassName='aggregation-table'
+      rowKey='fieldId'
+      rowClassName={() => 'editable-row'}
+      columns={columns}
+      dataSource={fields}
+      locale={{ emptyText: 'No metrics to aggregate' }}
+    />
+  </ModalShell>
 }
 
 export default Aggregation

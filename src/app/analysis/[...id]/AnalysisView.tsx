@@ -271,7 +271,7 @@ const AnalysisView = (params: IAnalysisView) => {
     )
   }
 
-  const handAggregationClick = () => {
+  const handleAggregationClick = () => {
     if (!hasNumericFields) {
       notification.info({
         title: 'Aggregations unavailable',
@@ -281,7 +281,7 @@ const AnalysisView = (params: IAnalysisView) => {
       return
     }
     openModal(
-      <Typography.Text type='secondary'>Add Aggregation</Typography.Text>,
+      <div style={{height: '20px'}}/>,
       <Aggregation onCancel={closeModal} onFinish={() => {
         closeModal()
         reloadAnalysisResult()
@@ -320,7 +320,7 @@ const AnalysisView = (params: IAnalysisView) => {
 
   const handleViewSequenceClick = () => {
     openModal(
-      <Typography.Text type='secondary'>View Sequence</Typography.Text>,
+      <div style={{height: '20px'}}/>,
       <ViewSequence 
         onCancel={closeModal} 
         onFinish={() => {
@@ -335,7 +335,7 @@ const AnalysisView = (params: IAnalysisView) => {
       return
     }
     openModal(
-      <Typography.Text type='secondary'>Decimal Positions</Typography.Text>,
+      <div style={{height: '20px'}}/>,
       <DecimalPositions 
         onCancel={closeModal} 
         onFinish={() => {
@@ -347,7 +347,7 @@ const AnalysisView = (params: IAnalysisView) => {
 
   const handleOrderClick = () => {
     openModal(
-      <Typography.Text type='secondary'>Set Fields Order</Typography.Text>,
+      <div style={{height: '20px'}}/>,
       <OrderFields
         onCancel={closeModal} 
         onFinish={() => {
@@ -359,7 +359,7 @@ const AnalysisView = (params: IAnalysisView) => {
 
   const handleVerticalAnalysisClick = () => {
     openModal(
-      <Typography.Text type='secondary'>Vertical Analysis Configuration</Typography.Text>,
+      <div style={{height: '20px'}}/>,
       <AnalysisTypeConfiguration
         analysisType={AnalysisType.VERTICAL} 
         onCancel={closeModal} 
@@ -380,7 +380,7 @@ const AnalysisView = (params: IAnalysisView) => {
       return;
     }
     openModal(
-      <Typography.Text type='secondary'>Horizontal Analysis Configuration</Typography.Text>,
+      <div style={{height: '20px'}}/>,
       <AnalysisTypeConfiguration
         analysisType={AnalysisType.HORIZONTAL} 
         onCancel={closeModal} 
@@ -393,7 +393,7 @@ const AnalysisView = (params: IAnalysisView) => {
 
   const handleDrillDownSequenceClick = () => {    
     openModal(
-      <Typography.Text type='secondary'>Drill Down Sequence</Typography.Text>,
+      <div style={{height: '20px'}}/>,
       <DrillDownSequence
         onCancel={closeModal} 
         onFinish={() => {
@@ -425,7 +425,7 @@ const AnalysisView = (params: IAnalysisView) => {
     { key: 'type', title: 'Change Type', icon: <InsertColumnIcon className='active'/>, onClick: handleAnalysisTypeChange },
     { key: 'filter', title: 'Filter', icon: <AddFilterIcon className='active'/>, onClick: handleFilterClick },
     { key: 'alerts', title: 'Color Alerts', icon: <BgColorsOutlined className='active'/>, onClick: handleColorAlertsClick },
-    { key: 'agg', title: hasNumericFields ? 'Aggregations' : 'Aggregations (requires numeric metrics)', icon: <AggregationIcon className={hasNumericFields ? 'active' : ''}/>, onClick: handAggregationClick },
+    { key: 'agg', title: hasNumericFields ? 'Aggregations' : 'Aggregations (requires numeric metrics)', icon: <AggregationIcon className={hasNumericFields ? 'active' : ''}/>, onClick: handleAggregationClick },
     { key: 'viewSeq', title: 'Change View Order', icon: <ViewSequenceIcon className='active'/>, onClick: handleViewSequenceClick },
     { key: 'order', title: 'Fields Order', icon: <OrderIcon className='active'/>, onClick: handleOrderClick },
     { key: 'drill', title: 'Drill Down Sequence', icon: <DrillDownIcon className='active'/>, onClick: handleDrillDownSequenceClick },

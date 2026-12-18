@@ -1,7 +1,6 @@
 
 .aggregation-table, .horizontal-analysis-table {
   width: 100%;
-  overflow: auto;
   border: 1px solid #f0f0f0;
   border-radius: 6px;
   border-bottom: none;

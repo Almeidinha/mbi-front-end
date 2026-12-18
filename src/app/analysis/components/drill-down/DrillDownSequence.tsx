@@ -1,7 +1,7 @@
 import { useFieldsMutation } from '@/hooks/controllers/fields';
 import { FieldView, cloneFieldsAsViews } from '@/lib/types/Field';
-import { Button, Card, Col, Divider, Flex, Row, Space, Typography } from 'antd';
-import Table, { ColumnsType } from 'antd/es/table';
+import { Button, Col, Divider, Flex, Row, Space, Table, Typography } from 'antd';
+import { ColumnsType } from 'antd/es/table';
 import React, { useState } from 'react'
 import ReactDragListView from 'react-drag-listview';
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
@@ -10,6 +10,7 @@ import { convertToBIAnalysisFieldDTO } from '@/lib/helpers/converters';
 import { useTableTransferRowClick } from '../../hooks/use-table-transfer-row-click';
 import { DragOutlined, MenuOutlined, StepBackwardOutlined, StepForwardOutlined } from '@ant-design/icons';
 import { getDragProps } from '@/components/custom/dragable/DragableProps';
+import ModalShell from '@/components/custom/modal-shell/ModalShell';
 
 import './drill-down-sequence.css'
 
@@ -29,7 +30,7 @@ const sourceColumns: ColumnsType<FieldView> = [
   {
     key: 'name',
     dataIndex: 'name',
-    render: (text, record) => <Flex style={{marginLeft: '12px'}}>{text}</Flex>
+    render: (text) => <Flex style={{marginLeft: '12px'}}>{text}</Flex>
   },
 ]
 
@@ -67,6 +68,7 @@ const DrillDownSequence = (props: IProps) => {
     key: 'fieldId'
   })
 
+  // Only dimensions participate in the drill-down hierarchy.
   const [fields, setFields] = useState<FieldView[]>(
     cloneFieldsAsViews(indicator?.fields)
       .filter((field) => field.fieldType === FieldTypes.DIMENSION)
@@ -74,88 +76,79 @@ const DrillDownSequence = (props: IProps) => {
   )
 
   const moveFieldIn = () => {
-    fields
-      .filter((field) => sourceKeys.includes(Number(field.fieldId)))
-      .forEach((field) => field.drillDown = true)
+    setFields((prev) => prev.map((field) =>
+      sourceKeys.includes(field.fieldId!) && !field.drillDown ? { ...field, drillDown: true } : field))
     setSourceKeys([])
   }
 
   const moveFieldOut = () => {
-    fields.filter((field) => destineKeys.includes(Number(field.fieldId)))
-      .forEach((field) => {
-        field.drillDown  = false
-        field.drillDownSequence = 0
-      })
+    setFields((prev) => prev.map((field) =>
+      destineKeys.includes(field.fieldId!) ? { ...field, drillDown: false, drillDownSequence: 0 } : field))
     setDestineKeys([])
   }
 
   const handleOk = () => {
-    fields
-      .filter((field) => field.drillDown)
-      .forEach((field, i) => {
-      field.drillDownSequence = i+1 
-    })
-    
+    let sequence = 0
+    const ordered = fields.map((field) => field.drillDown
+      ? { ...field, drillDownSequence: ++sequence }
+      : { ...field, drillDownSequence: 0 })
+
     editFields({
-      fields: fields.map((field) => convertToBIAnalysisFieldDTO(field)),
+      fields: ordered.map((field) => convertToBIAnalysisFieldDTO(field)),
       onSuccess: () => props.onFinish?.()
     })
   }
 
-  return <Space orientation='vertical' style={{width: '100%'}}>
-    <Card type='inner'>
-      <Col span={24}>
-        <Row>
-          <Col span={10}>
-            <Table
-              {...tableProps}
-              title={() => <Typography.Text type='secondary' strong>Available Fields</Typography.Text>}
-              style={{width: '100%', overflow: 'auto'}}
-              rootClassName='drill-down-source-table'
-              onRow={onSourceRowClick}
-              columns={sourceColumns}
-              dataSource={fields.filter((field) => !field.drillDown)
-                .map((field) => ({...field, key: field.fieldId})) || []
-              }
-              rowSelection={{
-                type: 'checkbox',
-                selectedRowKeys: sourceKeys
-              }}
-            />
-          </Col>
-          <Col span={4} style={{textAlign: 'center'}}>
-            <Space separator={<Divider orientation="horizontal" />} orientation='vertical' align='center' style={{height: '100%', justifyContent: 'center'}}>
-              <Button onClick={moveFieldIn} type='text' shape="round" icon={<StepForwardOutlined color='#1677ff' />}/>              
-              <Button onClick={moveFieldOut} type='text' shape="round" icon={<StepBackwardOutlined color='#1677ff' />}/>          
-            </Space>
-          </Col>
-          <Col span={10}>
-            <ReactDragListView {...getDragProps({fields, dataIndex: 'fieldId', setter: setFields})}>
-              <Table
-                {...tableProps}
-                title={() => <Typography.Text type='secondary' strong>Selected Fields</Typography.Text>}
-                style={{width: '100%', overflow: 'auto'}}
-                rootClassName='drill-down-destine-table'
-                onRow={onDestineRowClick}
-                columns={destineColumns}
-                dataSource={fields.filter((field) => field.drillDown)
-                  .map((field) => ({...field, key: field.fieldId})) || []
-                }
-                rowSelection={{
-                  type: 'checkbox',
-                  selectedRowKeys: destineKeys
-                }}
-              />
-            </ReactDragListView>
-          </Col>
-        </Row>
+  return <ModalShell
+    title='Drill down sequence'
+    footer={<Space>
+      <Button onClick={props.onCancel}>Cancel</Button>
+      <Button onClick={handleOk} type='primary' loading={isEditingFields}>Ok</Button>
+    </Space>}
+  >
+    <Row gutter={12}>
+      <Col span={10}>
+        <Table
+          {...tableProps}
+          title={() => <Typography.Text type='secondary' strong>Available Fields</Typography.Text>}
+          rootClassName='drill-down-source-table'
+          onRow={onSourceRowClick}
+          columns={sourceColumns}
+          rowKey='fieldId'
+          dataSource={fields.filter((field) => !field.drillDown)}
+          locale={{ emptyText: 'All dimensions selected' }}
+          rowSelection={{
+            type: 'checkbox',
+            selectedRowKeys: sourceKeys
+          }}
+        />
       </Col>
-    </Card>
-    <Space style={{width: '100%', flexDirection: 'row-reverse'}}>              
-      <Button onClick={handleOk} type='primary' loading={isEditingFields}>ok</Button>
-      <Button type='default' onClick={props.onCancel}>Cancel</Button>
-    </Space>
-  </Space>
+      <Col span={4} style={{textAlign: 'center'}}>
+        <Space separator={<Divider orientation="horizontal" />} orientation='vertical' align='center' style={{height: '100%', justifyContent: 'center'}}>
+          <Button aria-label="Add selected dimensions" title="Add selected dimensions" onClick={moveFieldIn} type='text' shape="round" icon={<StepForwardOutlined style={{color:'#1677ff'}}/>}/>
+          <Button aria-label="Remove selected dimensions" title="Remove selected dimensions" onClick={moveFieldOut} type='text' shape="round" icon={<StepBackwardOutlined style={{color:'#1677ff'}}/>}/>
+        </Space>
+      </Col>
+      <Col span={10}>
+        <ReactDragListView {...getDragProps({fields, dataIndex: 'fieldId', setter: setFields})}>
+          <Table
+            {...tableProps}
+            title={() => <Typography.Text type='secondary' strong>Selected Fields</Typography.Text>}
+            rootClassName='drill-down-destine-table'
+            onRow={onDestineRowClick}
+            columns={destineColumns}
+            rowKey='fieldId'
+            dataSource={fields.filter((field) => field.drillDown)}
+            locale={{ emptyText: 'No drill-down dimensions' }}
+            rowSelection={{
+              type: 'checkbox',
+              selectedRowKeys: destineKeys
+            }}
+          />
+        </ReactDragListView>
+      </Col>
+    </Row>
+  </ModalShell>
 }
 
 export default DrillDownSequence

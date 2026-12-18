@@ -1,12 +1,13 @@
-import enumToOptions from '@/lib/helpers/enumToOptions'
+import React, { useCallback, useMemo } from 'react'
+
+import { Button, Select, Space, Switch, Table } from 'antd'
+import { ColumnType } from 'antd/es/table'
 import { FieldView } from '@/lib/types/Field'
-import { Button, Card, Select, Space, Switch } from 'antd'
-import Table, { ColumnType } from 'antd/es/table'
-import React from 'react'
+import enumToOptions from '@/lib/helpers/enumToOptions'
 import { HorizontalAccTypes, HorizontalAnalysisTypes } from './types'
 import { analysisTypeTableProps } from './constants'
+import ModalShell from '@/components/custom/modal-shell/ModalShell'
 import './pages.css'
-import { is } from '@/lib/helpers/safe-navigation'
 
 interface IProps {
   onFinish?: () => void
@@ -14,6 +15,9 @@ interface IProps {
   fields: FieldView[]
   setFields: React.Dispatch<React.SetStateAction<FieldView[]>>
 }
+
+const ACCUMULATED_OPTIONS = enumToOptions(HorizontalAccTypes)
+const HORIZONTAL_ANALYSIS_OPTIONS = enumToOptions(HorizontalAnalysisTypes)
 
 const getColumns = (handleSave: (field: FieldView) => void): ColumnType<FieldView>[] => {
   return [
@@ -71,7 +75,7 @@ const getColumns = (handleSave: (field: FieldView) => void): ColumnType<FieldVie
       align: 'center',
       width: 160,
       render: (value: string, record: FieldView) => <Select 
-      options={enumToOptions(HorizontalAccTypes)}
+      options={ACCUMULATED_OPTIONS}
       value={value}
       style={{width: '100%'}}
       onChange={(value) => handleSave({...record, accumulatedLine: value})}/>
@@ -83,7 +87,7 @@ const getColumns = (handleSave: (field: FieldView) => void): ColumnType<FieldVie
       align: 'center',
       width: 180,
       render: (value: string, record: FieldView) => <Select 
-      options={enumToOptions(HorizontalAnalysisTypes)}
+      options={HORIZONTAL_ANALYSIS_OPTIONS}
       value={value}
       style={{width: '100%'}}
       onChange={(value) => handleSave({...record, horizontalAnalysis: value !== 'N', horizontalAnalysisType: value})}/>
@@ -93,31 +97,31 @@ const getColumns = (handleSave: (field: FieldView) => void): ColumnType<FieldVie
 
 const HorizontalAnalysis = (props: IProps) => {
 
-  const handleSave = (row: FieldView) => {
-    const updatedFields = props.fields.map(field => {
-      if (field.fieldId === row.fieldId) {
-        return { ...field, ...row };
-      }
-      return field;
-    });
-    props.setFields(updatedFields);
-  };
-  
-  return <Space orientation='vertical' style={{width: '100%'}}>
-    <Card type='inner'>
-      <Table
-        {...analysisTypeTableProps}
-        rootClassName='horizontal-analysis-table'
-        rowClassName={() => 'editable-row'}
-        columns={getColumns(handleSave)}
-        dataSource={props.fields}
-      />
-    </Card>
-    <Space style={{width: '100%', flexDirection: 'row-reverse'}}>              
-      <Button onClick={props.onFinish} type='primary'>ok</Button>
-      <Button type='default' onClick={props.onCancel}>Cancel</Button>
-    </Space>
-  </Space>
+  const { setFields } = props
+
+  const handleSave = useCallback((row: FieldView) => {
+    setFields((prev) => prev.map(field => field.fieldId === row.fieldId ? { ...field, ...row } : field))
+  }, [setFields])
+
+  const columns = useMemo(() => getColumns(handleSave), [handleSave])
+
+  return <ModalShell
+    title='Horizontal analysis'
+    footer={<Space>
+      <Button onClick={props.onCancel}>Cancel</Button>
+      <Button onClick={props.onFinish} type='primary'>Ok</Button>
+    </Space>}
+  >
+    <Table
+      {...analysisTypeTableProps}
+      rootClassName='horizontal-analysis-table'
+      rowClassName={() => 'editable-row'}
+      rowKey='fieldId'
+      columns={columns}
+      dataSource={props.fields}
+      locale={{ emptyText: 'No visible metrics' }}
+    />
+  </ModalShell>
 }
 
 export default HorizontalAnalysis
