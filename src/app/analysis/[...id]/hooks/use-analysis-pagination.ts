@@ -8,6 +8,8 @@ export const useAnalysisPagination = () => {
   const [pageSize, setPageSize] = useState(10);
   const [paginate, setPaginate] = useState(false);
   const [paginateOverride, setPaginateOverride] = useState<boolean>();
+  // Merged cells (rowspan) cannot be split across pages.
+  const [hasMergedCells, setHasMergedCells] = useState(false);
 
   const onPaginationChange = (nextPage: number, nextPageSize: number) => {
     setPage(nextPage - 1);
@@ -24,8 +26,10 @@ export const useAnalysisPagination = () => {
     pageSize,
     paginate,
     paginateOverride,
+    hasMergedCells,
     setPaginate,
     setPaginateOverride,
+    setHasMergedCells,
     onPaginationChange,
     handlePaginateSaved,
   };
@@ -46,17 +50,32 @@ export const useAdoptServerPagination = (
   setIndicator: (indicator: IndicatorDTO | undefined) => void,
   pagination: ReturnType<typeof useAnalysisPagination>,
 ) => {
-  const { paginateOverride, setPaginate, setPaginateOverride } = pagination;
+  const { paginateOverride, setPaginate, setPaginateOverride, setHasMergedCells } = pagination;
+
+  useEffect(() => {
+    const rows = analysisResult?.table?.rows ?? [];
+    // A page boundary inside a rowspan group renders broken rows.
+    setHasMergedCells(
+      rows.some((row) =>
+        row.some((cell) => (cell?.rowspan ?? 1) > 1 || (cell?.colspan ?? 1) > 1),
+      ),
+    );
+  }, [analysisResult, setHasMergedCells]);
 
   useEffect(() => {
     const response = analysisResult?.indicator;
     if (!isDefined(response)) return;
-    setIndicator(response);
+    // Keep the store in sync with the effective value: a cached page fetched
+    // before a local save can still carry the old paginate flag.
+    setIndicator(
+      paginateOverride != null
+        ? { ...response, paginate: paginateOverride }
+        : response,
+    );
     if (isStale || isPlaceholderData) return;
-    const serverPaginate = is(response.paginate);
-    if (paginateOverride != null && serverPaginate !== paginateOverride) return;
-    setPaginate(serverPaginate);
-    setPaginateOverride(undefined);
+    // A locally saved value wins until the view remounts.
+    if (paginateOverride != null) return;
+    setPaginate(is(response.paginate));
   }, [
     analysisResult,
     isStale,
@@ -64,6 +83,5 @@ export const useAdoptServerPagination = (
     setIndicator,
     paginateOverride,
     setPaginate,
-    setPaginateOverride,
   ]);
 };

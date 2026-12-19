@@ -44,6 +44,7 @@ import {
 import {
   CloseCircleOutlined,
   EditOutlined,
+  InfoCircleOutlined,
   MenuOutlined,
 } from "@ant-design/icons";
 import { useCallback, useMemo, useState } from "react";
@@ -86,7 +87,9 @@ const AnalysisView = (params: IAnalysisView) => {
   const compactToolbar = useCompactToolbar();
   const { notification } = App.useApp();
   const pagination = useAnalysisPagination();
-  const { page, pageSize, paginate, handlePaginateSaved, onPaginationChange } = pagination;
+  const { page, pageSize, paginate, hasMergedCells, handlePaginateSaved, onPaginationChange } = pagination;
+  // Merged cells (rowspans) cannot be split across pages: fall back to the full table.
+  const paginateTable = paginate && !hasMergedCells;
 
   const { indicatorId } = params;
 
@@ -103,8 +106,8 @@ const AnalysisView = (params: IAnalysisView) => {
     error: analysisErrorDetail,
   } = useAnalysisTableQuery({
     analysisId: indicatorId,
-    page: paginate ? page : undefined,
-    size: paginate ? pageSize : undefined,
+    page: paginateTable ? page : undefined,
+    size: paginateTable ? pageSize : undefined,
   });
 
   useAdoptServerPagination(analysisResult, isStale, isPlaceholderData, setIndicator, pagination);
@@ -211,7 +214,10 @@ const AnalysisView = (params: IAnalysisView) => {
       <div style={{ height: "20px" }} />,
       <ManageAnalysis
         onFinish={closeModal}
-        onPaginateSaved={handlePaginateSaved}
+        onPaginateSaved={(value) => {
+          handlePaginateSaved(value);
+          if (indicator) setIndicator({ ...indicator, paginate: value });
+        }}
       />,
     );
   };
@@ -489,6 +495,11 @@ const AnalysisView = (params: IAnalysisView) => {
           <Typography.Text type="secondary" strong>
             {indicator?.name ?? "Indicator"}
           </Typography.Text>
+          {paginate && hasMergedCells && (
+            <Tooltip title="Pagination is disabled for tables with merged cells">
+              <InfoCircleOutlined style={{ color: "#faad14" }} />
+            </Tooltip>
+          )}
         </Flex>
         <Flex
           justify="flex-end"
@@ -585,7 +596,7 @@ const AnalysisView = (params: IAnalysisView) => {
             : undefined
         }
         pagination={
-          paginate
+          paginateTable
             ? {
                 current: page + 1,
                 pageSize,

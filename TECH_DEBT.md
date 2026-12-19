@@ -140,7 +140,27 @@ and the cache-key concerns from item 5.
 
 ---
 
-## 7. React Query defaults & invalidation conventions
+## 7. Analysis table has no virtualization
+
+**Where:** `src/app/analysis/[...id]/AnalysisView.tsx`, `hooks/use-analysis-pagination.ts`.
+
+**Problem:** Large tables render every row at once. Server pagination is the only
+row limiter, and it is disabled when the table contains merged cells (rowspans):
+the backend pages raw rows, so a page boundary inside a rowspan group renders
+broken rows. antd's virtual table is not a drop-in fix either - its virtual
+scrolling assumes uniform row heights, which rowspan cells break.
+
+**Impact:** Very large analyses are slow to render; merged tables must load fully.
+
+**Proposed fix:** Either page on rowspan-group boundaries in the backend (pages
+stay intact, page sizes vary), or cache the full table and virtualize rendering
+with a rowspan-aware implementation.
+
+**Effort/risk:** Medium-large.
+
+---
+
+## 8. React Query defaults & invalidation conventions
 
 **Where:** `src/app/providers.tsx`, various `hooks/controllers/*`.
 
@@ -159,7 +179,7 @@ filters). Document the convention.
 
 ---
 
-## 8. Test coverage gaps
+## 9. Test coverage gaps
 
 **Where:** whole app.
 
@@ -179,7 +199,7 @@ backend integration tests for the new endpoints.
 
 ---
 
-## 9. Wire `FieldDTO` / `BIAnalysisFieldDTO` still large
+## 10. Wire `FieldDTO` / `BIAnalysisFieldDTO` still large
 
 **Where:** `src/lib/types/Field.ts`, `src/lib/types/Filter.ts`.
 

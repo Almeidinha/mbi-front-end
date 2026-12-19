@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react'
-import { Button, Select, Space, Switch, Table, Tabs, Tag, Tooltip, Typography } from 'antd'
+import { Alert, Button, Select, Space, Switch, Table, Tabs, Tag, Tooltip, Typography } from 'antd'
 import { InfoCircleOutlined } from '@ant-design/icons'
 import { ColumnType } from 'antd/es/table'
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore'
@@ -28,7 +28,7 @@ const tableProps = {
 
 const nameRender = (text: string, record: FieldView) => (
   <Space size={6}>
-    {text}
+    {record.expression ? record.title : text}
     {record.defaultField !== 'S' && <Tag color='default'>hidden</Tag>}
   </Space>
 )
@@ -47,6 +47,16 @@ const PartialTotalizations = (props: IProps) => {
     setFields((prev) => prev.map((field) => field.fieldId === row.fieldId ? { ...field, ...row } : field))
   }, [])
 
+  const dimensions = fields.filter((field) => field.fieldType === FieldTypes.DIMENSION)
+  const metrics = fields.filter((field) => field.fieldType === FieldTypes.METRIC)
+
+  // The deepest dimension level groups nothing, so it has no subtotal.
+  const leafDimensionId = useMemo(() =>
+    dimensions.length === 0
+      ? undefined
+      : [...dimensions].sort((a, b) => (a.drillDownSequence ?? 0) - (b.drillDownSequence ?? 0)).at(-1)?.fieldId,
+    [dimensions])
+
   const dimensionColumns = useMemo<ColumnType<FieldView>[]>(() => [
     {
       title: 'Dimension',
@@ -60,12 +70,18 @@ const PartialTotalizations = (props: IProps) => {
       dataIndex: 'partialTotalization',
       align: 'center',
       width: 120,
-      render: (value: boolean, record: FieldView) => <Switch
-        checked={!!value}
-        onChange={(checked) => handleSave({ ...record, partialTotalization: checked })}
-      />,
+      render: (value: boolean, record: FieldView) => {
+        const isLeaf = record.fieldId === leafDimensionId
+        return <Tooltip title={isLeaf ? 'The deepest dimension level has no subtotal' : undefined}>
+          <Switch
+            checked={!!value}
+            disabled={isLeaf}
+            onChange={(checked) => handleSave({ ...record, partialTotalization: checked })}
+          />
+        </Tooltip>
+      },
     },
-  ], [handleSave])
+  ], [handleSave, leafDimensionId])
 
   const metricColumns = useMemo<ColumnType<FieldView>[]>(() => [
     {
@@ -118,9 +134,6 @@ const PartialTotalizations = (props: IProps) => {
     },
   ], [handleSave])
 
-  const dimensions = fields.filter((field) => field.fieldType === FieldTypes.DIMENSION)
-  const metrics = fields.filter((field) => field.fieldType === FieldTypes.METRIC)
-
   const handleOk = () => {
     editFields({
       fields: fields.map((field) => convertToBIAnalysisFieldDTO(field)),
@@ -139,6 +152,13 @@ const PartialTotalizations = (props: IProps) => {
         <Button onClick={handleOk} type='primary' loading={isEditingFields}>Ok</Button>
       </Space>}
     >
+      {!indicator?.multidimensional && <Alert
+        type='warning'
+        showIcon
+        style={{ marginBottom: 12 }}
+        title='Partial totalization only applies to multidimensional analyses'
+        description='A padrão table has no dimension hierarchy to subtotal. Switch the analysis type to MultiDimensional to use it.'
+      />}
       <Tabs
         items={[
           {
