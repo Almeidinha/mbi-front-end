@@ -7,7 +7,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { defaultTo, is, isDefined, sanitizeHtml } from '@/lib/helpers/safe-navigation'
 import { Flex, Modal, Row, Space, Spin, Table, Tooltip, Typography, Alert, App, Dropdown } from 'antd'
 import { AddFilterIcon, AddSequenceIcon, AggregationIcon, DecimalPositionsIcon, DrillDownIcon, HorizontalAnalysisIcon, InsertColumnIcon, OrderIcon, RefreshIcon, VerticalAnalysisIcon, ViewSequenceIcon } from '@/lib/icons/customIcons'
-import { CloseCircleOutlined, EditOutlined, MenuOutlined, BgColorsOutlined } from '@ant-design/icons'
+import { CloseCircleOutlined, EditOutlined, MenuOutlined, BgColorsOutlined, PartitionOutlined } from '@ant-design/icons'
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import AnalysisFilter from '../components/filters/Filter'
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
@@ -16,6 +16,7 @@ import EditFieldComponent from '../components/field/EditField'
       import { IHeader, ITableCell, ITableRow } from '@/lib/types/Analysis'
 import ManageAnalysis from '../components/manage-analysis-type/ManageAnalysis'
 import ColorAlerts from '../components/color-alerts/ColorAlerts'
+import PartialTotalizations from '../components/partial-totalizations/PartialTotalizations'
 import ViewSequence from '../components/viewSequence/ViewSequence'
 import DecimalPositions from '../components/decimal-positions/DecimalPositions'
 import AnalysisTypeConfiguration from '../components/analysis-type-configuration'
@@ -298,8 +299,21 @@ const AnalysisView = (params: IAnalysisView) => {
 
   const handleColorAlertsClick = () => {
     openModal(
-      <Typography.Text type='secondary'>Color Alerts</Typography.Text>,
+      <div style={{height: '20px'}}/>,
       <ColorAlerts />
+    )
+  }
+
+  const handlePartialTotalizationClick = () => {
+    openModal(
+      <div style={{height: '20px'}}/>,
+      <PartialTotalizations
+        onCancel={closeModal}
+        onFinish={() => {
+          closeModal()
+          reloadAnalysisResult()
+        }}
+      />
     )
   }
 
@@ -426,6 +440,7 @@ const AnalysisView = (params: IAnalysisView) => {
     { key: 'filter', title: 'Filter', icon: <AddFilterIcon className='active'/>, onClick: handleFilterClick },
     { key: 'alerts', title: 'Color Alerts', icon: <BgColorsOutlined className='active'/>, onClick: handleColorAlertsClick },
     { key: 'agg', title: hasNumericFields ? 'Aggregations' : 'Aggregations (requires numeric metrics)', icon: <AggregationIcon className={hasNumericFields ? 'active' : ''}/>, onClick: handleAggregationClick },
+    { key: 'partial', title: 'Partial totalizations', icon: <PartitionOutlined className='active'/>, onClick: handlePartialTotalizationClick },
     { key: 'viewSeq', title: 'Change View Order', icon: <ViewSequenceIcon className='active'/>, onClick: handleViewSequenceClick },
     { key: 'order', title: 'Fields Order', icon: <OrderIcon className='active'/>, onClick: handleOrderClick },
     { key: 'drill', title: 'Drill Down Sequence', icon: <DrillDownIcon className='active'/>, onClick: handleDrillDownSequenceClick },
