@@ -16,7 +16,6 @@ import {
 import {
   Flex,
   Modal,
-  Row,
   Space,
   Spin,
   Table,
@@ -47,11 +46,9 @@ import {
   EditOutlined,
   MenuOutlined,
 } from "@ant-design/icons";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import AnalysisFilter from "../components/filters/Filter";
 import { useAnalysisIndicator } from "@/analysis/store/analysisStore";
-import { extractPropValue } from "@/lib/helpers/doomHelper";
-import EditFieldComponent from "../components/field/EditField";
 import { IHeader, ITableCell, ITableRow } from "@/lib/types/Analysis";
 import ManageAnalysis from "../components/manage-analysis-type/ManageAnalysis";
 import ColorAlerts from "../components/color-alerts/ColorAlerts";
@@ -72,51 +69,24 @@ import {
   handleErrorMessage,
   getReportLimitHint,
 } from "@/lib/helpers/errorhandling";
-import { isTotalRow } from "@/lib/helpers/table-rows";
 import { getCellKindClass, getColorAlertStyle } from "./alert-styles";
+import { useCompactToolbar } from "./hooks/use-compact-toolbar";
+import { useAnalysisPagination, useAdoptServerPagination } from "./hooks/use-analysis-pagination";
+import { useAnalysisTableData } from "./hooks/use-analysis-table-data";
+import { useAnalysisColumns } from "./hooks/use-analysis-columns";
 
 interface IAnalysisView {
   indicatorId: number;
 }
 
-const getHeaderTitle = (header: IHeader, clickAction: () => void) => {
-  if (isDefined(header.properties?.html)) {
-    return (
-      <Row
-        onClick={clickAction}
-        className="header"
-        style={{ cursor: "pointer" }}
-        dangerouslySetInnerHTML={{
-          __html: sanitizeHtml(header.properties.html),
-        }}
-      />
-    );
-  }
-
-  return header.title;
-};
-
 const AnalysisView = (params: IAnalysisView) => {
   const router = useRouter();
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
-  // Pagination is analysis-level config, managed in the Analysis Type modal.
-  // It also feeds this query's key, so only a FRESH server value is adopted,
-  // and a locally saved value wins until a response confirms it (a table
-  // request can be in flight while the save is still being committed).
-  const [paginate, setPaginate] = useState(false);
-  const [paginateOverride, setPaginateOverride] = useState<boolean>();
   const queryClient = useQueryClient();
   const [reloading, setReloading] = useState(false);
-  const [compactToolbar, setCompactToolbar] = useState(false);
+  const compactToolbar = useCompactToolbar();
   const { notification } = App.useApp();
-
-  useEffect(() => {
-    const onResize = () => setCompactToolbar(window.innerWidth < 1100);
-    onResize();
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
+  const pagination = useAnalysisPagination();
+  const { page, pageSize, paginate, handlePaginateSaved, onPaginationChange } = pagination;
 
   const { indicatorId } = params;
 
@@ -137,31 +107,12 @@ const AnalysisView = (params: IAnalysisView) => {
     size: paginate ? pageSize : undefined,
   });
 
+  useAdoptServerPagination(analysisResult, isStale, isPlaceholderData, setIndicator, pagination);
+
   const { toggleSequence, isTogglingSequenceSequence } = useAnalysisMutation();
 
   const { modalTitle, modalOpen, modalContent, openModal, closeModal } =
     useModalManager();
-
-  useEffect(() => {
-    const response = analysisResult?.indicator;
-    if (!isDefined(response)) return;
-    setIndicator(response);
-    if (isStale || isPlaceholderData) return;
-    // Adopt only a confirmed server value: stale/placeholder data must never
-    // feed the pagination key, or the key and the response oscillate. While a
-    // local save is unconfirmed, keep it.
-    const serverPaginate = is(response.paginate);
-    if (paginateOverride != null && serverPaginate !== paginateOverride) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPaginate(serverPaginate);
-    setPaginateOverride(undefined);
-  }, [
-    analysisResult,
-    isStale,
-    isPlaceholderData,
-    setIndicator,
-    paginateOverride,
-  ]);
 
   const table = analysisResult?.table;
   const hasNumericFields = indicator?.fields?.some(
@@ -184,152 +135,21 @@ const AnalysisView = (params: IAnalysisView) => {
     [table?.headers],
   );
 
-  const columns = useMemo(() => {
-    if (!table) {
-      return [];
-    }
-
-    const handleHeaderClick = (header: IHeader) => {
-      const fieldId = extractPropValue(header.properties.html, "data-code-col");
-
-      if (isDefined(fieldId)) {
-        openModal(
-          <div style={{ height: "20px" }} />,
-          <EditFieldComponent
-            fieldId={fieldId}
-            onFinish={(result) => {
-              closeModal();
-              if (result?.visualOnly && indicator) {
-                // Width/alignment are presentation-only: update the store
-                // instead of re-fetching the whole table.
-                setIndicator({
-                  ...indicator,
-                  fields: indicator.fields.map((f) =>
-                    f.fieldId === Number(fieldId)
-                      ? {
-                          ...f,
-                          columnWidth: (result.columnWidth ?? 0) as number,
-                          columnAlignment:
-                            result.columnAlignment ?? f.columnAlignment,
-                        }
-                      : f,
-                  ),
-                });
-              } else {
-                reloadAnalysisResult();
-              }
-            }}
-            onCancel={closeModal}
-          />,
-        );
-      }
-    };
-
-    return getHeaders().map((header: IHeader, index: number) => {
-      // Use the configured column width when set; otherwise leave undefined so
-      // antd distributes the remaining space evenly.
-      // Match the field by the id embedded in the header (data-code-col),
-      // which is reliable; nickname/title can differ from the header title.
-      const fieldId = Number(
-        extractPropValue(header.properties?.html ?? "", "data-code-col"),
-      );
-      const field = indicator?.fields?.find((f) => f.fieldId === fieldId);
-      // Alignment is a frontend concern: honor the field's configured
-      // alignment (E=left, D=right, C=center) and fall back to type-based
-      // alignment (metrics right, everything else left).
-      const align: "left" | "right" | "center" =
-        field?.columnAlignment === "E"
-          ? "left"
-          : field?.columnAlignment === "C"
-            ? "center"
-            : field?.columnAlignment === "D"
-              ? "right"
-              : field?.fieldType === FieldTypes.METRIC
-                ? "right"
-                : "left";
-      return {
-        colSpan: defaultTo(header.properties?.colspan, 1),
-        title: getHeaderTitle(header, handleHeaderClick.bind(null, header)),
-        key: `${header.title}-${index}`,
-        dataIndex: header.title,
-        align,
-        // The Seq column keeps a hard 45px. antd's auto layout stretches every
-        // column proportionally to its width hint, so the other columns only
-        // carry their configured width as a minimum instead of a width.
-        width: header.title === "Seq" ? 45 : undefined,
-        minWidth: header.title === "Seq" ? 45 : field?.columnWidth || undefined,
-        render: (cell: ITableCell) =>
-          isDefined(cell) ? (
-            <div
-              className={getCellKindClass(
-                cell,
-                is(indicator?.multidimensional),
-              )}
-              style={getColorAlertStyle(colorAlerts, cell.alert)}
-              dangerouslySetInnerHTML={{
-                __html: sanitizeHtml(cell.value ?? ""),
-              }}
-            />
-          ) : null,
-        onCell: (row: any) => {
-          const cell = row?.[header.title] as ITableCell | undefined;
-          return {
-            colSpan: isDefined(cell) ? defaultTo(cell.colspan, 1) : 0,
-            rowSpan: isDefined(cell) ? defaultTo(cell.rowspan, 1) : 0,
-          };
-        },
-      };
-    });
-  }, [
-    getHeaders,
-    indicator,
-    reloadAnalysisResult,
+  const columns = useAnalysisColumns({
     table,
+    indicator,
+    colorAlerts,
+    getHeaders,
     openModal,
     closeModal,
-    colorAlerts,
+    reloadAnalysisResult,
     setIndicator,
-  ]);
+  });
 
-  const { data, totalRows } = useMemo(() => {
-    const headers = getHeaders();
-    const mapRow = (row: ITableRow, rowIndex: number) => {
-      const record = headers.reduce(
-        (acc: Record<string, unknown>, header: IHeader, index: number) => {
-          acc[header.title] = row[index];
-          return acc;
-        },
-        {},
-      );
-      record.key = String(rowIndex);
-      return record as Record<string, any>;
-    };
-    const mapped = rows.map(mapRow);
-    // When the backend paginates it returns totals separately; otherwise extract them.
-    const mappedTotals = analysisResult?.totals?.map((row, i) =>
-      mapRow(row, i),
-    );
-    return {
-      data: mapped.filter((r) => !isTotalRow(r)) as unknown as ITableRow[],
-      totalRows: mappedTotals ?? mapped.filter((r) => isTotalRow(r)),
-    };
-  }, [rows, getHeaders, analysisResult?.totals]);
-
-  // The backend always emits a grand-total line; when nothing is totalized it
-  // has no visible values and would render as an empty gray strip.
-  const visibleTotalRows = useMemo(
-    () =>
-      totalRows.filter((record) =>
-        getHeaders().some((header) => {
-          const cell = record[header.title] as ITableCell | undefined;
-          return (
-            isDefined(cell) &&
-            cell.value != null &&
-            String(cell.value).trim() !== ""
-          );
-        }),
-      ),
-    [totalRows, getHeaders],
+  const { data, visibleTotalRows } = useAnalysisTableData(
+    rows,
+    analysisResult?.totals,
+    getHeaders,
   );
 
   if (loadingAnalysisResult) {
@@ -391,10 +211,7 @@ const AnalysisView = (params: IAnalysisView) => {
       <div style={{ height: "20px" }} />,
       <ManageAnalysis
         onFinish={closeModal}
-        onPaginateSaved={(value) => {
-          setPaginate(value);
-          setPaginateOverride(value);
-        }}
+        onPaginateSaved={handlePaginateSaved}
       />,
     );
   };
@@ -778,10 +595,7 @@ const AnalysisView = (params: IAnalysisView) => {
                 showQuickJumper: true,
                 showTotal: (total, range) =>
                   `${range[0]}-${range[1]} of ${total} items`,
-                onChange: (p, s) => {
-                  setPage(p - 1);
-                  setPageSize(s);
-                },
+                onChange: onPaginationChange,
               }
             : false
         }
