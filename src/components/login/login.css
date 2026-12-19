@@ -1,0 +1,35 @@
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #e6f0ff 0%, rgba(230, 240, 255, 0) 60%),
+    radial-gradient(900px 500px at 110% 110%, #e8fff6 0%, rgba(232, 255, 246, 0) 55%),
+    #f7f9fc;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  background: #ffffff;
+  border: 1px solid #f0f0f0;
+  border-radius: 16px;
+  box-shadow: 0 16px 48px rgba(15, 40, 80, 0.08);
+  padding: 32px;
+}
+
+.login-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 24px;
+}
+
+.login-footer {
+  font-size: 12px;
+}

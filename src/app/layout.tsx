@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import { App } from 'antd'
-import { redirect } from 'next/navigation'
 import AppLayout from '@/components/app-layout'
+import LoginForm from '@/components/login/LoginForm'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import StyledComponentsRegistry from '@/lib/rootStyleRegistry'
@@ -23,22 +23,16 @@ export default async function RootLayout({
 }) {
 
   const session = await getServerSession(authOptions);
-
-  if (isNil(session) || isNil(session.authToken) ) {
-    // Include callbackUrl so NextAuth returns the user here after sign-in
-    // (otherwise the default page reloads itself).
-    redirect("/api/auth/signin?callbackUrl=/")
-  }
-  
+  const authenticated = !isNil(session) && !isNil(session.authToken)
 
   return (
     <html lang="en">
       <body className={inter.className}>
           <StyledComponentsRegistry>
             <App className="App">
-              <AppLayout>
-                {children}
-              </AppLayout>
+              {authenticated
+                ? <AppLayout>{children}</AppLayout>
+                : <LoginForm />}
             </App>
           </StyledComponentsRegistry>
       </body>
