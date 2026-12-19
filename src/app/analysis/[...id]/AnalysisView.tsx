@@ -46,9 +46,8 @@ import {
   CloseCircleOutlined,
   EditOutlined,
   MenuOutlined,
-  FunctionOutlined,
 } from "@ant-design/icons";
-import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import AnalysisFilter from "../components/filters/Filter";
 import { useAnalysisIndicator } from "@/analysis/store/analysisStore";
 import { extractPropValue } from "@/lib/helpers/doomHelper";
@@ -140,14 +139,8 @@ const AnalysisView = (params: IAnalysisView) => {
 
   const { toggleSequence, isTogglingSequenceSequence } = useAnalysisMutation();
 
-  const {
-    modalTitle,
-    modalOpen,
-    modalContent,
-    setModalContent,
-    openModal,
-    closeModal,
-  } = useModalManager();
+  const { modalTitle, modalOpen, modalContent, openModal, closeModal } =
+    useModalManager();
 
   useEffect(() => {
     const response = analysisResult?.indicator;
