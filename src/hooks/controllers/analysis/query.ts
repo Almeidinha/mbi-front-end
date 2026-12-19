@@ -1,4 +1,4 @@
-import { IAnalysisResult } from "@/lib/types/Analysis";
+import { IAnalysisResult, ExpressionValidationDTO } from "@/lib/types/Analysis";
 import { PageResult } from "@/lib/types/PageResult";
 import  AxiosClient  from "@/services/axios";
 import { AnalysisInput, BIIndDTO, BIIndSummary } from "@/wizard/types";
@@ -49,6 +49,12 @@ export const putAnalysisFn = async (analysis: Partial<AnalysisInput>) => {
  */
 export const patchAnalysisFn = async (id: number, patch: { paginate?: boolean }) => {
   const response = await AxiosClient.patch<IAnalysisResult['indicator']>(`/analysis/${id}`, patch)
+  return response.data;
+};
+
+/** Parses a calculated-field expression against the analysis fields. */
+export const validateExpressionFn = async (analysisId: number, expression: string) => {
+  const response = await AxiosClient.post<ExpressionValidationDTO>(`/analysis/${analysisId}/expression/validate`, { expression })
   return response.data;
 };
 

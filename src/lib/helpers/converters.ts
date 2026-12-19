@@ -31,6 +31,7 @@ export const convertToBIAnalysisFieldDTO = (field: FieldView | FieldDTO): BIAnal
     dataType: f.dataType,
     fieldType: f.fieldType,
     displayLocation: f.displayLocation ?? 0,
+    localApres: f.displayLocation ?? 0,
     columnWidth: f.columnWidth,
     columnAlignment: f.columnAlignment,
     lineFieldTotalization: f.sumLine,
@@ -82,8 +83,8 @@ export const convertToBIAnalysisFieldPatchDTO = (
     fieldType: merged.fieldType,
     dataType: merged.dataType,
     defaultField: merged.defaultField,
-    // Always sent: null means "auto" and must reach the backend.
-    columnWidth: merged.columnWidth ?? null,
+    // 0 is the "auto" sentinel so the width can be cleared explicitly.
+    columnWidth: merged.columnWidth ?? 0,
     columnAlignment: merged.columnAlignment,
     dateMask: merged.dateMask,
     delegateOrder: merged.delegateOrder ?? 0,
@@ -156,7 +157,7 @@ export const convertToFieldDTO = (field: BIAnalysisFieldDTO): FieldDTO => {
       totalizingField: field.fieldTotalization !== 'N',
       applyTotalizationExpression: field.fieldTotalization === 'E',
       mediaLine: field.usesMediaLine ?? false,
-      displayLocation: field.displayLocation ?? 0,
+      displayLocation: field.localApres ?? field.displayLocation ?? 0,
       dependentCalculatedFields: field.dependentCalculatedFields ?
         field.dependentCalculatedFields.map(convertToFieldDTO) : undefined,
       navigableUpwards: is(field.isNavigableUpwards),

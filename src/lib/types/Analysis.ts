@@ -163,6 +163,13 @@ export type AnalysisResponse = {
   indicator: IndicatorDTO;
 }
 
+/** Result of validating a calculated-field expression. */
+export interface ExpressionValidationDTO {
+  valid: boolean;
+  fields: string[];
+  error?: string | null;
+}
+
 export interface PartialTotalizationsDTO {
   totalizationList: PartialTotalizationDTO[];
 }

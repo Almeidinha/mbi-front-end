@@ -47,6 +47,7 @@ const toWizardField = (field: FieldDTO): FieldType => ({
   initiallyVisible: field.defaultField === 'S',
   visualizationOrder: field.visualizationSequence,
   drillDownLevel: field.drillDownSequence,
+  expression: field.expression,
 })
 
 // Rebuild the link graph from the saved WHERE clause ("T1.c1 = T2.c2 AND ...").

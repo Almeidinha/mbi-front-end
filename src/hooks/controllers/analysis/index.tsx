@@ -1,6 +1,6 @@
 import * as QueryKeys from "@/lib/types/QueryKeys";
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
-import { addAnalysisFn, addSequenceFn, deleteAnalysisFn, getAnalysisByIdFn, getAnalysisDtoListFn, getAnalysisTableFn, getIndicatorListDescription, patchAnalysisFn, putAnalysisFn, validateAnalysisFn } from "./query";
+import { addAnalysisFn, addSequenceFn, deleteAnalysisFn, getAnalysisByIdFn, getAnalysisDtoListFn, getAnalysisTableFn, getIndicatorListDescription, patchAnalysisFn, putAnalysisFn, validateAnalysisFn, validateExpressionFn } from "./query";
 import { isDefined } from "@/lib/helpers/safe-navigation";
 import { AnalysisInput } from "@/wizard/types";
 import { handleErrorMessage } from "@/lib/helpers/errorhandling";
@@ -123,8 +123,23 @@ export const useValidateAnalysisMutation = () => {
   return { validateAnalysis, isValidatingAnalysis };
 };
 
-export const useAnalysisQuery = (props: {analysisId?: number}) => {
+/** Validates a calculated-field expression against the analysis fields. */
+export const useValidateExpressionMutation = (analysisId?: number) => {
 
+  const { mutate: validateExpression, data: validationResult, isPending: isValidatingExpression, reset: resetValidation } = useMutation({
+    mutationKey: [QueryKeys.Keys.VALIDATE_EXPRESSION],
+    mutationFn: (expression: string) => validateExpressionFn(analysisId!, expression),
+  });
+
+  return {
+    validateExpression,
+    validationResult,
+    isValidatingExpression,
+    resetValidation,
+  };
+};
+
+export const useAnalysisQuery = (props: {analysisId?: number}) => {
   const {data: analysis, isLoading: loadingAnalysis, error: errorLoading} = useQuery({
     queryKey: [QueryKeys.Keys.FETCH_ANALYSIS, props.analysisId],
     queryFn: () => getAnalysisByIdFn(props.analysisId!),

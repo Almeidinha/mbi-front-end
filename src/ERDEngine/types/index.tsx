@@ -96,6 +96,8 @@ export interface FieldType {
   aggregationType?: AggregationType;
   hasTotalField?: boolean;
   vertical?: boolean;
+  /** Calculated field (its name holds the expression). */
+  expression?: boolean;
 }
 
 export interface TableDictState extends TableDict {

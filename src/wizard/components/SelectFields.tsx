@@ -3,7 +3,7 @@ import { useWizardStore } from '../store/wizardStore'
 import { useShallow } from 'zustand/react/shallow'
 import { Button, Card, Col, Divider, Flex, Row, Space, Table, Tooltip, Typography, notification } from 'antd'
 import { ColumnsType } from 'antd/es/table'
-import { DeleteRowOutlined, FastBackwardOutlined, FastForwardOutlined, MenuOutlined, MinusOutlined, StepBackwardOutlined, StepForwardOutlined, TableOutlined } from '@ant-design/icons'
+import { DeleteRowOutlined, FastBackwardOutlined, FastForwardOutlined, LockOutlined, MenuOutlined, MinusOutlined, StepBackwardOutlined, StepForwardOutlined, TableOutlined } from '@ant-design/icons'
 import { AnalyticType, FieldType, TableDict, UserDataType } from '@/ERDEngine/types'
 import { MessageType, getMessageIcon } from '@/lib/helpers/alerts'
 import ReactDragListView from 'react-drag-listview';
@@ -76,7 +76,8 @@ const destineColumns: ColumnsType<FieldType> = [
     render: (text, record) => <Space>
       <Typography.Text type='secondary' strong>{record.tableName}</Typography.Text> 
         <MinusOutlined />
-      <Typography.Text type='secondary'>{text}</Typography.Text>
+      <Typography.Text type='secondary'>{record.expression ? record.title : text}</Typography.Text>
+      {record.expression && <Tooltip title='Calculated field - managed in Expressions'><LockOutlined style={{color: '#8c8c8c'}}/></Tooltip>}
     </Space>
   },
 ]
@@ -179,9 +180,11 @@ const SelectFields: React.FC = () => {
 
   const clearItems = (
     setItem: React.Dispatch<React.SetStateAction<FieldType[]>>, 
-    setItemKeys: React.Dispatch<React.SetStateAction<string[]>>) => {
+    setItemKeys: React.Dispatch<React.SetStateAction<string[]>>,
+    keepCalculated = false) => {
     
-      setItem(() => [])
+      // Calculated fields are managed in the Expressions modal.
+      setItem((items) => keepCalculated ? items.filter((item: any) => item.expression) : [])
       setItemKeys(() => [])}
 
   const removeFromDimension = () => {
@@ -190,7 +193,9 @@ const SelectFields: React.FC = () => {
   }
 
   const removeFromMetrics = () => {
-    setMetrics((data: any) => data.filter((d: any) => !metricsKeys.includes(d.key)))
+    // Calculated fields are managed in the Expressions modal; removing them
+    // here would leave them orphaned.
+    setMetrics((data: any) => data.filter((d: any) => d.expression || !metricsKeys.includes(d.key)))
     setMetricsKeys((data: any) => data.filter((key: any) => !metricsKeys.includes(key)))
   }
 
@@ -308,7 +313,7 @@ const SelectFields: React.FC = () => {
               <Space orientation='vertical' align='center' style={{justifyContent: 'center'}}>
                 <Button disabled={sourceKeys.length === 0} shape="round" onClick={() => copyItem(setMetrics, ColumnType.METRIC)} icon={<StepForwardOutlined />}/>
                 <Button disabled shape="round" icon={<FastForwardOutlined />}/>
-                <Button onClick={() => clearItems(setMetrics, setMetricsKeys)} disabled={metrics.length === 0} shape="round" icon={<FastBackwardOutlined />}/>
+                <Button onClick={() => clearItems(setMetrics, setMetricsKeys, true)} disabled={metrics.length === 0} shape="round" icon={<FastBackwardOutlined />}/>
                 <Button onClick={removeFromMetrics} 
                   disabled={metricsKeys.length === 0} shape="round" icon={<StepBackwardOutlined/>}/> 
               </Space>

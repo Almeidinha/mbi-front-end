@@ -80,6 +80,8 @@ export interface BIAnalysisFieldDTO {
   dataType: string;
   fieldType: string;
   displayLocation?: number;
+  /** Backend name for displayLocation on the entity DTO. */
+  localApres?: number;
   columnWidth: number;
   columnAlignment?: string;
   lineFieldTotalization?: boolean;
@@ -118,9 +120,11 @@ export interface BIAnalysisFieldPatchDTO {
   id: BiAnalysisFieldIdDTO;
   version?: number;
   title?: string;
+  name?: string;
   fieldType?: string;
   dataType?: string;
   defaultField?: string;
+  aggregationType?: string;
   columnWidth?: number | null;
   columnAlignment?: string;
   dateMask?: string;

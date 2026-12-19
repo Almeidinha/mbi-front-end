@@ -301,7 +301,7 @@ const SaveAnalysis = () => {
       fieldType: field.analyticType === AnalyticType.DIMENSION ? 'D' : "M",
       dataType: field.analyticType === AnalyticType.METRIC ? "N" : getDatatypeAbr(field.userDataType!),
       nickname: field.nickname!,
-      expression: false,
+      expression: field.expression ?? false,
       drillDownSequence: field.analyticType === AnalyticType.DIMENSION ? field.drillDownLevel! : 0,
       visualizationSequence: field.visualizationOrder!,
       defaultField: field.initiallyVisible! ? "S" : "N",

@@ -7,6 +7,11 @@ export const putFieldFn = async (field: Partial<BIAnalysisFieldDTO>) => {
   return response.data;
 };
 
+export const postFieldFn = async (field: Partial<BIAnalysisFieldDTO>) => {
+  const response = await AxiosClient.post<BIAnalysisFieldDTO>('/field', field)
+  return response.data;
+};
+
 export const patchFieldFn = async (patch: BIAnalysisFieldPatchDTO) => {
   const response = await AxiosClient.patch<BIAnalysisFieldDTO>('/field', patch)
   return response.data;

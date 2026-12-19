@@ -1,6 +1,6 @@
 import * as QueryKeys from "@/lib/types/QueryKeys";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getFieldByIdFn, getFieldListFn, patchFieldFn, putFieldFn, putFieldsFn } from "./query";
+import { getFieldByIdFn, getFieldListFn, patchFieldFn, postFieldFn, putFieldFn, putFieldsFn } from "./query";
 import { BIAnalysisFieldDTO, BIAnalysisFieldPatchDTO } from "@/lib/types/Filter";
 import { isDefined } from "@/lib/helpers/safe-navigation";
 
@@ -70,6 +70,17 @@ export const useFieldsMutation = () => {
     },
   });
 
+  const { mutate: createField, isPending: isCreatingField } = useMutation({
+    mutationKey: [QueryKeys.Keys.PUT_FIELD],
+    mutationFn: (variables: {field: Partial<BIAnalysisFieldDTO>, onSuccess?: () => void}) => postFieldFn(variables.field),
+    onSuccess: (_, variables) => {
+      variables.onSuccess?.();
+    },
+    onError: (error) => {
+      // handle error
+    },
+  });
+
   return {
     editField,
     isEditingField,
@@ -77,6 +88,8 @@ export const useFieldsMutation = () => {
     isEditingFields,
     patchField,
     isPatchingField,
+    createField,
+    isCreatingField,
   }
 
 }

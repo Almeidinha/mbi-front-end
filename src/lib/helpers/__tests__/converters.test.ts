@@ -73,9 +73,9 @@ describe('convertToBIAnalysisFieldPatchDTO', () => {
     });
   });
 
-  it('sends an explicit null width so "auto" can be applied', () => {
+  it('sends an explicit 0 width so "auto" can be applied', () => {
     const patch = convertToBIAnalysisFieldPatchDTO(makeDto({ columnWidth: 100 }), { columnWidth: undefined });
-    expect(patch.columnWidth).toBeNull();
+    expect(patch.columnWidth).toBe(0);
   });
 
   it('adds drill-down adjustments only when the field type changes', () => {

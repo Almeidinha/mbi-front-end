@@ -1,7 +1,7 @@
-import { Button, Col, Divider, Modal, Row, Space, Table, Typography } from 'antd'
+import { Button, Col, Divider, Modal, Row, Space, Table, Tooltip, Typography } from 'antd'
 import React, { ReactNode, useMemo, useState } from 'react'
 
-import { ExclamationCircleOutlined, MenuOutlined, StepBackwardOutlined, StepForwardOutlined } from '@ant-design/icons'
+import { ExclamationCircleOutlined, LockOutlined, MenuOutlined, StepBackwardOutlined, StepForwardOutlined } from '@ant-design/icons'
 import { FieldView, cloneFieldsAsViews } from '@/lib/types/Field';
 import { ColumnsType } from 'antd/es/table';
 import { useAnalysisIndicator } from '@/analysis/store/analysisStore';
@@ -56,10 +56,11 @@ const destineColumns: ColumnsType<FieldView> = [
     dataIndex: 'name',
     render: (text, record) => record.fieldType === FieldTypes.DIMENSION 
       ? <Space orientation='horizontal' size={4}>
-          <CubeStackIcon style={{color: ICON_COLOR}}/><Typography.Text type={record.defaultField === 'T' ? 'danger': undefined}>{text}</Typography.Text>
+          <CubeStackIcon style={{color: ICON_COLOR}}/><Typography.Text type={record.defaultField === 'T' ? 'danger': undefined}>{record.expression ? record.title : text}</Typography.Text>
         </Space> 
       : <Space orientation='horizontal' size={4}>
-          <SetSquareIcon style={{color: ICON_COLOR}}/><Typography.Text type={record.defaultField === 'T' ? 'danger': undefined}>{text}</Typography.Text>
+          <SetSquareIcon style={{color: ICON_COLOR}}/><Typography.Text type={record.defaultField === 'T' ? 'danger': undefined}>{record.expression ? record.title : text}</Typography.Text>
+          {record.expression && <Tooltip title='Calculated field - managed in Expressions'><LockOutlined style={{color:'#8c8c8c'}}/></Tooltip>}
         </Space>
   },
 ]
@@ -136,6 +137,11 @@ const DefaultAnalysisTransfer = (props: DefaultAnalysisTransferProps) => {
     }
 
     setFields((old) => (old ?? []).map((field) => {
+      // Calculated fields are managed in the Expressions modal; removing them
+      // here would leave them orphaned.
+      if (field.expression) {
+        return field
+      }
       if (field.fieldType === FieldTypes.METRIC && field.defaultField === 'T') {
         return field
       }

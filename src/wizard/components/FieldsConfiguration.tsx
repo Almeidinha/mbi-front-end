@@ -16,7 +16,8 @@ const columns: ColumnsType<FieldType> = [
     key: 'name',
     dataIndex: 'name',
     width: '100%',
-    render: (text, record) => <span>{`${record.tableName}.${text}`}</span>,
+    // Calculated fields show their title; their name holds the expression.
+    render: (text, record) => <span>{record.expression ? record.title : `${record.tableName}.${text}`}</span>,
   },
 ]
 
@@ -159,7 +160,7 @@ const FieldsConfiguration: React.FC = () => {
           >
             {
               selectedField && <Typography.Text type='secondary' style={{marginLeft: '11px'}}>
-                {`${selectedField?.tableName}.${selectedField?.name}`}
+                {selectedField.expression ? selectedField.title : `${selectedField?.tableName}.${selectedField?.name}`}
               </Typography.Text>
             }
             
