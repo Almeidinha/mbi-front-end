@@ -26,10 +26,7 @@ const menuItems: MenuItem[] = [
     getItem("All", "/analysis/list"),
     getItem("Add", "/analysis/add")
   ]),
-  getItem("Dashboard", "/dashboard", <DashboardOutlined style={{fontSize: '24px'}} />, [
-    getItem("All", "/dashboard/list"),
-    getItem("New", "/dashboard/new")
-  ]),
+  getItem("Dashboards", "/dashboard", <DashboardOutlined style={{fontSize: '24px'}} />),
   /*getItem("Schedules", "/schedules", <MailOutlined style={{fontSize: '24px'}} />, [
     getItem("Analysis", "/schedules/analysis"),
   ]),*/
@@ -67,6 +64,7 @@ const menuItems: MenuItem[] = [
 ]
 
 const menus = [
+  "/dashboard",
   "/analysis",
   "/analysis/list",
   "/analysis/add",

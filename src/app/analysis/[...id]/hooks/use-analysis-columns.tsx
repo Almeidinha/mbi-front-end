@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { Row } from "antd";
 import {
   defaultTo,
@@ -12,21 +12,16 @@ import {
   IHeader,
   ITableCell,
   IndicatorDTO,
-  ITableResult,
 } from "@/lib/types/Analysis";
 import { FieldTypes } from "@/lib/types/Filter";
-import EditFieldComponent from "../../components/field/EditField";
 import { getCellKindClass, getColorAlertStyle } from "../alert-styles";
 
 interface IProps {
-  table?: ITableResult;
+  headers: IHeader[];
   indicator?: IndicatorDTO;
   colorAlerts?: ColorAlertDTO[];
-  getHeaders: () => IHeader[];
-  openModal: (title: ReactNode, content: ReactNode | undefined) => void;
-  closeModal: () => void;
-  reloadAnalysisResult: () => void;
-  setIndicator: (indicator: IndicatorDTO | undefined) => void;
+  /** Called when a header is clicked; omit to make headers inert. */
+  onEditField?: (fieldId: string) => void;
 }
 
 const getHeaderTitle = (header: IHeader, clickAction: () => void) => {
@@ -48,59 +43,23 @@ const getHeaderTitle = (header: IHeader, clickAction: () => void) => {
 
 /** Builds the antd table columns from the backend headers and field metadata. */
 export const useAnalysisColumns = ({
-  table,
+  headers,
   indicator,
   colorAlerts,
-  getHeaders,
-  openModal,
-  closeModal,
-  reloadAnalysisResult,
-  setIndicator,
+  onEditField,
 }: IProps) => {
   const handleHeaderClick = useCallback(
     (header: IHeader) => {
+      if (!onEditField) return;
       const fieldId = extractPropValue(header.properties.html, "data-code-col");
-
       if (!isDefined(fieldId)) return;
-
-      openModal(
-        <div style={{ height: "20px" }} />,
-        <EditFieldComponent
-          fieldId={fieldId}
-          onFinish={(result) => {
-            closeModal();
-            if (result?.visualOnly && indicator) {
-              // Width/alignment are presentation-only: update the store
-              // instead of re-fetching the whole table.
-              setIndicator({
-                ...indicator,
-                fields: indicator.fields.map((f) =>
-                  f.fieldId === Number(fieldId)
-                    ? {
-                        ...f,
-                        columnWidth: (result.columnWidth ?? 0) as number,
-                        columnAlignment: result.columnAlignment ?? f.columnAlignment,
-                      }
-                    : f,
-                ),
-              });
-            } else {
-              reloadAnalysisResult();
-            }
-          }}
-          onCancel={closeModal}
-        />,
-      );
+      onEditField(fieldId);
     },
-    [openModal, closeModal, indicator, setIndicator, reloadAnalysisResult],
+    [onEditField],
   );
 
   return useMemo(() => {
-    if (!table) {
-      return [];
-    }
-
-    return getHeaders().map((header: IHeader, index: number) => {
+    return headers.map((header: IHeader, index: number) => {
       // Match the field by the id embedded in the header (data-code-col),
       // which is reliable; nickname/title can differ from the header title.
       const fieldId = Number(
@@ -153,5 +112,5 @@ export const useAnalysisColumns = ({
         },
       };
     });
-  }, [getHeaders, indicator, table, handleHeaderClick, colorAlerts]);
+  }, [headers, indicator, handleHeaderClick, colorAlerts]);
 };

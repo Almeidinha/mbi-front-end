@@ -98,8 +98,8 @@ const AnalysisList = () => {
       name: ind.name,
       areaName: ind.areaName,
       // Admins can edit any analysis (backend AccessPolicy bypasses grants for ADMIN).
-      canEdit: isAdmin || is(ind?.biUserIndicators.find(u => u.userId === user?.id)?.canChange) || is(ind?.biUserGroupIndicators.find(u => u.userGroupId === user?.userGroup?.id)?.canEdit),
-      favorite: is(ind?.biUserIndicators.find(u => u.userId === user?.id)?.favorite)
+      canEdit: isAdmin || is(ind?.biUserIndicators?.find(u => u.userId === user?.id)?.canChange) || is(ind?.biUserGroupIndicators?.find(u => u.userGroupId === user?.userGroup?.id)?.canEdit),
+      favorite: is(ind?.biUserIndicators?.find(u => u.userId === user?.id)?.favorite)
     }))
   }, [biIndSummary, user, isAdmin])
 

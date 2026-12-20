@@ -10,10 +10,9 @@ import { isTotalRow } from "@/lib/helpers/table-rows";
 export const useAnalysisTableData = (
   rows: ITableRow[],
   totals: ITableRow[] | undefined,
-  getHeaders: () => IHeader[],
+  headers: IHeader[],
 ) => {
   const { data, totalRows } = useMemo(() => {
-    const headers = getHeaders();
     const mapRow = (row: ITableRow, rowIndex: number) => {
       const record = headers.reduce(
         (acc: Record<string, unknown>, header: IHeader, index: number) => {
@@ -32,14 +31,14 @@ export const useAnalysisTableData = (
       data: mapped.filter((r) => !isTotalRow(r)) as unknown as ITableRow[],
       totalRows: mappedTotals ?? mapped.filter((r) => isTotalRow(r)),
     };
-  }, [rows, getHeaders, totals]);
+  }, [rows, headers, totals]);
 
   // The backend always emits a grand-total line; when nothing is totalized it
   // has no visible values and would render as an empty gray strip.
   const visibleTotalRows = useMemo(
     () =>
       totalRows.filter((record) =>
-        getHeaders().some((header) => {
+        headers.some((header) => {
           const cell = record[header.title] as ITableCell | undefined;
           return (
             isDefined(cell) &&
@@ -48,7 +47,7 @@ export const useAnalysisTableData = (
           );
         }),
       ),
-    [totalRows, getHeaders],
+    [totalRows, headers],
   );
 
   return { data, totalRows, visibleTotalRows };

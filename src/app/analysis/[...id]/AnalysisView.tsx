@@ -59,6 +59,8 @@ import PartialTotalizations from "../components/partial-totalizations/PartialTot
 import ExpressionMaintenance from "../components/expression-maintenance/ExpressionMaintenance"
 import CommentsDrawer from "../components/comments/CommentsDrawer"
 import AnalysisCharts from "../components/charts/AnalysisCharts";
+import AnalysisTable from "../components/table/AnalysisTable";
+import EditFieldComponent from "../components/field/EditField";
 import ViewSequence from "../components/viewSequence/ViewSequence";
 import DecimalPositions from "../components/decimal-positions/DecimalPositions";
 import AnalysisTypeConfiguration from "../components/analysis-type-configuration";
@@ -74,11 +76,8 @@ import {
   handleErrorMessage,
   getReportLimitHint,
 } from "@/lib/helpers/errorhandling";
-import { getCellKindClass, getColorAlertStyle } from "./alert-styles";
 import { useCompactToolbar } from "./hooks/use-compact-toolbar";
 import { useAnalysisPagination, useAdoptServerPagination } from "./hooks/use-analysis-pagination";
-import { useAnalysisTableData } from "./hooks/use-analysis-table-data";
-import { useAnalysisColumns } from "./hooks/use-analysis-columns";
 
 interface IAnalysisView {
   indicatorId: number;
@@ -144,22 +143,36 @@ const AnalysisView = (params: IAnalysisView) => {
     [table?.headers],
   );
 
-  const columns = useAnalysisColumns({
-    table,
-    indicator,
-    colorAlerts,
-    getHeaders,
-    openModal,
-    closeModal,
-    reloadAnalysisResult,
-    setIndicator,
-  });
-
-  const { data, visibleTotalRows } = useAnalysisTableData(
-    rows,
-    analysisResult?.totals,
-    getHeaders,
-  );
+  const handleEditField = (fieldId: string) => {
+    openModal(
+      <div style={{ height: "20px" }} />,
+      <EditFieldComponent
+        fieldId={fieldId}
+        onFinish={(result) => {
+          closeModal();
+          if (result?.visualOnly && indicator) {
+            // Width/alignment are presentation-only: update the store
+            // instead of re-fetching the whole table.
+            setIndicator({
+              ...indicator,
+              fields: indicator.fields.map((f) =>
+                f.fieldId === Number(fieldId)
+                  ? {
+                      ...f,
+                      columnWidth: (result.columnWidth ?? 0) as number,
+                      columnAlignment: result.columnAlignment ?? f.columnAlignment,
+                    }
+                  : f,
+              ),
+            });
+          } else {
+            reloadAnalysisResult();
+          }
+        }}
+        onCancel={closeModal}
+      />,
+    );
+  };
 
   if (loadingAnalysisResult) {
     return (
@@ -569,62 +582,25 @@ const AnalysisView = (params: IAnalysisView) => {
       {viewMode === "graphs" ? (
         <AnalysisCharts analysisId={indicatorId} headers={getHeaders()} rows={rows} indicator={indicator} />
       ) : (
-      <Table
-        className="analysis-table"
-        scroll={{ x: "max-content" }}
-        bordered
+      <AnalysisTable
+        headers={getHeaders()}
+        rows={rows}
+        totals={analysisResult?.totals}
+        indicator={indicator}
+        colorAlerts={colorAlerts}
         loading={
           loadingAnalysisResult ||
           fetchingAnalysisResult ||
           isTogglingSequenceSequence ||
           reloading
         }
-        size="small"
-        dataSource={data}
-        columns={columns}
-        summary={
-          visibleTotalRows.length > 0
-            ? () =>
-                visibleTotalRows.map((record, ri) => (
-                  <Table.Summary.Row key={ri}>
-                    {getHeaders().map((header: IHeader, ci: number) => {
-                      const cell = record[header.title];
-                      return (
-                        <Table.Summary.Cell
-                          key={ci}
-                          index={ci}
-                          colSpan={cell?.colspan}
-                          rowSpan={cell?.rowspan}
-                          align={columns[ci]?.align}
-                          className={getCellKindClass(
-                            cell,
-                            is(indicator?.multidimensional),
-                          )}
-                        >
-                          {isDefined(cell) && cell.value != null ? (
-                            <span
-                              style={getColorAlertStyle(
-                                colorAlerts,
-                                cell.alert,
-                              )}
-                              dangerouslySetInnerHTML={{
-                                __html: sanitizeHtml(String(cell.value)),
-                              }}
-                            />
-                          ) : null}
-                        </Table.Summary.Cell>
-                      );
-                    })}
-                  </Table.Summary.Row>
-                ))
-            : undefined
-        }
+        onEditField={handleEditField}
         pagination={
           paginateTable
             ? {
                 current: page + 1,
                 pageSize,
-                total: analysisResult?.meta?.totalRows ?? data.length,
+                total: analysisResult?.meta?.totalRows ?? rows.length,
                 pageSizeOptions: [10, 25, 50, 100],
                 showSizeChanger: true,
                 showQuickJumper: true,

@@ -195,6 +195,33 @@ export interface AnalysisChartDTO {
   sequence?: number;
 }
 
+/** An analysis (or one of its graphs) placed on a dashboard. */
+export interface DashboardItemDTO {
+  indicatorId: number;
+  graphId: number;
+  leftCoords: number;
+  topCoords: number;
+  windowWidth: number;
+  windowHeight: number;
+}
+
+export interface DashboardDTO {
+  id?: number;
+  name: string;
+  items?: DashboardItemDTO[];
+}
+
+export interface DashboardPermissionDTO {
+  id: number;
+  name: string;
+  canEdit: boolean;
+}
+
+export interface DashboardPermissionsDTO {
+  users: DashboardPermissionDTO[];
+  groups: DashboardPermissionDTO[];
+}
+
 export interface PartialTotalizationsDTO {
   totalizationList: PartialTotalizationDTO[];
 }
