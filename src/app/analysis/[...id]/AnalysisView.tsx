@@ -43,6 +43,7 @@ import {
 } from "@/lib/icons/customIcons";
 import {
   CloseCircleOutlined,
+  CommentOutlined,
   EditOutlined,
   InfoCircleOutlined,
   MenuOutlined,
@@ -54,7 +55,8 @@ import { IHeader, ITableCell, ITableRow } from "@/lib/types/Analysis";
 import ManageAnalysis from "../components/manage-analysis-type/ManageAnalysis";
 import ColorAlerts from "../components/color-alerts/ColorAlerts";
 import PartialTotalizations from "../components/partial-totalizations/PartialTotalizations";
-import ExpressionMaintenance from "../components/expression-maintenance/ExpressionMaintenance";
+import ExpressionMaintenance from "../components/expression-maintenance/ExpressionMaintenance"
+import CommentsDrawer from "../components/comments/CommentsDrawer";
 import ViewSequence from "../components/viewSequence/ViewSequence";
 import DecimalPositions from "../components/decimal-positions/DecimalPositions";
 import AnalysisTypeConfiguration from "../components/analysis-type-configuration";
@@ -84,6 +86,7 @@ const AnalysisView = (params: IAnalysisView) => {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [reloading, setReloading] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
   const compactToolbar = useCompactToolbar();
   const { notification } = App.useApp();
   const pagination = useAnalysisPagination();
@@ -481,6 +484,12 @@ const AnalysisView = (params: IAnalysisView) => {
       onClick: handleSequenceClick,
     },
     {
+      key: "comments",
+      title: "Comments",
+      icon: <CommentOutlined className="active" />,
+      onClick: () => setCommentsOpen(true),
+    },
+    {
       key: "reload",
       title: "Reload",
       icon: <RefreshIcon className="active" />,
@@ -625,6 +634,7 @@ const AnalysisView = (params: IAnalysisView) => {
       >
         {modalContent}
       </Modal>
+      <CommentsDrawer analysisId={indicatorId} open={commentsOpen} onClose={() => setCommentsOpen(false)} />
     </>
   );
 };

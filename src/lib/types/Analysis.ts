@@ -170,6 +170,17 @@ export interface ExpressionValidationDTO {
   error?: string | null;
 }
 
+/** A comment attached to an analysis. */
+export interface CommentDTO {
+  id: number;
+  indicatorId: number;
+  userId: number;
+  userName?: string;
+  comment: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface PartialTotalizationsDTO {
   totalizationList: PartialTotalizationDTO[];
 }
