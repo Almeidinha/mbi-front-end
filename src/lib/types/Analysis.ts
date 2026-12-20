@@ -181,6 +181,20 @@ export interface CommentDTO {
   updatedAt?: string;
 }
 
+/** A chart configured on an analysis (many per analysis). */
+export interface AnalysisChartDTO {
+  id?: number;
+  indicatorId?: number;
+  name: string;
+  chartType: string;
+  categoryFieldId?: number;
+  seriesFieldIds: number[];
+  stacked: boolean;
+  rowLimit?: number;
+  showLegend: boolean;
+  sequence?: number;
+}
+
 export interface PartialTotalizationsDTO {
   totalizationList: PartialTotalizationDTO[];
 }

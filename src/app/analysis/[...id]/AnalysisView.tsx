@@ -24,6 +24,7 @@ import {
   Alert,
   App,
   Dropdown,
+  Segmented,
 } from "antd";
 import {
   AddFilterIcon,
@@ -56,7 +57,8 @@ import ManageAnalysis from "../components/manage-analysis-type/ManageAnalysis";
 import ColorAlerts from "../components/color-alerts/ColorAlerts";
 import PartialTotalizations from "../components/partial-totalizations/PartialTotalizations";
 import ExpressionMaintenance from "../components/expression-maintenance/ExpressionMaintenance"
-import CommentsDrawer from "../components/comments/CommentsDrawer";
+import CommentsDrawer from "../components/comments/CommentsDrawer"
+import AnalysisCharts from "../components/charts/AnalysisCharts";
 import ViewSequence from "../components/viewSequence/ViewSequence";
 import DecimalPositions from "../components/decimal-positions/DecimalPositions";
 import AnalysisTypeConfiguration from "../components/analysis-type-configuration";
@@ -87,6 +89,7 @@ const AnalysisView = (params: IAnalysisView) => {
   const queryClient = useQueryClient();
   const [reloading, setReloading] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<"table" | "graphs">("table");
   const compactToolbar = useCompactToolbar();
   const { notification } = App.useApp();
   const pagination = useAnalysisPagination();
@@ -510,6 +513,15 @@ const AnalysisView = (params: IAnalysisView) => {
             </Tooltip>
           )}
         </Flex>
+        <Segmented
+          size="small"
+          value={viewMode}
+          onChange={(value) => setViewMode(value as "table" | "graphs")}
+          options={[
+            { label: "Table", value: "table" },
+            { label: "Graphs", value: "graphs" },
+          ]}
+        />
         <Flex
           justify="flex-end"
           gap={4}
@@ -553,8 +565,11 @@ const AnalysisView = (params: IAnalysisView) => {
 
   return (
     <>
+      <div className="analysis-view-header">{getTitle()}</div>
+      {viewMode === "graphs" ? (
+        <AnalysisCharts analysisId={indicatorId} headers={getHeaders()} rows={rows} indicator={indicator} />
+      ) : (
       <Table
-        title={getTitle}
         className="analysis-table"
         scroll={{ x: "max-content" }}
         bordered
@@ -620,6 +635,7 @@ const AnalysisView = (params: IAnalysisView) => {
             : false
         }
       />
+      )}
       <Modal
         width="auto"
         mask={{ closable: false }}
