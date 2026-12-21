@@ -111,6 +111,7 @@ const DashboardPage = () => {
               <DashboardWidget
                 indicatorId={item.indicatorId}
                 graphId={item.graphId}
+                backTo={`/dashboard/${id}`}
                 onRemove={() => setItems((prev) => prev.filter((entry) => itemKey(entry) !== itemKey(item)))}
               />
             </div>)}

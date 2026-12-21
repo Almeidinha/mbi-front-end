@@ -2,13 +2,14 @@
 
 import React, { useEffect } from "react"
 
-import { Space, Steps } from "antd"
-import { TabletFilled, DatabaseFilled, SnippetsFilled } from '@ant-design/icons';
+import { Button, Space, Steps } from "antd"
+import { ArrowLeftOutlined, TabletFilled, DatabaseFilled, SnippetsFilled } from '@ant-design/icons';
 import { SelectConnection } from "./components/SelectConnection";
 import SelectTables from "./components/SelectTables";
 import SelectFields from "./components/SelectFields";
 import { useWizardUI, useWizardTables, useWizardConnection, useWizardStore } from "./store/wizardStore";
 import { isNil } from "lodash";
+import { useRouter } from "next/navigation";
 import { isEmpty, isDefined } from "@/lib/helpers/safe-navigation";
 import Relations from "./components/Relations";
 import FieldsConfiguration from "./components/FieldsConfiguration";
@@ -24,11 +25,13 @@ type StepType = {
 
 export const Wizard: React.FC = () => {
 
+  const router = useRouter()
   const { currentStep, setCurrentStep, metrics, dimensions, permissions, setBox } = useWizardUI();
   const { tableList, databaseTableList } = useWizardTables();
   const { connection } = useWizardConnection();
   // In edit mode every step is reachable regardless of order.
-  const isEditing = isDefined(useWizardStore((state) => state.dbAnalysis));
+  const dbAnalysis = useWizardStore((state) => state.dbAnalysis)
+  const isEditing = isDefined(dbAnalysis);
 
 
   useEffect(() => {
@@ -107,6 +110,14 @@ export const Wizard: React.FC = () => {
 
 
   return <Space orientation="vertical" style={{width: "100%"}}>
+    <Button
+      type="text"
+      icon={<ArrowLeftOutlined />}
+      style={{ alignSelf: 'flex-start' }}
+      onClick={() => router.push(isEditing ? `/analysis/${dbAnalysis?.code}` : '/analysis/list')}
+    >
+      {isEditing ? 'Back to analysis' : 'Back to analyses'}
+    </Button>
     <Steps
       current={currentStep}
       onChange={onChange}

@@ -14,6 +14,8 @@ interface IProps {
   indicatorId: number
   graphId: number
   onRemove?: () => void
+  /** Where the "open analysis" link should return to. */
+  backTo?: string
 }
 
 /**
@@ -21,7 +23,7 @@ interface IProps {
  * used inside dashboards. The table reuses the analysis rendering so colors,
  * alerts and padrão/multidimensional styles match the analysis view.
  */
-const DashboardWidget = ({ indicatorId, graphId, onRemove }: IProps) => {
+const DashboardWidget = ({ indicatorId, graphId, onRemove, backTo }: IProps) => {
 
   const { analysisResult, loadingAnalysisResult } = useAnalysisTableQuery({ analysisId: indicatorId })
   const { charts } = useChartsQuery(indicatorId)
@@ -37,7 +39,7 @@ const DashboardWidget = ({ indicatorId, graphId, onRemove }: IProps) => {
       {indicator?.name ?? `Analysis ${indicatorId}`}
     </span>}
     extra={<Space size={4}>
-      {isAdmin && <Link href={`/analysis/${indicatorId}`}>
+      {isAdmin && <Link href={`/analysis/${indicatorId}${backTo ? `?from=${encodeURIComponent(backTo)}` : ''}`}>
         <Button size='small' aria-label='Open analysis' title='Open analysis' icon={<ExportOutlined />} />
       </Link>}
       {onRemove && <Button size='small' type='text' danger onClick={onRemove}>Remove</Button>}

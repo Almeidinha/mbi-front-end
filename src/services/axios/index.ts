@@ -48,7 +48,9 @@ const AxiosClient = () => {
     (response) => response,
     (error) => {
       if (isAxiosError(error) && error.response?.status === 401) {
-        signOut({ callbackUrl: '/api/auth/signin' });
+        // The root layout renders the login form inline when the session is
+        // gone; the next-auth default signin page is not used.
+        signOut({ callbackUrl: '/' });
       }
       return Promise.reject(error);
     }

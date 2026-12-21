@@ -114,7 +114,7 @@ const AnalysisList = () => {
         role : 'alert'
       });
     } else {
-      router.push(`/analysis/${selectedKey}`)
+      router.push(`/analysis/${selectedKey}?from=/analysis/list`)
     }
     
   }

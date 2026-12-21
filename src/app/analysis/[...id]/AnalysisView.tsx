@@ -14,6 +14,7 @@ import {
   sanitizeHtml,
 } from "@/lib/helpers/safe-navigation";
 import {
+  Button,
   Flex,
   Modal,
   Space,
@@ -43,6 +44,7 @@ import {
   ViewSequenceIcon,
 } from "@/lib/icons/customIcons";
 import {
+  ArrowLeftOutlined,
   CloseCircleOutlined,
   CommentOutlined,
   EditOutlined,
@@ -71,7 +73,7 @@ import Aggregation from "../components/aggregation/Aggregation";
 import "./analysisView.css";
 import DrillDownSequence from "../components/drill-down/DrillDownSequence";
 import { useModalManager } from "@/lib/hooks/use-modal-manager";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   handleErrorMessage,
   getReportLimitHint,
@@ -85,6 +87,10 @@ interface IAnalysisView {
 
 const AnalysisView = (params: IAnalysisView) => {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  // Internal-only origin, set by links that want a back button here.
+  const fromParam = searchParams.get("from");
+  const backTo = fromParam && fromParam.startsWith("/") && !fromParam.startsWith("//") ? fromParam : undefined;
   const queryClient = useQueryClient();
   const [reloading, setReloading] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(false);
@@ -516,6 +522,12 @@ const AnalysisView = (params: IAnalysisView) => {
   const getTitle = () => {
     return (
       <Space className="analysis-table-title" orientation="horizontal">
+        {backTo && <Button
+          type="text"
+          aria-label="Back"
+          icon={<ArrowLeftOutlined />}
+          onClick={() => router.push(backTo)}
+        />}
         <Flex>
           <Typography.Text type="secondary" strong>
             {indicator?.name ?? "Indicator"}
