@@ -32,6 +32,8 @@ const AddEditUser = (props: IAddEditUserProps) => {
 
   const [form] = useForm()
 
+  const isEditing = isDefined(user?.id)
+
   const initialValues = {
     id: user?.id,
     firstName: user?.firstName,
@@ -43,9 +45,11 @@ const AddEditUser = (props: IAddEditUserProps) => {
   const handleFormSubmit = () => {
     
     form.validateFields().then(fields => {
-      isDefined(fields.id) 
-      ?  editUser(fields)
-      : addUser(fields)
+      const { password, ...profile } = fields
+      isEditing
+        // An empty password keeps the current one.
+        ? editUser(password ? { ...profile, password } : profile)
+        : addUser({ ...profile, password })
 
       onFinish?.()
     })
@@ -105,6 +109,25 @@ const AddEditUser = (props: IAddEditUserProps) => {
         }))}
         loading={loadingUserGroups}
       />
+    </Form.Item>
+
+    <Form.Item
+      label="Password"
+      name="password"
+      labelAlign="start"
+      extra={isEditing
+        ? 'Leave empty to keep the current password.'
+        : 'At least 12 characters.'}
+      rules={[
+        { required: !isEditing, message: 'Please input the user password!' },
+        {
+          validator: (_, value) => !value || value.length >= 12
+            ? Promise.resolve()
+            : Promise.reject(new Error('The password must have at least 12 characters')),
+        },
+      ]}
+    >
+      <Input.Password autoComplete="new-password" />
     </Form.Item>
     
     <Form.Item wrapperCol={{ offset: 20 }}>

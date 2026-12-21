@@ -6,6 +6,7 @@ export type User = {
   lastName: string;  
   email: string;
   userGroup: UserGroup
+  password?: string;
 }
 
 export interface BIUserDTO {
